@@ -4,42 +4,52 @@ namespace App\Controller\api;
 
 use App\Repository\ApcRessourceRepository;
 use App\Repository\DepartementRepository;
-use App\Utils\Files;
-use Exception;
+use App\Repository\VersionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class GetRessourcesSpecialite extends AbstractController
 {
     private ApcRessourceRepository $apcRessourceRepository;
+    private DepartementRepository $departementRepository;
+    private VersionRepository $versionRepository;
 
-    public function __construct(ApcRessourceRepository $apcRessourceRepository)
-    {
+    public function __construct(
+        ApcRessourceRepository $apcRessourceRepository,
+        DepartementRepository $departementRepository,
+        VersionRepository $versionRepository
+    ) {
         $this->apcRessourceRepository = $apcRessourceRepository;
+        $this->departementRepository = $departementRepository;
+        $this->versionRepository = $versionRepository;
     }
 
-    public function __invoke(
-        DepartementRepository $departementRepository,
-        Files                 $files,
-        Request $request, $data)
+    public function __invoke(Request $request, $data = null): array
     {
-        $annee = (int)$request->query->get('annee', 2022);
         $idDepartement = $request->get('specialite');
-        $departement = $departementRepository->findOneBy(['sigle' => $idDepartement]);
+        $anneeParam = $request->query->get('annee');
+        $annee = $anneeParam !== null ? (int)$anneeParam : null;
 
-        if ($annee !== 2022) {
-            throw new Exception('Année inconnue');
+        $departement = $this->departementRepository->findOneBy(['sigle' => $idDepartement]);
+        if ($departement === null) {
+            throw new NotFoundHttpException('Spécialité inconnue');
         }
 
-        if ($annee === 2022 && $departement !== null) {
-            $fichier = $files->getLastVersionReferentielFile($departement);
+        if ($annee !== null) {
+            $version = $this->versionRepository->findOneByAnneeAndDepartement($departement, $annee);
+            if ($version === null) {
+                return [];
+            }
 
-            $file = json_decode(file_get_contents($fichier), true);
-
-            return $file;
+            return $this->apcRessourceRepository->findByVersion($version);
         }
 
-        //todo: gérer la version
+        $version = $this->versionRepository->findOneBy(['departement' => $departement, 'actif' => true]);
+        if ($version !== null) {
+            return $this->apcRessourceRepository->findByVersion($version);
+        }
+
         return $this->apcRessourceRepository->findBySigleVersion($departement->getSigle());
     }
 }

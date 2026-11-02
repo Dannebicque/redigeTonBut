@@ -59,6 +59,11 @@ class ApcRessourcesExport
 
     private function exportZipWord(): Response
     {
+        // Génère potentiellement de nombreuses fiches Word (une par ressource) : peut
+        // dépasser le max_execution_time par défaut d'Apache/PHP et interrompre le
+        // script avant la finalisation du zip.
+        set_time_limit(0);
+
         $zip = new ZipArchive();
         $fileName = 'ressources-' . date('YmdHis') . '.zip';
         // The name of the Zip documents.

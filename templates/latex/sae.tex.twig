@@ -5,7 +5,7 @@
 {#{% endif %}#}
 
 {% set competences = sae.apcSaeCompetences
-    |filter(competence => competence.competence != null and competence.competence.isGoodParcours(parcours))
+    |filter(competence => competence.competence != null and competence.competence.isGoodParcoursAnnee(parcours, sae.semestre.annee))
 %}
 
 {% if competences|length > 1 %}
@@ -36,14 +36,19 @@
 
 {% if sae.portfolio == false %}
 {% set apprentissages = sae.apcSaeApprentissageCritiquesOrdre(parcours) %}
+{% set nbApprentissages = 0 %}
 
-{% if sae.apcSaeApprentissageCritiques|length > 1 %}
+{% for groupe in apprentissages %}
+{% set nbApprentissages = nbApprentissages + groupe|length %}
+{% endfor %}
+
+{% if nbApprentissages > 1 %}
 \textbf{Apprentissages critiques : }
 {% else %}
 \textbf{Apprentissage critique : }
 {% endif %}
 
-{% if apprentissages|length > 0 %}
+{% if nbApprentissages > 0 %}
 \begin{itemize}
 {% for comp in apprentissages %}
 {% for ac in comp %}
@@ -56,7 +61,7 @@
 {% endif %}
 {% endif %}
 
-{% set ressources = sae.apcSaeRessourcesOrdre(parcours) %}
+{% set ressources = sae.apcSaeRessourcesOrdre(parcours)|filter(ressource => ressource.isGoodParcours(parcours)) %}
 
 {% if ressources|length > 0 %}
 \textbf{Ressources mobilis\'ees et combin\'ees : }
@@ -155,4 +160,3 @@ Volume horaire : \`a d\'efinir localement par chaque IUT
 
 {#Volume horaire : \`a d\'efinir localement par chaque IUT#}
 {#{% endif %}#}
-

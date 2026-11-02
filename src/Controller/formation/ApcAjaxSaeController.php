@@ -152,7 +152,7 @@ class ApcAjaxSaeController extends BaseController
         }
 
         $semestre = $semestreRepository->find($parametersAsArray['semestre']);
-        if (null !== $semestre && (($semestre->getOrdreLmd() > 2 && $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) || $this->getDepartement()->getTypeStructure() === Departement::TYPE3)) {
+        if (null !== $semestre && (($semestre->getOrdreLmd() > 2 && $this->getTypeStructure() !== Departement::TYPE3) || $this->getTypeStructure() === Departement::TYPE3)) {
             $datas = $this->getVersion()->getApcParcours();
             if (count($datas) > 0) {
                 if (null !== $parametersAsArray['sae']) {

@@ -165,6 +165,26 @@ class ApcApprentissageCritique extends BaseEntity
         return null;
     }
 
+    public function isGoodParcours(?ApcParcours $apcParcours = null): bool
+    {
+        $niveau = $this->getNiveau();
+        if ($niveau?->getCompetence() === null) {
+            return false;
+        }
+
+        if ($apcParcours === null) {
+            return true;
+        }
+
+        foreach ($niveau->getApcParcoursNiveaux() as $parcoursNiveau) {
+            if ($parcoursNiveau->getParcours()?->getId() === $apcParcours->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function getOrdre(): ?int
     {
         return $this->ordre;

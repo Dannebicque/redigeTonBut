@@ -1,4 +1,4 @@
-\chapter{Référentiel de la première année du B.U.T. commun à tous les parcours}
+\chapter{Référentiel de la première année de la LP-BUT commun à tous les parcours}
 
 {% for semestre in version.semestres|filter(semestre => (semestre.ordreLmd == 1 or semestre.ordreLmd == 2)) %}
 \section{Semestre {{semestre.ordreLmd}}}
@@ -25,7 +25,7 @@ Ce tableau détaille par ailleurs la répartition du volume horaire global des h
 Le tableau croisé graphique du semestre {{ semestre.ordreLmd }} n'est pas inclus dans cette pré-version sans assets.
 {% endif %}
 \newpage
-\subsection{Fiches Situations d'apprentissage et d'évaluation (SAÉ)}
+\subsection{Fiches Situations d'Apprentissage et d'Évaluation (SAÉ)}
 
 {% for sae in saes[semestre.id] %}
 {{ include('latex/sae.tex.twig', {parcours: null}) }}

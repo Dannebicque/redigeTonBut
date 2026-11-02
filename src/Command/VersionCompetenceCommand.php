@@ -4,10 +4,11 @@ namespace App\Command;
 
 //ALTER TABLE apc_competence ADD numero_identifiant INT NOT NULL;
 use App\Classes\Export\DepartementExport;
-use App\Repository\DepartementRepository;
+use App\Repository\VersionRepository;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -19,36 +20,48 @@ use Symfony\Component\HttpKernel\KernelInterface;
 )]
 class VersionCompetenceCommand extends Command
 {
-    private string $baseDir;
+    private const DEFAULT_ANNEE = 2027;
+
+    private string $projectDir;
 
     public function __construct(
         protected DepartementExport $departementExport,
-        protected DepartementRepository $departementRepository,
+        protected VersionRepository $versionRepository,
         KernelInterface $kernel,
     )
     {
-        $this->baseDir = $kernel->getProjectDir() . '/public/version/';
+        $this->projectDir = $kernel->getProjectDir();
         parent::__construct();
     }
 
     protected function configure(): void
     {
+        $this->addArgument(
+            'annee',
+            InputArgument::OPTIONAL,
+            'Année/version pour laquelle générer les fichiers',
+            self::DEFAULT_ANNEE
+        );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
 
-        $specialites = $this->departementRepository->findAll();
-        foreach ($specialites as $specialite) {
+        $annee = (int) $input->getArgument('annee');
+        $baseDir = $this->projectDir . '/public/version-competences/' . $annee . '/';
+
+        $versions = $this->versionRepository->findByVersion($annee);
+        foreach ($versions as $version) {
+            $specialite = $version->getDepartement();
             $io->note(sprintf('Génération pour la spécialité %s', $specialite->getLibelle()));
-            $tabJson = $this->departementExport->genereJson($specialite);
+            $tabJson = $this->departementExport->genereJson($version);
             $name = 'but-' . $specialite->getSigle().
                 '-' . $specialite->getNumeroAnnexe().'-2025-v1';
 
-            $filePath = $this->baseDir . $specialite->getNumeroAnnexe() . '/' . $name . '.json';
-            if (!is_dir($this->baseDir . $specialite->getNumeroAnnexe())) {
-                if (!mkdir($concurrentDirectory = $this->baseDir . $specialite->getNumeroAnnexe(), 0777, true) && !is_dir($concurrentDirectory)) {
+            $filePath = $baseDir . $specialite->getNumeroAnnexe() . '/' . $name . '.json';
+            if (!is_dir($baseDir . $specialite->getNumeroAnnexe())) {
+                if (!mkdir($concurrentDirectory = $baseDir . $specialite->getNumeroAnnexe(), 0777, true) && !is_dir($concurrentDirectory)) {
                     throw new RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
                 }
             }

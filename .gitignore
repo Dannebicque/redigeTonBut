@@ -1,5 +1,6 @@
 ###> symfony/framework-bundle ###
 /.env.local
+/.env.db.local
 /.env.local.php
 /.env.*.local
 /.idea
@@ -34,3 +35,4 @@ yarn-error.log
 ###> phpstan/phpstan ###
 phpstan.neon
 ###< phpstan/phpstan ###
+!/.env.db.local

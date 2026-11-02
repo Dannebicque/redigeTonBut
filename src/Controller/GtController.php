@@ -117,9 +117,9 @@ class GtController extends BaseController
 
         $semestresData = [];
         $yearsData = [
-            1 => ['label' => 'B.U.T. 1', 'semestres' => [1, 2], 'ressources' => 0.0, 'sae' => 0.0, 'adaptation' => 0.0, 'total' => 0.0, 'projet' => 0.0, 'totalAvecProjet' => 0.0, 'tp_ressources' => 0.0, 'tp_adaptation' => 0.0, 'tp_total' => 0.0],
-            2 => ['label' => 'B.U.T. 2', 'semestres' => [3, 4], 'ressources' => 0.0, 'sae' => 0.0, 'adaptation' => 0.0, 'total' => 0.0, 'projet' => 0.0, 'totalAvecProjet' => 0.0, 'tp_ressources' => 0.0, 'tp_adaptation' => 0.0, 'tp_total' => 0.0],
-            3 => ['label' => 'B.U.T. 3', 'semestres' => [5, 6], 'ressources' => 0.0, 'sae' => 0.0, 'adaptation' => 0.0, 'total' => 0.0, 'projet' => 0.0, 'totalAvecProjet' => 0.0, 'tp_ressources' => 0.0, 'tp_adaptation' => 0.0, 'tp_total' => 0.0],
+            1 => ['label' => 'LP-BUT 1', 'semestres' => [1, 2], 'ressources' => 0.0, 'sae' => 0.0, 'adaptation' => 0.0, 'total' => 0.0, 'projet' => 0.0, 'totalAvecProjet' => 0.0, 'tp_ressources' => 0.0, 'tp_adaptation' => 0.0, 'tp_total' => 0.0],
+            2 => ['label' => 'LP-BUT 2', 'semestres' => [3, 4], 'ressources' => 0.0, 'sae' => 0.0, 'adaptation' => 0.0, 'total' => 0.0, 'projet' => 0.0, 'totalAvecProjet' => 0.0, 'tp_ressources' => 0.0, 'tp_adaptation' => 0.0, 'tp_total' => 0.0],
+            3 => ['label' => 'LP-BUT 3', 'semestres' => [5, 6], 'ressources' => 0.0, 'sae' => 0.0, 'adaptation' => 0.0, 'total' => 0.0, 'projet' => 0.0, 'totalAvecProjet' => 0.0, 'tp_ressources' => 0.0, 'tp_adaptation' => 0.0, 'tp_total' => 0.0],
         ];
 
         $butTotal = [

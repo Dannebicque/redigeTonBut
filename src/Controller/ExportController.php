@@ -25,21 +25,36 @@ class ExportController extends BaseController
     public function exportReferentielFormationExcel(
         ApcReferentielFormationExport $apcReferentielFormationExport): Response
     {
-        return $apcReferentielFormationExport->export($this->getVersion(), 'xlsx');
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $apcReferentielFormationExport->export($version, 'xlsx');
     }
 
     #[Route('/export-synthese-referentiel-formation/excel', name: 'export_referentiel_synthese_format_excel')]
     public function exportReferentielSyntheseFormationExcel(
         ApcReferentielFormationExport $apcReferentielFormationExport): Response
     {
-        return $apcReferentielFormationExport->exportSynthese($this->getVersion());
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $apcReferentielFormationExport->exportSynthese($version);
     }
 
     #[Route('/export-synthese-referentiel-formation/acd/excel', name: 'export_referentiel_synthese_format_excel_acd')]
     public function exportReferentielSyntheseFormationAcdExcel(
         ApcReferentielFormationExport $apcReferentielFormationExport): Response
     {
-        return $apcReferentielFormationExport->exportSyntheseAcd($this->getVersion());
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $apcReferentielFormationExport->exportSyntheseAcd($version);
     }
 
 
@@ -47,14 +62,24 @@ class ExportController extends BaseController
     public function exportReferentielFormationWord(
         ApcReferentielFormationExport $apcReferentielFormationExport): Response
     {
-        return $apcReferentielFormationExport->export($this->getVersion(), 'docx');
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $apcReferentielFormationExport->export($version, 'docx');
     }
 
     #[Route('/export-referentiel-formation/word-al', name: 'export_referentiel_format_word_al')]
     public function exportReferentielFormationWordAl(
         ApcReferentielFormationExport $apcReferentielFormationExport): Response
     {
-        return $apcReferentielFormationExport->export($this->getVersion(), 'al');
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $apcReferentielFormationExport->export($version, 'al');
     }
 
     #[Route('/export-ressources/{annee}.{_format}/{parcours}', name: 'export_ressources_annee')]

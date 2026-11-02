@@ -62,7 +62,7 @@ class ApcParcoursController extends BaseController
         ApcParcours $apcParcour
     ): Response {
         $this->denyAccessUnlessGranted('COMPETENCES_EDIT', $apcParcour);
-        if ($this->getVersion()?->isTextesVerouilles() === true) {
+        if ($this->getVersion()?->isTextesVerouilles() === true && !$this->isGranted('ROLE_GT')) {
             throw new AccessDeniedException('Parcours non ouvert à la modification');
         }
         $form = $this->createForm(ApcParcoursType::class, $apcParcour);

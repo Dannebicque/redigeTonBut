@@ -68,6 +68,8 @@
                                    class="btn btn-info btn-sm">Référentiel compétences (PDF)</a>
                                 <a href="{{ path('administration_apc_referentiel_competence_export', {version: user_data.version.id}) }}"
                                    class="btn btn-info btn-sm">Référentiel compétences (XML)</a>
+                                <a href="{{ path('administration_apc_referentiel_formation_export', {version: user_data.version.id}) }}"
+                                   class="btn btn-info btn-sm">Référentiel formation (XML)</a>
                                 <a href="{{ path('export_referentiel_format_excel', {version: user_data.version.id}) }}"
                                    class="btn btn-success btn-sm">Référentiel formation (Excel)</a>
                                 <a href="{{ path('export_referentiel_format_word', {version: user_data.version.id}) }}"
@@ -76,6 +78,13 @@
                                    class="btn btn-success btn-sm">Synthèse VH (Excel)</a>
                                 <a href="{{ path('export_tableau_croise_et_volume_horaire', {version: user_data.version.id}) }}"
                                    class="btn btn-warning btn-sm">Tableau croisé + VH</a>
+                                <a href="{{ path('gt_codification_index') }}"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-list-ol"></i> Codification ressources/SAÉ
+                                    {% if user_data.version.codificationFigee %}
+                                        <span class="badge bg-success ms-1"><i class="bi bi-lock"></i> Figée</span>
+                                    {% endif %}
+                                </a>
                                 <a href="{{ path('gt_synthese_heures') }}"
                                    class="btn btn-primary btn-sm"><i class="bi bi-clock"></i> Synthèse des volumes horaires</a>
                                 <a href="{{ path('argumentaire_index', {version: user_data.version.id}) }}"
@@ -87,7 +96,7 @@
                     </div>
 
                     {% for annee in user_data.annees %}
-                        <h3 class="h5 mt-4 mb-3">B.U.T. {{ annee.ordre }}</h3>
+                        <h3 class="h5 mt-4 mb-3">LP-BUT {{ annee.ordre }}</h3>
                         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
                             {% if currentDepartement.typeStructure == 'type3' or annee.ordre >= 2 %}
                                 {% for p in parcours %}

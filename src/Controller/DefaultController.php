@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Classes\DataUserSession;
 use App\Entity\Departement;
+use App\Entity\User;
 use App\Entity\Version;
 use App\Pdf\Builder\ReferentielPdfPayloadBuilder;
 use App\Pdf\PdfManager;
@@ -85,12 +86,18 @@ class DefaultController extends AbstractController
     {
         return $this->render('default/index-specialite.html.twig', [
         ]);
-    }
+    } 
 
     #[Route('/change-specialite/{departement}', name: 'change_specialite')]
     public function changeSpecialite(RequestStack $requestStack, Departement $departement): Response
     {
         if ($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_EDITEUR') || $this->isGranted('ROLE_CPN') || $this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_CPN_LECTEUR')) {
+
+            $user = $this->getUser();
+            if (!($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_ADMIN'))
+                && !($user instanceof User && $user->getCpnDepartements()->contains($departement))) {
+                throw $this->createAccessDeniedException('Spécialité non autorisée pour votre compte.');
+            }
 
             $requestStack->getSession()->set('departement', $departement->getId());
 
@@ -108,11 +115,23 @@ class DefaultController extends AbstractController
         throw new Exception('Fonctionnalité interdite au regard de vos droits.');
     }
 
+    #[Route('/reset-specialite', name: 'reset_specialite')]
+    public function resetSpecialite(RequestStack $requestStack): Response
+    {
+        if ($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_EDITEUR') || $this->isGranted('ROLE_CPN') || $this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_CPN_LECTEUR')) {
+            $requestStack->getSession()->remove('departement');
+
+            return $this->redirectToRoute('homepage');
+        }
+
+        throw new Exception('Fonctionnalité interdite au regard de vos droits.');
+    }
+
     #[Route('/change-version/{annee}', name: 'change_version')]
     public function changeVersion(RequestStack $requestStack, int $annee): Response
     {
         if ($annee === 2021 || $annee === 2027) {
-            if ($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_CPN_LECTEUR') || $this->isGranted('ROLE_LECTEUR') || $this->isGranted('ROLE_EDITEUR') || $this->isGranted('ROLE_CPN') || $this->isGranted('ROLE_PACD')) {
+            if ($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_CPN_LECTEUR') || $this->isGranted('ROLE_LECTEUR') || $this->isGranted('ROLE_EDITEUR') || $this->isGranted('ROLE_CPN') || $this->isGranted('ROLE_PACD') || $this->isGranted('ROLE_IUT')) {
 
                 $requestStack->getSession()->set('versionPn', $annee);
 

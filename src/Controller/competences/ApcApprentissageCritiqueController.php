@@ -57,7 +57,7 @@ class ApcApprentissageCritiqueController extends BaseController
     #[Route("/new/{niveau}", name: "administration_apc_apprentissage_critique_new", methods: ["GET", "POST"])]
     public function new(Request $request, ApcApprentissageCritiqueOrdre $apcApprentissageCritiqueOrdre, ApcNiveau $niveau): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $niveau->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && (!$this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $niveau->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -91,7 +91,7 @@ class ApcApprentissageCritiqueController extends BaseController
         ApcApprentissageCritiqueOrdre $apcApprentissageCritiqueOrdre,
         ApcApprentissageCritique $apcApprentissageCritique
     ): Response {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcApprentissageCritique->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcApprentissageCritique->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -126,7 +126,7 @@ class ApcApprentissageCritiqueController extends BaseController
         ApcApprentissageCritique $apcApprentissageCritique,
         int $position
     ): Response {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcApprentissageCritique->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') || ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcApprentissageCritique->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -142,7 +142,7 @@ class ApcApprentissageCritiqueController extends BaseController
         Request $request,
         ApcApprentissageCritique $apcApprentissageCritique
     ): Response {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcApprentissageCritique->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') || ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcApprentissageCritique->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 

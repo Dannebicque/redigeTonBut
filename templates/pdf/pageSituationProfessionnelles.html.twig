@@ -5,6 +5,14 @@
 {% endblock %}
 
 {% block content %}
+    {# Volume de contenu (nombre de situations professionnelles, toutes compétences confondues)
+       utilisé pour calculer une taille de police globale et responsive, bornée à [7px ; 11px]. #}
+    {% set totalSituations = 0 %}
+    {% for competence in competences %}
+        {% set totalSituations = totalSituations + competence.apcSituationProfessionnelles|length %}
+    {% endfor %}
+    {% set contentFontSize = max(7, min(11, 11 - ((totalSituations > 10 ? totalSituations - 10 : 0) / 4)))|round %}
+
     <div class="header">
         <div class="header-4">
             <h1>
@@ -12,40 +20,44 @@
             </h1>
         </div>
         <div class="header-8">
-            <h2>B.U.T. {{ departement.libelle }}</h2>
+            <h2>LP-BUT {{ departement.libelle }}</h2>
             <h2>Parcours {{ parcours.libelle }}</h2>
         </div>
     </div>
     <hr class="hr-header" />
-    <div class="definition">
-        <p>
-            Les situations professionnelles se réfèrent aux <strong>contextes</strong> dans lesquels les compétences sont mises
-            en jeu. Ces situations varient selon la compétence ciblée.
-        </p>
-    </div>
-    <div>
-        <table style="width:100%;">
-            {% for competence in competences %}
-                <tr>
-                    <td class="competence{{ competence.couleur }}" style="width:15%; text-align: center">
-                        {{ competence.nomCourt }}
-                    </td>
-                    <td class="situationpro situation{{ competence.couleur }}"  style="width:20%">
-                        Situations professionnelles&nbsp;&nbsp;
-                    </td>
-{#                    <td style="width:10%">&nbsp;</td>#}
-                    <td class="situationliste{{ competence.couleur }}"  style="width:65%; padding-left: 10px">
-                        {% for situation in competence.apcSituationProfessionnelles %}
-                            <p style="font-size:10px">{{ situation.libelle }}</p>
-                        {% endfor %}
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="3">
-                        &nbsp;
-                    </td>
-                </tr>
-            {% endfor %}
-        </table>
+
+    {# Le contenu ci-dessous partage une seule taille de police de base, responsive au volume. #}
+    <div style="font-size: {{ contentFontSize }}px">
+        <div class="definition">
+            <p>
+                Les situations professionnelles se réfèrent aux <strong>contextes</strong> dans lesquels les compétences sont mises
+                en jeu. Ces situations varient selon la compétence ciblée.
+            </p>
+        </div>
+        <div>
+            <table style="width:100%;">
+                {% for competence in competences %}
+                    <tr>
+                        <td class="competence{{ competence.couleur }}" style="width:15%; text-align: center">
+                            {{ competence.nomCourt }}
+                        </td>
+                        <td class="situationpro situation{{ competence.couleur }}"  style="width:20%">
+                            Situations professionnelles&nbsp;&nbsp;
+                        </td>
+{#                        <td style="width:10%">&nbsp;</td>#}
+                        <td class="situationliste{{ competence.couleur }}"  style="width:65%; padding-left: 10px; font-size:9px">
+                            {% for situation in competence.apcSituationProfessionnelles %}
+                                <p>{{ situation.libelle }}</p>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            &nbsp;
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
     </div>
 {% endblock %}

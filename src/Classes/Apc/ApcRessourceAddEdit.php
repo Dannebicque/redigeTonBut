@@ -122,7 +122,7 @@ class ApcRessourceAddEdit
         $this->entityManager->flush();
     }
 
-    public function removeLiens(ApcRessource $apcRessource, $verouille = false): void
+    public function removeLiens(ApcRessource $apcRessource, bool $verouille = false): void
     {
         if ($verouille === false) {
             foreach ($apcRessource->getApcRessourceApprentissageCritiques() as $ac) {

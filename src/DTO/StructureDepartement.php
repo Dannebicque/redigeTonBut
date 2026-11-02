@@ -6,41 +6,94 @@ namespace App\DTO;
 
 use App\Entity\Departement;
 use App\Entity\Version;
+use ApiPlatform\Core\Annotation\ApiProperty;
+use ApiPlatform\Core\Annotation\ApiResource;
+use App\Controller\api\GetStructureSpecialite;
+use Symfony\Component\Serializer\Annotation\Groups;
 
+#[ApiResource(
+    collectionOperations: [],
+    itemOperations: [
+        'get_by_specialite' => [
+            'method' => 'GET',
+            'path' => '/specialite/{specialite}/structure',
+            'read' => false,
+            'controller' => GetStructureSpecialite::class,
+            'openapi_context' => [
+                'summary' => 'Structure (détail horaire et semestres) d\'une spécialité pour une version',
+                'parameters' => [
+                    [
+                        'name' => 'specialite',
+                        'in' => 'path',
+                        'description' => 'Spécialité (sigle du département)',
+                        'required' => true,
+                        'schema' => ['type' => 'string'],
+                    ],
+                    [
+                        'name' => 'annee',
+                        'in' => 'query',
+                        'description' => 'Année de la version (version active par défaut)',
+                        'required' => false,
+                        'schema' => ['type' => 'integer'],
+                    ],
+                ],
+            ],
+        ],
+    ],
+    normalizationContext: ['groups' => ['read:structure']]
+)]
 class StructureDepartement
 {
+    /** @var array<int, StructureSemestre> */
+    private array $semestres = [];
+
     private Departement $departement;
 
     private Version $version;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresRessourcesSae = 0;
 
+    #[Groups(['read:structure'])]
     public float $pourcentageAdaptationLocale = 0;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresEnseignementLocale = 0;
 
+    #[Groups(['read:structure'])]
     public int $nbSemaines = 0;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesConges = 0;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesStageMin = 0;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesStageMax = 0;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesCoursProjet = 0;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresProjet = 0;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresCoursProjet = 0;
 
+    #[Groups(['read:structure'])]
     public int $nbDemiJournees = 0;
 
+    #[Groups(['read:structure'])]
     public float $dureeHebdo = 0;
 
+    #[Groups(['read:structure'])]
     public float $nbMoyenneHeuresDemiJournee = 0;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresCoursHebdo = 0;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresHebdoProjet = 0;
     private float $totalAdaptationLocale = 0;
 
@@ -71,8 +124,38 @@ class StructureDepartement
         $this->nbHeuresCoursHebdo += $semestre->nbHeuresCoursHebdo;
         $this->nbHeuresHebdoProjet += $semestre->nbHeuresHebdoProjet;
         $this->totalTp += $semestre->nbHeuresTpLocale + $semestre->nbHeuresTpNational;
+        $this->semestres[$semestre->getOrdreLmd()] = $semestre;
     }
 
+    #[ApiProperty(identifier: true)]
+    #[Groups(['read:structure'])]
+    public function getSpecialite(): ?string
+    {
+        return $this->departement->getSigle();
+    }
+
+    #[Groups(['read:structure'])]
+    public function getAnnee(): ?int
+    {
+        return $this->version->getAnnee();
+    }
+
+    #[Groups(['read:structure'])]
+    public function getVersionLibelle(): ?string
+    {
+        return $this->version->getLibelle();
+    }
+
+    /**
+     * @return StructureSemestre[]
+     */
+    #[Groups(['read:structure'])]
+    public function getSemestres(): array
+    {
+        return array_values($this->semestres);
+    }
+
+    #[Groups(['read:structure'])]
     public function getMoyenneAdaptationLocale(): float
     {
         return $this->nbHeuresEnseignementLocale / $this->departement->getNbHeuresDiplome() * 100;

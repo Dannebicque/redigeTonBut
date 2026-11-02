@@ -6,7 +6,7 @@
     {% if is_granted('ROLE_ADMIN') or
         is_granted('ROLE_GT') or is_granted('ROLE_EDITEUR') or is_granted('ROLE_CPN') or is_granted('ROLE_IUT') or is_granted('ROLE_CPN_LECTEUR') %}
         <section class="scroll-section mb-2" id="export">
-            <h2 class="small-title">Export Référentiel de formation B.U.T. {{ user_data.departement.sigle }}</h2>
+            <h2 class="small-title">Export Référentiel de formation LP-BUT {{ user_data.departement.sigle }}</h2>
             <div class="d-grid">
                 <a href="{{ asset('pn/PN-BUT-'~user_data.departement.sigle~'.pdf') }}" target="_blank" class="btn
                 btn-success
@@ -18,7 +18,7 @@
         </section>
         {% for annee in user_data.annees %}
             <section class="scroll-section" id="buttonTags">
-            <h2 class="small-title">B.U.T. {{ annee.ordre }}</h2>
+            <h2 class="small-title">LP-BUT {{ annee.ordre }}</h2>
             {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
                     {% for parcours in user_data.version.apcParcours %}

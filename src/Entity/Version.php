@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: VersionRepository::class)]
 class Version
@@ -22,6 +23,7 @@ class Version
     private ?Departement $departement = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['read:competence', 'read:ressource', 'read:sae'])]
     private ?string $libelle = null;
 
     #[ORM\Column(length: 50)]
@@ -53,6 +55,7 @@ class Version
     private Collection $qapesSaes;
 
     #[ORM\Column]
+    #[Groups(['read:competence', 'read:ressource', 'read:sae'])]
     private ?int $annee = null;
 
     #[ORM\Column]
@@ -93,6 +96,9 @@ class Version
 
     #[ORM\Column]
     private ?bool $textesVerouilles = true;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $codificationFigee = false;
 
     #[ORM\ManyToOne(targetEntity: self::class)]
     private ?self $previousVersion = null;
@@ -437,6 +443,18 @@ class Version
     public function setTextesVerouilles(bool $textesVerouilles): static
     {
         $this->textesVerouilles = $textesVerouilles;
+
+        return $this;
+    }
+
+    public function isCodificationFigee(): bool
+    {
+        return $this->codificationFigee;
+    }
+
+    public function setCodificationFigee(bool $codificationFigee): static
+    {
+        $this->codificationFigee = $codificationFigee;
 
         return $this;
     }

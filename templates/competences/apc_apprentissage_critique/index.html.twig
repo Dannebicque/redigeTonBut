@@ -5,7 +5,7 @@
         {% for annee in user_data.annees %}
             <li class="nav-item" role="presentation">
                 <a class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" href="#annee_{{ annee.id }}" role="tab"
-                   aria-selected="true">B.U.T. {{ annee.ordre }}</a>
+                   aria-selected="true">LP-BUT {{ annee.ordre }}</a>
             </li>
         {% endfor %}
     </ul>
@@ -21,7 +21,7 @@
                                 <th>Libellé</th>
                                 <th>Compétence</th>
                                 <th>Parcours</th>
-                                {% if is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false %}
+                                {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false) %}
                                 <th>Edition</th>
                                 {% endif %}
                             </tr>
@@ -40,7 +40,7 @@
                                                 </span>
                                             {% endfor %}
                                         </td>
-                                        {% if is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false %}
+                                        {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false) %}
                                         <td>
                                             <a href="{{ path('administration_apc_apprentissage_critique_edit',
                                                 {id:ac.id}) }}" class="text-black text-small">

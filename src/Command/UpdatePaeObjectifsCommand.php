@@ -21,9 +21,9 @@ Au semestre 1, l’objectif premier est l’acquisition de la démarche PAÉ. Ce
 TEXT;
 
     private const string OBJECTIFS_S35 = <<<'TEXT'
-Aux semestres impairs, la demarche conduit a la production d'un PAE intermediaire. Il permet a l'etudiant de se positionner, grace a une evaluation formative, au regard du niveau de competences attendu de son annee du B.U.T. et relativement au parcours suivi.
+Aux semestres impairs, la démarche conduit à la production d'un PAÉ intermédiaire. Il permet à l'étudiant de se positionner, grâce à une évaluation formative, au regard du niveau de compétences attendu pour son année de LP-BUT et du parcours suivi.
 
-L'acquisition de cette demarche PAE pour les etudiants en passerelle entrante est indispensable.
+L'acquisition de cette démarche de PAÉ par les étudiants intégrant la formation par une passerelle entrante est indispensable.
 TEXT;
 
     public function __construct(
@@ -37,9 +37,9 @@ TEXT;
     {
         $io = new SymfonyStyle($input, $output);
 
-        $saesPae = $this->apcSaeRepository->findPaeBySemestres([1, 3, 5]);
+        $saesPae = $this->apcSaeRepository->findPaeBySemestres([3, 5]);
         if ($saesPae === []) {
-            $io->warning('Aucune SAE PAE trouvee pour S1, S3 ou S5.');
+            $io->warning('Aucune SAE PAE trouvée pour S1, S3 ou S5.');
 
             return Command::SUCCESS;
         }
@@ -49,13 +49,13 @@ TEXT;
 
         foreach ($saesPae as $sae) {
             $ordreLmd = $sae->getSemestre()?->getOrdreLmd();
-            if ($ordreLmd === 1) {
-                if ($sae->getObjectifs() !== self::OBJECTIFS_S1) {
-                    $sae->setObjectifs(self::OBJECTIFS_S1);
-                    ++$updatedS1;
-                }
-                continue;
-            }
+//            if ($ordreLmd === 1) {
+//                if ($sae->getObjectifs() !== self::OBJECTIFS_S1) {
+//                    $sae->setObjectifs(self::OBJECTIFS_S1);
+//                    ++$updatedS1;
+//                }
+//                continue;
+//            }
 
             if ($ordreLmd === 3 || $ordreLmd === 5) {
                 if ($sae->getObjectifs() !== self::OBJECTIFS_S35) {
@@ -70,11 +70,11 @@ TEXT;
         $io->table(
             ['Cible', 'Total MAJ'],
             [
-                ['PAE S1 -> objectifs', (string) $updatedS1],
+//                ['PAE S1 -> objectifs', (string) $updatedS1],
                 ['PAE S3/S5 -> objectifs', (string) $updatedS35],
             ]
         );
-        $io->success('Mise a jour des objectifs PAE terminee.');
+        $io->success('Mise a jour des objectifs PAE terminée.');
 
         return Command::SUCCESS;
     }

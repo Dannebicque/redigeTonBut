@@ -223,7 +223,7 @@ class SpecialiteFixtures extends Fixture
                 $annee->setDepartement($departement);
                 $annee->setLibelle('BUT' . $i);
                 $annee->setOrdre($i);
-                $annee->setLibelleLong('B.U.T. ' . $departement->getSigle() . ' ' . $i);
+                $annee->setLibelleLong('LP-BUT ' . $departement->getSigle() . ' ' . $i);
                 $annee->setCodeEtape('BUT-' . $departement->getId() . '-' . $i);
                 $manager->persist($annee);
                 $manager->flush();
@@ -257,7 +257,7 @@ class SpecialiteFixtures extends Fixture
             $annee->setDepartement($departement);
             $annee->setLibelle('BUT' . $i);
             $annee->setOrdre($i);
-            $annee->setLibelleLong('B.U.T. ' . $departement->getSigle() . ' ' . $i);
+            $annee->setLibelleLong('LP-BUT ' . $departement->getSigle() . ' ' . $i);
             $annee->setCodeEtape('BUT-' . $departement->getId() . '-' . $i);
             $manager->persist($annee);
             $manager->flush();

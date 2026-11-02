@@ -24,7 +24,7 @@ class AjaxSemestreController extends BaseController
         Semestre $semestre,
         string $type
     ): JsonResponse {
-        if ($this->getVersion()->isVerouilleStructure() === false) {
+        if ($this->getVersion()->isVerouilleStructure() === false || $this->isGranted('ROLE_GT')) {
             $parametersAsArray = [];
             if ($content = $request->getContent()) {
                 $parametersAsArray = json_decode($content, true);

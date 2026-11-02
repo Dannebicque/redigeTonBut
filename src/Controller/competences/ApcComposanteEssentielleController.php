@@ -21,7 +21,7 @@ class ApcComposanteEssentielleController extends BaseController
         ApcComposanteEssentielleOrdre $apcComposanteEssentielleOrdre,
         ApcCompetence $competence): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $competence->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $competence->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -57,7 +57,7 @@ class ApcComposanteEssentielleController extends BaseController
         ApcComposanteEssentielleOrdre $apcComposanteEssentielleOrdre,
         ApcComposanteEssentielle $apcComposanteEssentielle): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcComposanteEssentielle->getCompetence()?->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcComposanteEssentielle->getCompetence()?->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -92,7 +92,7 @@ class ApcComposanteEssentielleController extends BaseController
     #[Route('/{id}', name: 'apc_composante_essentielle_delete', methods: ['POST'])]
     public function delete(Request $request, ApcComposanteEssentielle $apcComposanteEssentielle): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcComposanteEssentielle->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') || ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcComposanteEssentielle->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 

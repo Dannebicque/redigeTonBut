@@ -263,11 +263,11 @@ class MyWord
         return $templateProcessor;
     }
 
-    public function exportAndSaveressource(ApcRessource $apcRessource, string $dir): string
+    public function exportAndSaveressource(ApcRessource $apcRessource, string $dir, ?string $filename = null): string
     {
         $templateProcessor = $this->genereWord($apcRessource);
 
-        $filename = 'ressource_' . $apcRessource->getCodeMatiere() . '.docx';
+        $filename ??= 'ressource_' . $apcRessource->getCodeMatiere() . '.docx';
 
         $pathToSave = $dir . $filename;
         $templateProcessor->saveAs($pathToSave);
@@ -275,11 +275,11 @@ class MyWord
         return $pathToSave;
     }
 
-    public function exportAndSaveSae(ApcSae $apcSae, string $dir): string
+    public function exportAndSaveSae(ApcSae $apcSae, string $dir, ?string $filename = null): string
     {
         $templateProcessor = $this->genereWordSae($apcSae);
 
-        $filename = 'sae_' . $apcSae->getCodeMatiere() . '.docx';
+        $filename ??= 'sae_' . $apcSae->getCodeMatiere() . '.docx';
 
         $pathToSave = $dir . $filename;
         $templateProcessor->saveAs($pathToSave);

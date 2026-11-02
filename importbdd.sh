@@ -1,6 +1,6 @@
 
 # Vider complètement une base de données
-mysql -u 1m918z_orebut -p7n2-eCYzdR3 -e "DROP DATABASE IF EXISTS \`1m918z_orebut\`; CREATE DATABASE \`1m918z_orebut\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+# mysql -u 1m918z_orebut -p7n2-eCYzdR3 -e "DROP DATABASE IF EXISTS \`1m918z_orebut\`; CREATE DATABASE \`1m918z_orebut\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 # Réimporter un fichier SQL
 mysql -u root -pPASSWORD orebut2021 < /chemin/vers/redigetonbut2021.sql

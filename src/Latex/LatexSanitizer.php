@@ -404,7 +404,7 @@ final class LatexSanitizer
                 '→', '←', '↔', '⇒', '⇐', '≤', '≥', '≠',
                 '×', '÷', '−', '∫', '∑', '∞', '≈',
                 '℃', '€', '™', '®', '©',
-                'SAé', ' BUT.', ' BUT '
+                'SAé', ' BUT.', ' BUT ', 'B.U.T.'
             ],
             [
                 'Ï', 'Ï','o','â',' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
@@ -419,7 +419,7 @@ final class LatexSanitizer
                 '->', '<-', '<->', '=>', '<=', '<=', '>=', '!=',
                 'x', '/', '-','\\ensuremath{\\int}', '\\ensuremath{\\sum}', '\\ensuremath{\\infty}', '\\ensuremath{\\approx}',
                 ' deg C', 'EUR', '(TM)', '(R)', '(c)',
-                'SAÉ', ' B.U.T.', ' B.U.T. '
+                'SAÉ', ' LP-BUT', ' LP-BUT ', 'LP-BUT'
             ],
             $text,
         );

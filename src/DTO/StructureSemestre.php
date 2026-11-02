@@ -8,47 +8,68 @@ use App\Entity\Semestre;
 use App\Repository\ApcComptenceRepository;
 use App\Repository\ApcRessourceRepository;
 use App\Repository\ApcSaeRepository;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 class StructureSemestre
 {
+    #[Groups(['read:structure'])]
     public float $nbHeuresRessourcesSae;
 
+    #[Groups(['read:structure'])]
     public float $pourcentageAdaptationLocale;
 
+    #[Groups(['read:structure'])]
     public float $nbSemaines;
 
+    #[Groups(['read:structure'])]
     public float $nbSemainesConges;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesStageMin;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesStageMax;
 
+    #[Groups(['read:structure'])]
     public int $nbSemainesCoursProjet;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresProjet;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresCoursProjet;
 
+    #[Groups(['read:structure'])]
     public float $nbDemiJournees;
 
+    #[Groups(['read:structure'])]
     public float $dureeHebdo;
 
+    #[Groups(['read:structure'])]
     public float $nbMoyenneHeuresDemiJournee;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresCoursHebdo;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresHebdoProjet;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresEnseignementLocale;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresEnseignementSaeLocale;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresEnseignementRessourceLocale;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresEnseignementRessourceNational;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresTpNational;
 
+    #[Groups(['read:structure'])]
     public float $nbHeuresTpLocale;
 
     private Semestre $semestre;
@@ -80,6 +101,18 @@ class StructureSemestre
         $this->nbMoyenneHeuresDemiJournee = $this->nbDemiJournees !== 0.0 ? $this->dureeHebdo / $this->nbDemiJournees : 0;
         $this->nbHeuresCoursHebdo = $this->nbSemainesCoursProjet !== 0 ? $this->nbHeuresRessourcesSae / $this->nbSemainesCoursProjet : 0;
         $this->nbHeuresHebdoProjet = $this->nbSemainesCoursProjet !== 0 ? $this->nbHeuresProjet / $this->nbSemainesCoursProjet : 0;
+    }
+
+    #[Groups(['read:structure'])]
+    public function getOrdreLmd(): ?int
+    {
+        return $this->semestre->getOrdreLmd();
+    }
+
+    #[Groups(['read:structure'])]
+    public function getLibelle(): ?string
+    {
+        return $this->semestre->getLibelle();
     }
 
     public function getJson(): array

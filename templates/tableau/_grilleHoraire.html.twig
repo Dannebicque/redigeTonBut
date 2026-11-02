@@ -33,7 +33,7 @@
             <td colspan="{{ saes|length }}" rowspan="2" class="cell-jaune ">&nbsp;</td>
             {% for ressource in ressources %}
                 <td class="text-rouge text-center">
-                    {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false)  %}
+                    {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false) or is_granted('ROLE_GT') %}
                         <input type="text" class="heures form-control"
                                data-type="heures_totales"
                                data-ressource="{{ ressource.id }}"
@@ -58,7 +58,7 @@
             <td class="text-center cell-jaune-pale" colspan="2">Dont TP</td>
             {% for ressource in ressources %}
                 <td class="text-rouge text-center">
-                    {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false)  %}
+                    {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false) or is_granted('ROLE_GT') %}
                         <input type="text" class="heures form-control"
                                data-type="heures_tp"
                                data-ressource="{{ ressource.id }}"
@@ -87,7 +87,7 @@
                 Volume horaire des enseignements définis par l'adaptation locale
             </td>
             <td colspan="{{ saes|length }}" class="text-center cell-jaune text-rouge fw-bold">
-                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false)  %}
+                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false) or is_granted('ROLE_GT') %}
                     <input type="text" class="heures form-control"
                            data-field="vhNbHeuresEnseignementSae"
                            data-semestre="{{ semestre.id }}"
@@ -114,7 +114,7 @@
         </tr>
         <tr>
             <td colspan="{{ saes|length + ressources|length }}" class="text-center cell-jaune text-rouge fw-bold">
-                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false)  %}
+                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false) or is_granted('ROLE_GT') %}
                     <input type="text" class="heures form-control"
                            data-field="vhNbHeureeEnseignementSaeRessource"
                            data-semestre="{{ semestre.id }}"
@@ -138,7 +138,7 @@
         <tr>
             <td colspan="2" class="text-center cell-jaune text-rouge fw-bold">Dont TP</td>
             <td colspan="{{ saes|length + ressources|length }}" class="text-center cell-jaune text-rouge fw-bold">
-                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false)  %}
+                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false) or is_granted('ROLE_GT') %}
                     <input type="text" class="heures form-control"
                            data-field="vhNbHeuresDontTpSaeRessource"
                            data-semestre="{{ semestre.id }}"
@@ -195,7 +195,7 @@
         <tr>
             <td class="text-center cell-gris fw-bold" colspan="2">Volume horaire projet tutoré</td>
             <td colspan="{{ saes|length }}" class="cell-gris texte-rouge fw-bold text-center">
-                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false)  %}
+                {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.verouilleStructure == false) or is_granted('ROLE_GT') %}
                     <input type="text" class="heures form-control"
                            data-field="vhNbHeuresProjetTutores"
                            data-semestre="{{ semestre.id }}"

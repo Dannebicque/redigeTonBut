@@ -21,44 +21,41 @@ use Symfony\Component\String\AbstractUnicodeString;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use App\Controller\api\GetRessourcesSpecialite;
 
-/**
- * @ApiResource(
- *     normalizationContext={"groups"={"read:ressource"}},
- *     collectionOperations={
- *     "get",
- *     "get_by_specialite"={
- *         "method"="GET",
- *         "path"="/specialite/{specialite}/ressources",
- *         "defaults"={"annee"=2022},
- *         "openapi_context" = {
- *             "parameters" = {
- *                 {
- *                      "name" = "specialite",
- *                      "in" = "path",
- *                      "description" = "Spécialité",
- *                      "required" = true,
- *                      "schema"={
- *                          "type" : "string"
- *                      },
- *                      "style"="simple"
- *                 },
- *          {
- *  "name" = "annee",
- *  "in" = "query",
- *  "description" = "Année",
- *  "required" = false,
- *  "schema"={
- *  "type" : "integer",
- *  "default" : 2022
- *  }
- *  }
- *           }
- *     },
- *         "controller"=GetRessourcesSpecialite::class,
- *     }},
- *     itemOperations={"get"}
- * )
- */
+#[ApiResource(
+    collectionOperations: [
+        'get',
+        'get_by_specialite' => [
+            'method' => 'GET',
+            'path' => '/specialite/{specialite}/ressources',
+            'openapi_context' => [
+                'parameters' => [
+                    [
+                        'name' => 'specialite',
+                        'in' => 'path',
+                        'description' => 'Spécialité (sigle du département)',
+                        'required' => true,
+                        'schema' => [
+                            'type' => 'string',
+                        ],
+                        'style' => 'simple',
+                    ],
+                    [
+                        'name' => 'annee',
+                        'in' => 'query',
+                        'description' => 'Année de la version',
+                        'required' => false,
+                        'schema' => [
+                            'type' => 'integer',
+                        ],
+                    ],
+                ],
+            ],
+            'controller' => GetRessourcesSpecialite::class,
+        ],
+    ],
+    itemOperations: ['get'],
+    normalizationContext: ['groups' => ['read:ressource']]
+)]
 #[ORM\Entity(repositoryClass: ApcRessourceRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 class ApcRessource extends AbstractMatiere
@@ -269,7 +266,12 @@ class ApcRessource extends AbstractMatiere
                 }
 
                 foreach ($saeParcoursCollection as $saeParcours) {
-                    $parcoursKey = $saeParcours->getParcours()?->getCode() ?? '';
+                    $saeParcoursEntity = $saeParcours->getParcours();
+                    if ($apcParcours !== null && $saeParcoursEntity?->getId() !== $apcParcours->getId()) {
+                        continue;
+                    }
+
+                    $parcoursKey = $saeParcoursEntity?->getCode() ?? '';
                     if (!array_key_exists($parcoursKey, $t)) {
                         $t[$parcoursKey] = [];
                     }
@@ -586,7 +588,7 @@ class ApcRessource extends AbstractMatiere
         $acs = $this->apcRessourceApprentissageCritiques;
         $t = [];
         foreach ($acs as $ac) {
-            if ($ac->getApprentissageCritique()->getCompetence()?->isGoodParcours($apcParcours)) {
+            if ($ac->getApprentissageCritique()?->isGoodParcours($apcParcours)) {
                 if (!array_key_exists($ac->getApprentissageCritique()->getCompetence()->getCouleur(), $t)) {
                     $t[$ac->getApprentissageCritique()->getCompetence()->getCouleur()] = [];
                 }

@@ -26,7 +26,7 @@
 \subsection*{Questions generales}
 {{ helper.payload_value(argumentairePayload, 'presentation_evolutions')|raw }}
 
-\subsection*{Tableau de structure pour le BUT}
+\subsection*{Tableau de structure pour la LP-BUT}
 
 \subsubsection*{Volumes horaires par semestre}
 \begin{longtable}{|p{0.8cm}|p{2.2cm}|p{2.2cm}|p{1.3cm}|p{7.2cm}|}
@@ -93,11 +93,11 @@ S & 2022 & 2027 & Positionnement & Commentaires \\
 \hline
 Niveau & 2022 & 2027 & Diff. & Commentaires \\
 \hline
-BUT 1 & {{ previousVersion ? previousVersion.altBut1 : '-' }}\% & {{ version.altBut1 }}\% & {% if previousVersion and previousVersion.altBut1 != version.altBut1 %}Modification{% else %}Identique{% endif %} & {{ helper.payload_value(argumentairePayload, 'alt_com_b1')|raw }} \\
+LP-BUT 1 & {{ previousVersion ? previousVersion.altBut1 : '-' }}\% & {{ version.altBut1 }}\% & {% if previousVersion and previousVersion.altBut1 != version.altBut1 %}Modification{% else %}Identique{% endif %} & {{ helper.payload_value(argumentairePayload, 'alt_com_b1')|raw }} \\
 \hline
-BUT 2 & {{ previousVersion ? previousVersion.altBut2 : '-' }}\% & {{ version.altBut2 }}\% & {% if previousVersion and previousVersion.altBut2 != version.altBut2 %}Modification{% else %}Identique{% endif %} & {{ helper.payload_value(argumentairePayload, 'alt_com_b2')|raw }} \\
+LP-BUT 2 & {{ previousVersion ? previousVersion.altBut2 : '-' }}\% & {{ version.altBut2 }}\% & {% if previousVersion and previousVersion.altBut2 != version.altBut2 %}Modification{% else %}Identique{% endif %} & {{ helper.payload_value(argumentairePayload, 'alt_com_b2')|raw }} \\
 \hline
-BUT 3 & {{ previousVersion ? previousVersion.altBut3 : '-' }}\% & {{ version.altBut3 }}\% & {% if previousVersion and previousVersion.altBut3 != version.altBut3 %}Modification{% else %}Identique{% endif %} & {{ helper.payload_value(argumentairePayload, 'alt_com_b3')|raw }} \\
+LP-BUT 3 & {{ previousVersion ? previousVersion.altBut3 : '-' }}\% & {{ version.altBut3 }}\% & {% if previousVersion and previousVersion.altBut3 != version.altBut3 %}Modification{% else %}Identique{% endif %} & {{ helper.payload_value(argumentairePayload, 'alt_com_b3')|raw }} \\
 \hline
 \end{longtable}
 

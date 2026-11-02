@@ -4,47 +4,52 @@ namespace App\Controller\api;
 
 use App\Repository\ApcComptenceRepository;
 use App\Repository\DepartementRepository;
-use App\Utils\Files;
-use Exception;
+use App\Repository\VersionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class GetCompetenceSpecialite extends AbstractController
 {
     private ApcComptenceRepository $apcComptenceRepository;
+    private DepartementRepository $departementRepository;
+    private VersionRepository $versionRepository;
 
-    public function __construct(ApcComptenceRepository $apcComptenceRepository)
-    {
+    public function __construct(
+        ApcComptenceRepository $apcComptenceRepository,
+        DepartementRepository $departementRepository,
+        VersionRepository $versionRepository
+    ) {
         $this->apcComptenceRepository = $apcComptenceRepository;
+        $this->departementRepository = $departementRepository;
+        $this->versionRepository = $versionRepository;
     }
 
-    public function __invoke(
-        DepartementRepository $departementRepository,
-        Files                 $files, Request $request, $data): array
+    public function __invoke(Request $request, $data = null): array
     {
-        $annee = (int)$request->query->get('annee', 2022);
         $idDepartement = $request->get('specialite');
-        $departement = $departementRepository->findOneBy(['sigle' => $idDepartement]);
+        $anneeParam = $request->query->get('annee');
+        $annee = $anneeParam !== null ? (int)$anneeParam : null;
 
-        if ($annee !== 2022) {
-            throw new Exception('Année inconnue');
+        $departement = $this->departementRepository->findOneBy(['sigle' => $idDepartement]);
+        if ($departement === null) {
+            throw new NotFoundHttpException('Spécialité inconnue');
         }
 
-        if ($annee === 2022 && $departement !== null) {
-
-            // chargement du référentiel de compétences depuis le fichier JSON
-            $fichier = $files->getVersion2022($departement); //todo: il faudrait gérer une année
-            $ancien = json_decode(file_get_contents($fichier), true);
-
-            $tCompetences = [];
-            foreach ($ancien['competences'] as $competence) {
-                $tCompetences[$competence['id']] = $competence;
+        if ($annee !== null) {
+            $version = $this->versionRepository->findOneByAnneeAndDepartement($departement, $annee);
+            if ($version === null) {
+                return [];
             }
 
-            return $tCompetences;
+            return $this->apcComptenceRepository->findByVersion($version);
         }
 
-        //todo: gérer la version
+        $version = $this->versionRepository->findOneBy(['departement' => $departement, 'actif' => true]);
+        if ($version !== null) {
+            return $this->apcComptenceRepository->findByVersion($version);
+        }
+
         return $this->apcComptenceRepository->findBySigleVersion($departement->getSigle());
     }
 }

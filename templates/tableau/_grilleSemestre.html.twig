@@ -153,9 +153,8 @@
                     <th>&nbsp;</th>
                     {% for sae in saes %}
                         <td class="text-center">
-                            {% if is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false %}
+                            {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false) %}
                                 <input type="checkbox"
-                                       {% if user_data.version.verouilleCroise == true %}disabled{% endif %}
                                        data-sae="{{ sae.id }}"
                                        data-ac="{{ ac.id }}"
                                        class="changeAcSae"
@@ -167,9 +166,8 @@
                     {% endfor %}
                     {% for sae in saesAl %}
                         <td class="text-center bg-warning text-white adaptationLocale d-none">
-                            {% if is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false %}
+                            {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false) %}
                                 <input type="checkbox"
-                                       {% if user_data.version.verouilleCroise == true %}disabled{% endif %}
                                        data-sae="{{ sae.id }}"
                                        data-ac="{{ ac.id }}"
                                        class="changeAcSae"
@@ -182,12 +180,10 @@
                     <th>&nbsp;</th>
                     {% for ressource in ressources %}
                         <td class="text-center">
-                            {% if is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false %}
+                            {% if  is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false) %}
                                 <input type="checkbox"
-                                       {% if user_data.version.verouilleCroise == true %}disabled{% endif %}
                                        data-ressource="{{ ressource.id }}"
                                        data-ac="{{ ac.id }}"
-                                        {% if is_granted('ROLE_LECTEUR') %}disabled{% endif %}
                                        class="changeAcRessource"
                                         {% if tab.ressources[ressource.id] is defined and tab.ressources[ressource.id][ac.id] is defined %}checked{% endif %} />
                             {% else %}
@@ -198,12 +194,10 @@
                     {% endfor %}
                     {% for ressource in ressourcesAl %}
                         <td class="text-center bg-warning text-white adaptationLocale d-none">
-                            {% if is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false %}
+                            {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false) %}
                                 <input type="checkbox"
-                                       {% if user_data.version.verouilleCroise == true %}disabled{% endif %}
                                        data-ressource="{{ ressource.id }}"
                                        data-ac="{{ ac.id }}"
-                                        {% if is_granted('ROLE_LECTEUR') %}disabled{% endif %}
                                        class="changeAcRessource"
                                         {% if tab.ressourcesAl[ressource.id] is defined and tab.ressourcesAl[ressource.id][ac.id] is defined %}checked{% endif %} />
                             {% else %}

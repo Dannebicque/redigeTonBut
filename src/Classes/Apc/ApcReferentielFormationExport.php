@@ -4,6 +4,7 @@ namespace App\Classes\Apc;
 
 use App\Classes\Excel\ExcelWriter;
 use App\Classes\Word\MyWord;
+use App\Entity\ApcParcours;
 use App\Entity\ApcRessource;
 use App\Entity\ApcSae;
 use App\Entity\Departement;
@@ -78,6 +79,12 @@ class ApcReferentielFormationExport
 
     private function exportZipWord(): Response
     {
+        // La génération peut porter sur plusieurs centaines de fiches Word (ex: ~430
+        // pour un département TYPE3 avec 5 parcours) et dépasser le max_execution_time
+        // par défaut d'Apache/PHP (souvent 30s), ce qui interrompt brutalement le
+        // script avant la finalisation du zip et renvoie une réponse vide/corrompue.
+        set_time_limit(0);
+
         $zip = new ZipArchive();
         $fileName = 'formation-' . date('YmdHis') . '.zip';
         // The name of the Zip documents.
@@ -85,17 +92,30 @@ class ApcReferentielFormationExport
 
         $zip->open($zipName, ZipArchive::CREATE);
         $tabFiles = [];
+        $usedNames = [];
 
         foreach ($this->ressources as $ressource) {
-            $fichier = $this->myWord->exportAndSaveressource($ressource, $this->dir);
-            $nomfichier = 'ressource_' . $ressource->getCodeMatiere() . '.docx';
+            $nomfichier = $this->buildUniqueFileName(
+                'ressource',
+                $ressource->getCodeMatiere(),
+                $ressource->getSemestre()?->getApcParcours(),
+                $ressource->getId(),
+                $usedNames
+            );
+            $fichier = $this->myWord->exportAndSaveressource($ressource, $this->dir, $nomfichier);
             $tabFiles[] = $fichier;
             $zip->addFile($fichier, $nomfichier);
         }
 
         foreach ($this->saes as $sae) {
-            $fichier = $this->myWord->exportAndSaveSae($sae, $this->dir);
-            $nomfichier = 'sae_' . $sae->getCodeMatiere() . '.docx';
+            $nomfichier = $this->buildUniqueFileName(
+                'sae',
+                $sae->getCodeMatiere(),
+                $sae->getSemestre()?->getApcParcours(),
+                $sae->getId(),
+                $usedNames
+            );
+            $fichier = $this->myWord->exportAndSaveSae($sae, $this->dir, $nomfichier);
             $tabFiles[] = $fichier;
             $zip->addFile($fichier, $nomfichier);
         }
@@ -103,7 +123,9 @@ class ApcReferentielFormationExport
         $zip->close();
 
         foreach ($tabFiles as $file) {
-            unlink($file);
+            if (file_exists($file)) {
+                unlink($file);
+            }
         }
 
 
@@ -113,6 +135,42 @@ class ApcReferentielFormationExport
         $response->headers->set('Content-length', filesize($zipName));
 
         return $response;
+    }
+
+    /**
+     * Construit un nom de fichier unique pour le zip.
+     *
+     * En TYPE3, chaque parcours possède son propre semestre, donc plusieurs fiches
+     * distinctes peuvent partager le même codeMatiere générique (ex: "PORTFOLIO",
+     * "SAÉ 2.01"). Sans désambiguïsation, ZipArchive::addFile() écrase les entrées
+     * de même nom et une seule fiche survit à l'extraction. On ajoute donc le code
+     * du parcours porté par le semestre, puis l'id en dernier recours si la
+     * collision persiste (ex: fiche commune à plusieurs parcours sans semestre dédié).
+     *
+     * @param array<string, bool> $usedNames
+     */
+    private function buildUniqueFileName(
+        string $prefix,
+        string $codeMatiere,
+        ?ApcParcours $apcParcours,
+        int $id,
+        array &$usedNames
+    ): string {
+        $base = $prefix . '_' . $codeMatiere;
+
+        if ($apcParcours instanceof ApcParcours) {
+            $base .= '-' . $apcParcours->getCode();
+        }
+
+        $nomfichier = $base . '.docx';
+
+        if (isset($usedNames[$nomfichier])) {
+            $nomfichier = $base . '-' . $id . '.docx';
+        }
+
+        $usedNames[$nomfichier] = true;
+
+        return $nomfichier;
     }
 
     private function prepareExcel(): void
@@ -154,11 +212,13 @@ class ApcReferentielFormationExport
 
             $tComp = [];
             foreach ($ressource->getApcRessourceApprentissageCritiques() as $ac) {
-                if (!array_key_exists($ac->getApprentissageCritique()->getCompetence()->getCouleur(), $tComp)) {
-                    $tComp[$ac->getApprentissageCritique()->getCompetence()->getCouleur()] = [];
+                $apprentissage = $ac->getApprentissageCritique();
+                $couleur = $apprentissage?->getCompetence()?->getCouleur();
+                if ($couleur === null) {
+                    continue;
                 }
 
-                $tComp[$ac->getApprentissageCritique()->getCompetence()->getCouleur()][] = $ac->getApprentissageCritique()->getCode();
+                $tComp[$couleur][] = $apprentissage->getCode();
             }
 
             for ($i = 1; $i <= 6; $i++) {
@@ -235,11 +295,13 @@ foreach ($this->saes as $sae) {
 
     $tComp = [];
     foreach ($sae->getApcSaeApprentissageCritiques() as $ac) {
-        if (!array_key_exists($ac->getApprentissageCritique()->getCompetence()->getCouleur(), $tComp)) {
-            $tComp[$ac->getApprentissageCritique()->getCompetence()->getCouleur()] = [];
+        $apprentissage = $ac->getApprentissageCritique();
+        $couleur = $apprentissage?->getCompetence()?->getCouleur();
+        if ($couleur === null) {
+            continue;
         }
 
-        $tComp[$ac->getApprentissageCritique()->getCompetence()->getCouleur()][] = $ac->getApprentissageCritique()->getCode();
+        $tComp[$couleur][] = $apprentissage->getCode();
     }
 
     for ($i = 1; $i <= 6; $i++) {

@@ -17,7 +17,6 @@ use App\Pdf\RemotePdfRequest;
 use App\Repository\ApcParcoursRepository;
 use App\Repository\SemestreRepository;
 use App\Repository\VersionRepository;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Twig\Environment;
 
 final readonly class TableauxSynthesePdfPayloadBuilder implements PdfPayloadBuilderInterface
@@ -34,7 +33,6 @@ final readonly class TableauxSynthesePdfPayloadBuilder implements PdfPayloadBuil
         private TableauCroise $tableauCroise,
         private VolumesHoraires $volumesHoraires,
         private Environment $twig,
-        private KernelInterface $kernel,
     ) {
     }
 
@@ -182,10 +180,7 @@ final readonly class TableauxSynthesePdfPayloadBuilder implements PdfPayloadBuil
             $defaultFilename = sprintf('tableau-croise-%s.pdf', $semestre->getId());
         }
 
-        $images = $this->buildImages($this->tableauCroise->getRessources(), $this->tableauCroise->getSaes(), $departement);
-
         $html = $this->twig->render('pdf/tableau-croise.html.twig', [
-            'linuxpath' => '',
             'departement' => $departement,
             'donnees' => $donnees,
             'semestre' => $semestre,
@@ -195,8 +190,6 @@ final readonly class TableauxSynthesePdfPayloadBuilder implements PdfPayloadBuil
             'tab' => $this->tableauCroise->getTab(),
             'coefficients' => $this->tableauCroise->getCoefficients(),
             'parcours' => $parcours,
-            'saeImages' => $images['saeImages'],
-            'ressourceImages' => $images['ressourceImages'],
             'parameters' => $parameters,
         ]);
 
@@ -219,11 +212,6 @@ final readonly class TableauxSynthesePdfPayloadBuilder implements PdfPayloadBuil
             ],
             payload: [
                 'html' => $html,
-                'images' => [
-                    'ressources' => $images['ressourceImages'],
-                    'saes' => $images['saeImages'],
-                ],
-                'assets' => $images['assets'],
             ],
             filename: $filename,
             sourceHash: hash('sha256', json_encode([
@@ -235,111 +223,4 @@ final readonly class TableauxSynthesePdfPayloadBuilder implements PdfPayloadBuil
         );
     }
 
-    /**
-     * @param iterable<object> $ressources
-     * @param iterable<object> $saes
-     * @return array{
-     *     ressourceImages: array<int, string>,
-     *     saeImages: array<int, string>,
-     *     assets: array<string, string>,
-     * }
-     */
-    private function buildImages(iterable $ressources, iterable $saes, ?Departement $departement): array
-    {
-        $ressourceImages = [];
-        $saeImages = [];
-        $assets = [];
-
-        $projectDir = $this->kernel->getProjectDir();
-        $font = $projectDir . '/public/arial.ttf';
-        if (!file_exists($font)) {
-            $font = $projectDir . '/public-local/arial.ttf';
-        }
-
-        $targetDir = null;
-        $numeroAnnexe = $departement?->getNumeroAnnexe();
-        if ($numeroAnnexe !== null) {
-            $targetDir = $projectDir . '/public/latex/' . $numeroAnnexe . '/tableaux';
-            if (!is_dir($targetDir) && !mkdir($targetDir, 0777, true) && !is_dir($targetDir)) {
-                $targetDir = null;
-            }
-        }
-
-        if (function_exists('imagecreate') && file_exists($font)) {
-            foreach ($ressources as $ressource) {
-                $texte = $ressource->getCodeMatiere() . ' ' . $ressource->getLibelle();
-                $size = strlen($texte) < 30 ? 10 : 8;
-                $texte = $this->adaptTexte($texte, $size);
-
-                $im = imagecreate(50, 200);
-                if ($im !== false) {
-                    $fond = imagecolorallocate($im, 255, 255, 255);
-                    $noir = imagecolorallocate($im, 0, 0, 0);
-                    imagefill($im, 0, 0, $fond);
-                    imagettftext($im, $size, 90, 15, 190, $noir, $font, $texte);
-
-                    ob_start();
-                    imagepng($im);
-                    $imageData = (string) ob_get_clean();
-                    $base64Data = base64_encode($imageData);
-                    $ressourceImages[$ressource->getId()] = 'data:image/png;base64,' . $base64Data;
-                    $assets['ressource_' . $ressource->getId() . '.png'] = $base64Data;
-                    if ($numeroAnnexe !== null) {
-                        $assets['latex/' . $numeroAnnexe . '/tableaux/ressource_' . $ressource->getId() . '.png'] = $base64Data;
-                    }
-
-                    if ($targetDir !== null && is_dir($targetDir)) {
-                        @file_put_contents($targetDir . '/ressource_' . $ressource->getId() . '.png', $imageData);
-                    }
-
-                    imagedestroy($im);
-                }
-            }
-
-            foreach ($saes as $sae) {
-                $texte = $sae->getCodeMatiere() . ' ' . $sae->getLibelle();
-                $size = strlen($texte) < 30 ? 10 : 8;
-                $texte = $this->adaptTexte($texte, $size);
-
-                $im = imagecreate(50, 200);
-                if ($im !== false) {
-                    $fond = imagecolorallocate($im, 173, 216, 230);
-                    $noir = imagecolorallocate($im, 0, 0, 0);
-                    imagefill($im, 0, 0, $fond);
-                    imagettftext($im, 10, 90, 15, 190, $noir, $font, $texte);
-
-                    ob_start();
-                    imagepng($im);
-                    $imageData = (string) ob_get_clean();
-                    $base64Data = base64_encode($imageData);
-                    $saeImages[$sae->getId()] = 'data:image/png;base64,' . $base64Data;
-                    $assets['sae_' . $sae->getId() . '.png'] = $base64Data;
-                    if ($numeroAnnexe !== null) {
-                        $assets['latex/' . $numeroAnnexe . '/tableaux/sae_' . $sae->getId() . '.png'] = $base64Data;
-                    }
-
-                    if ($targetDir !== null && is_dir($targetDir)) {
-                        @file_put_contents($targetDir . '/sae_' . $sae->getId() . '.png', $imageData);
-                    }
-
-                    imagedestroy($im);
-                }
-            }
-        }
-
-        return [
-            'ressourceImages' => $ressourceImages,
-            'saeImages' => $saeImages,
-            'assets' => $assets,
-        ];
-    }
-
-    private function adaptTexte(string $texte, int $size): string
-    {
-        if ($size === 10) {
-            return wordwrap($texte, 28, "\n", false);
-        }
-
-        return wordwrap($texte, 35, "\n", false);
-    }
 }

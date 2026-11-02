@@ -3,12 +3,12 @@
 {% block header %}Dashboard{% endblock %}
 
 {% block content %}
-    <p>Bienvenue sur ORéBUT, Outil de Rédaction des B.U.T.</p>
+    <p>Bienvenue sur ORéBUT, Outil de Rédaction des LP-BUT</p>
     {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR')  %}
     {% if user_data.departement == null %}
             <div class="alert alert-danger mb-3">
                 <strong>Attention !</strong>
-                <p>Vous devez choisir au moins une spécialité (menu "spécialité B.U.T.")</p>
+                <p>Vous devez choisir au moins une spécialité (menu "spécialité LP-BUT")</p>
             </div>
         {% else %}
         <div class="alert alert-info mb-3">
@@ -96,7 +96,7 @@
     {% if user_data.departement != null %}
         {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_LECTEUR') %}
             <section class="scroll-section mb-2" id="export">
-                <h2 class="small-title">Export Référentiel de formation B.U.T. {{ user_data.departement.sigle }}</h2>
+                <h2 class="small-title">Export Référentiel de formation LP-BUT {{ user_data.departement.sigle }}</h2>
                 {% set completeStatus = pdfReferentielStatuses.complete|default({'status': 'absent', 'errorMessage': null}) %}
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     <a href="{{ path('export_pdf') }}" target="_blank" class="btn btn-outline-primary btn-icon btn-icon-start">
@@ -128,10 +128,10 @@
     {% endif %}
     {% if is_granted('ROLE_IUT') or user_data.departement == null  %}
         <section class="scroll-section mb-2" id="but_secondaires">
-            <h2 class="small-title">Les B.U.T. secondaires</h2>
+            <h2 class="small-title">Les LP-BUT secondaires</h2>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
             {% for version in user_data.getVersionOfSpecialites(user_data.versionPn)|filter(version => version.departement
-            .typeDepartement == 'secondaire') %}
+            .typeDepartement == 'secondaire' and version.departement in user_data.specialitesAccessibles) %}
                 <div class="col">
                     <div class="card h-100 border-primary">
                         <div class="card-body">
@@ -159,10 +159,10 @@
         </section>
 
         <section class="scroll-section mb-2" id="but_tertiaires">
-            <h2 class="small-title">Les B.U.T. tertiaires</h2>
+            <h2 class="small-title">Les LP-BUT tertiaires</h2>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
             {% for version in user_data.getVersionOfSpecialites(user_data.versionPn)|filter(version => version.departement
-            .typeDepartement == 'tertiaire') %}
+            .typeDepartement == 'tertiaire' and version.departement in user_data.specialitesAccessibles) %}
                 <div class="col">
                     <div class="card h-100 border-success">
                         <div class="card-body">
@@ -193,7 +193,7 @@
     {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR') %}
         {% for annee in user_data.annees %}
             <section class="scroll-section" id="buttonTags">
-            <h2 class="small-title">B.U.T. {{ annee.ordre }}</h2>
+            <h2 class="small-title">LP-BUT {{ annee.ordre }}</h2>
             {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
                     {% for parcours in user_data.version.apcParcours %}

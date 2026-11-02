@@ -33,7 +33,7 @@ class TableauController extends BaseController
     public function structure(ApcParcoursRepository $apcParcoursRepository): Response
     {
         $parcours = null;
-        if ($this->getDepartement()?->getTypeStructure() === Departement::TYPE3) {
+        if ($this->getTypeStructure() === Departement::TYPE3) {
             $parcours = $apcParcoursRepository->findBy(['version' => $this->getVersion()?->getId()]);
         }
 
@@ -48,7 +48,7 @@ class TableauController extends BaseController
         SemestreRepository $semestreRepository,
         ?ApcParcours $parcours = null
     ): Response {
-        if ($parcours instanceof ApcParcours && $this->getDepartement()->getTypeStructure() === Departement::TYPE3) {
+        if ($parcours instanceof ApcParcours && $this->getTypeStructure() === Departement::TYPE3) {
             $semestres = $semestreRepository->findByParcours($parcours);
         } else {
             $semestres = $semestreRepository->findByVersion($this->getVersion());
@@ -98,7 +98,7 @@ class TableauController extends BaseController
         Request $request,
         ?ApcParcours $parcours = null
     ): JsonResponse {
-        if ($this->getVersion()->isVerouilleStructure() === false) {
+        if ($this->getVersion()->isVerouilleStructure() === false || $this->isGranted('ROLE_GT')) {
             $parametersAsArray = [];
             if ($content = $request->getContent()) {
                 $parametersAsArray = json_decode($content, true);
@@ -180,7 +180,7 @@ class TableauController extends BaseController
         ApcParcours $parcours = null
     ): Response {
 
-        if (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) {
+        if (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
@@ -220,20 +220,20 @@ class TableauController extends BaseController
         ]);
 
         $parcoursPrecedent = null;
-        if ($parcours instanceof ApcParcours && $this->getDepartement()->getTypeStructure() === Departement::TYPE3) {
+        if ($parcours instanceof ApcParcours && $this->getTypeStructure() === Departement::TYPE3) {
             $parcoursPrecedent = $apcParcoursRepository->findOneBy([
                 'version' => $versionPrecedente,
                 'code' => $parcours->getCode(),
             ]);
         }
 
-        $semestresCourants = (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3)
+        $semestresCourants = (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3)
             ? $semestreRepository->findBy(['annee' => $annee->getId()])
             : $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
 
         $semestresPrecedents = [];
         if ($anneePrecedente instanceof Annee) {
-            $semestresPrecedents = (!$parcoursPrecedent instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3)
+            $semestresPrecedents = (!$parcoursPrecedent instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3)
                 ? $semestreRepository->findBy(['annee' => $anneePrecedente->getId()])
                 : $semestreRepository->findBy(['annee' => $anneePrecedente->getId(), 'apcParcours' => $parcoursPrecedent]);
         }
@@ -284,7 +284,7 @@ class TableauController extends BaseController
         ApcParcours $parcours = null
     ): Response {
 
-        if (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) {
+        if (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
@@ -316,7 +316,7 @@ class TableauController extends BaseController
         Annee $annee,
         ApcParcours $parcours = null
     ): Response {
-        if (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) {
+        if (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
@@ -402,7 +402,7 @@ class TableauController extends BaseController
             $saes = $apcSaeParcoursRepository->findByAnnee($annee, $parcours);
         }
 
-        if ($this->getDepartement()->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
+        if ($this->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);

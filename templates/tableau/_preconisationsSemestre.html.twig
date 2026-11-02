@@ -59,7 +59,7 @@
 
 
 
-                        {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
+                        {% if is_granted('ROLE_GT') or ((is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false)) %}
                             <input type="text" class="form-control"
                                    @blur="updateSae"
                                    data-sae="{{ sae.id }}"
@@ -74,7 +74,7 @@
                 {% if not is_granted('ROLE_IUT') %}
                     {% for sae in saesAl %}
                         <td class="text-center bg-warning adaptationLocale d-none">
-                            {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
+                            {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
                                 <input type="text" class="form-control"
                                        @blur="updateSae"
                                        data-sae="{{ sae.id }}"
@@ -90,7 +90,7 @@
                 <th>&nbsp;</th>
                 {% for ressource in ressources %}
                     <td class="text-center">
-                        {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
+                        {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
                             <input type="text" class="form-control"
                                    @blur="updateRessource"
                                    style="min-width: 50px"
@@ -108,7 +108,7 @@
                 {% if not is_granted('ROLE_IUT') %}
                     {% for ressource in ressourcesAl %}
                         <td class="text-center bg-warning adaptationLocale d-none">
-                            {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
+                            {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
                                 <input type="text" class="form-control"
                                        @blur="updateRessource"
                                        style="min-width: 50px"
@@ -126,7 +126,7 @@
                 {% endif %}
                 <td></td>
                 <td class="text-center">
-                    {% if (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
+                    {% if is_granted('ROLE_GT') or (is_granted('FORMATION_EDIT', semestre) and user_data.version.pnVerouille == false and user_data.version.coeffVerouille == false) %}
                         <input type="text" class="form-control"
                                @blur="updateCompetence"
                                style="min-width: 50px"

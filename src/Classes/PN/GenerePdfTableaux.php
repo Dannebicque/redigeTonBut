@@ -15,7 +15,6 @@ use App\Pdf\PdfPayloadBuilderRegistry;
 use App\Pdf\PdfSourceType;
 use App\Repository\PdfDocumentRepository;
 use App\Repository\SemestreRepository;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Twig\Environment;
@@ -140,7 +139,6 @@ class GenerePdfTableaux
 
     private function generePdfCroise(TableauCroise $tableauCroise, $donnees, string $name, Semestre $semestre, ?ApcParcours $parcours = null): void
     {
-        $this->genereImage($tableauCroise->getRessources(), $tableauCroise->getSaes(), $this->departement);
         $version = $semestre->getVersion();
         if ($version === null) {
             return;
@@ -155,10 +153,10 @@ class GenerePdfTableaux
         $request = $this->pdfPayloadBuilderRegistry->getBuilder(PdfSourceType::REFERENTIEL, TableauxSynthesePdfPayloadBuilder::DOCUMENT_KEY_CROISE)
             ->build((string) $version->getId(), TableauxSynthesePdfPayloadBuilder::DOCUMENT_KEY_CROISE, $parameters);
 
-        $this->generatePdfFromHtml($version, $request->payload['html'] ?? '', $name);
+        $this->generatePdfFromHtml($version, $request->payload['html'] ?? '', $name, true);
     }
 
-    private function generatePdfFromHtml(Version $version, string $html, string $filename): void
+    private function generatePdfFromHtml(Version $version, string $html, string $filename, bool $waitForFit = false): void
     {
         if (trim($html) === '') {
             return;
@@ -194,6 +192,12 @@ class GenerePdfTableaux
             ['name' => 'marginBottom', 'contents' => '10mm'],
             ['name' => 'marginLeft', 'contents' => '10mm'],
         ];
+
+        if ($waitForFit) {
+            // Attend que le script de mise à l'échelle du template (réduction du contenu
+            // pour tenir sur une seule page A4) ait terminé avant de figer le PDF.
+            $parts[] = ['name' => 'waitForExpression', 'contents' => 'window.pdfFitReady === true'];
+        }
 
         $body = '';
         foreach ($parts as $part) {
@@ -252,56 +256,4 @@ class GenerePdfTableaux
             @copy($sourceFilePath, $pdfDir . '/' . $filename);
         }
     }
-
-    private function genereImage($getRessources, $getSaes, Departement $departement): void
-    {
-        foreach ($getRessources as $ressource) {
-            $texte = $ressource->getCodeMatiere() . ' ' . $ressource->getLibelle();
-            $size = strlen($texte) < 30 ? 10 : 8;
-
-            $texte = $this->adaptTexte($texte, $size);
-
-            $response = new Response();
-            $response->headers->set('Content-Type', 'image/png');
-            $im = imagecreate(50, 200);
-            $fond = imagecolorallocate($im, 255, 255, 255);
-            $noir = imagecolorallocate($im, 0, 0, 0);
-            imagefill($im, 0, 0, $fond);
-            $font = $this->kernel->getProjectDir() . '/public/arial.ttf';
-            imagettftext($im, $size, 90, 15, 190, $noir, $font, $texte);
-            imagepng($im,
-                $this->kernel->getProjectDir() . '/public/latex/' . $departement->getNumeroAnnexe() . '/tableaux/ressource_' . $ressource->getId() . '.png');
-            imagedestroy($im);
-        }
-
-        foreach ($getSaes as $sae) {
-            $texte = $sae->getCodeMatiere() . ' ' . $sae->getLibelle();
-            $size = strlen($texte) < 30 ? 10 : 8;
-
-            $texte = $this->adaptTexte($texte, $size);
-            $response = new Response();
-            $response->headers->set('Content-Type', 'image/png');
-            $im = imagecreate(50, 200);
-            $fond = imagecolorallocate($im, 173, 216, 230);
-            $noir = imagecolorallocate($im, 0, 0, 0);
-            imagefill($im, 0, 0, $fond);
-            $font = $this->kernel->getProjectDir() . '/public/arial.ttf';
-            imagettftext($im, 10, 90, 15, 190, $noir, $font, $texte);
-            imagepng($im,
-                $this->kernel->getProjectDir() . '/public/latex/' . $departement->getNumeroAnnexe() . '/tableaux/sae_' . $sae->getId() . '.png',
-                2);
-            imagedestroy($im);
-        }
-    }
-
-    private function adaptTexte(string $texte, int $size): string
-    {
-        if ($size === 10) {
-            return wordwrap($texte, 28, "\n", false);
-        }
-
-        return wordwrap($texte, 35, "\n", false);
-
-    }
-
 }

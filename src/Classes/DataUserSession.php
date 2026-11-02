@@ -75,6 +75,18 @@ class DataUserSession
         return $this->departementRepository->findAll();
     }
 
+    /**
+     * @return Departement[]
+     */
+    public function getSpecialitesAccessibles(): array
+    {
+        if (array_intersect(['ROLE_ADMIN', 'ROLE_GT', 'ROLE_IUT'], $this->roleName) !== []) {
+            return $this->getSpecialites();
+        }
+
+        return ($this->user instanceof User) ? $this->user->getCpnDepartements()->toArray() : [];
+    }
+
     public function getSpecialitesActifs() : array
     {
         return $this->departementRepository->findByActifs();

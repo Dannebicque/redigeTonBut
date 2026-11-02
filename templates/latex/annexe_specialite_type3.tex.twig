@@ -16,8 +16,8 @@
 \usepackage{pdflscape} %% éventuellement \usepackage{pdflscape}
 \fancyhead[L,C,R]{}
 \fancyfoot[C]{}
-\fancyfoot[L]{\textcopyright Ministère de l'Enseignement sup\'erieur, de la Recherche et de l'Innovation - Programmes nationaux 2022 – mis à jour en 2023 -
-https://www.enseignementsup-recherche.gouv.fr - B.U.T. {{ departement.libelle|latex_purge|raw }}}
+\fancyfoot[L]{\textcopyright Ministère de l'Enseignement sup\'erieur, de la Recherche et de l'Innovation - Programmes nationaux 2027 – mis à jour en 2027 -
+https://www.enseignementsup-recherche.gouv.fr - LP-BUT {{ departement.libelle|latex_purge|raw }}}
 \fancyfoot[R]{\thepage}
 
 \begin{document}
@@ -36,9 +36,9 @@ https://www.enseignementsup-recherche.gouv.fr - B.U.T. {{ departement.libelle|la
     \newpage
 
 
-    \part{La formation B.U.T. {{ departement.libelle|latex_purge|raw }} et ses parcours}
+    \part{La formation LP-BUT {{ departement.libelle|latex_purge|raw }} et ses parcours}
 
-    Ce document présente le programme national du B.U.T {{ departement.libelle|latex_purge|raw }} et complète l'annexe 1 de l'arrêté relatif aux programmes nationaux de la licence professionnelle- bachelor universitaire de technologie.
+    Ce document présente le programme national de la LP-BUT {{ departement.libelle|latex_purge|raw }} et complète l'annexe 1 de l'arrêté relatif aux programmes nationaux de la licence professionnelle - bachelor universitaire de technologie.
 
     \section{Objectifs de la formation}
     {{ departement.textePresentation|markdown_to_latex }}
@@ -70,7 +70,8 @@ https://www.enseignementsup-recherche.gouv.fr - B.U.T. {{ departement.libelle|la
         \section{Semestre {{semestre.ordreLmd}}}
         \newpage
          \subsection{Tableau croisé}
-{# todo: Ajouter une phrase... #}
+
+{{ include('latex/_texteTableauCroise.tex.twig') }}
 
      \begin{center}
         \includegraphics[width=19cm]{{'{'~departement.numeroAnnexe~'/tableaux/tableau-croise-'~semestre
@@ -78,7 +79,7 @@ https://www.enseignementsup-recherche.gouv.fr - B.U.T. {{ departement.libelle|la
     \end{center}
 
     \newpage
-        \subsection{Fiches Situations d'apprentissage et d'évaluation (SAÉ)}
+        \subsection{Fiches Situations d'Apprentissage et d'Évaluation (SAÉ)}
 
         {% for sae in saes[semestre.id][parcours.id] %}
         {{ include('latex/sae.tex.twig') }}

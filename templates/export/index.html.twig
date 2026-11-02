@@ -29,7 +29,7 @@
 
     {% for annee in user_data.annees %}
         <section class="scroll-section" id="buttonTags">
-        <h2 class="small-title">B.U.T. {{ annee.ordre }}</h2>
+        <h2 class="small-title">LP-BUT {{ annee.ordre }}</h2>
         {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
             <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
                 {% for parcours in user_data.version.apcParcours %}

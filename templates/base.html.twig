@@ -162,7 +162,7 @@
                                         <span class="label">Liste des AC</span>
                                     </a>
                                 </li>
-                                {% if (is_granted('COMPETENCES_EDIT', user_data.departement) and user_data.version.textesVerouilles == false) or is_granted('ROLE_ADMIN') %}
+                                {% if (is_granted('COMPETENCES_EDIT', user_data.departement) and user_data.version.textesVerouilles == false) or is_granted('ROLE_GT') %}
                                     <li>
                                         <a href="{{ path('administration_departement_edit', {id: user_data.version.id}) }}">
                                             <span class="label">Texte descriptif de la spécialité</span>
@@ -209,13 +209,13 @@
                         <li>
                             <a href="#annees_but" data-href="annees_but">
                                 <i class="bi bi-calendar3 icon"></i>
-                                <span class="label">Années B.U.T.</span>
+                                <span class="label">Années LP-BUT</span>
                             </a>
                             <ul id="annees_but">
                                 {% for annee in user_data.annees %}
                                     <li>
                                         <a href="#but{{ annee.ordre }}">
-                                            <span class="label">B.U.T. {{ annee.ordre }}</span>
+                                            <span class="label">LP-BUT {{ annee.ordre }}</span>
                                         </a>
                                         <ul id="but{{ annee.ordre }}">
                                             {% if user_data.departement.typeStructure != 'type3' %}
@@ -272,6 +272,13 @@
                                         <span class="label">Structure des 3 années</span>
                                     </a>
                                 </li>
+{#                                {% if is_granted('ROLE_GT') %}#}
+{#                                    <li>#}
+{#                                        <a href="{{ path('preconisations_horaires_index') }}">#}
+{#                                            <span class="label">Préconisations CM/TD/TP</span>#}
+{#                                        </a>#}
+{#                                    </li>#}
+{#                                {% endif %}#}
                                 <li>
                                     <a href="{{ path('argumentaire_index', {version: user_data.version.id}) }}">
                                         <span class="label">Argumentaires</span>
@@ -281,7 +288,7 @@
                                     {% for annee in user_data.annees %}
                                         <li>
                                             <a href="#tableaux_annee{{ annee.ordre }}">
-                                                <span class="label">Tableaux B.U.T. {{ annee.ordre }}</span>
+                                                <span class="label">Tableaux LP-BUT {{ annee.ordre }}</span>
                                             </a>
                                             <ul id="tableaux_annee{{ annee.ordre }}">
                                                 {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
@@ -487,35 +494,31 @@
                             </li>
                         {% endif %}
 
+                        {% set specialitesAccessibles = user_data.specialitesAccessibles %}
                         <li class="mega dropdown">
                             <a href="#specialites" data-href="specialites">
                                 <i class="bi bi-shuffle icon"></i>
-                                <span class="label">Spécialités B.U.T.</span>
+                                <span class="label">Spécialités LP-BUT</span>
                             </a>
                             <ul id="specialites" class="row align-items-start row-cols-2 dropdown-menu"
                                 data-popper-placement="bottom-start">
+                                <li class="col-12">
+                                    <a href="{{ path('reset_specialite') }}">
+                                        <span class="label">Toutes les spécialités</span>
+                                    </a>
+                                </li>
                                 <li class="dropdown col d-flex flex-column">
                                     <a href="#tertiaires" data-href="tertiaires" class="dropdown-toggle">
                                         <span class="label">Tertiaires</span>
                                     </a>
                                     <ul id="tertiaires">
-                                        {% if is_granted('ROLE_GT') or is_granted('ROLE_IUT') %}
-                                            {% for specialite in user_data.specialites|filter(specialite => specialite.typeDepartement == 'tertiaire') %}
+                                            {% for specialite in specialitesAccessibles|filter(specialite => specialite.typeDepartement == 'tertiaire') %}
                                                 <li class="col d-flex flex-column">
                                                     <a href="{{ path('change_specialite', {departement:specialite.id}) }}">
                                                         <span class="label">{{ specialite.sigle }}</span>
                                                     </a>
                                                 </li>
                                             {% endfor %}
-                                        {% elseif user_data.user.isCpn %}
-                                            {% for specialite in user_data.user.cpnDepartements|filter(specialite => specialite.typeDepartement == 'tertiaire') %}
-                                                <li class="col d-flex flex-column">
-                                                    <a href="{{ path('change_specialite', {departement:specialite.id}) }}">
-                                                        <span class="label">{{ specialite.sigle }}</span>
-                                                    </a>
-                                                </li>
-                                            {% endfor %}
-                                        {% endif %}
                                     </ul>
                                 </li>
                                 <li class="dropdown col d-flex flex-column">
@@ -523,23 +526,13 @@
                                         <span class="label">Secondaires</span>
                                     </a>
                                     <ul id="secondaires">
-                                        {% if is_granted('ROLE_GT') or is_granted('ROLE_IUT') %}
-                                            {% for specialite in user_data.specialites|filter(specialite => specialite.typeDepartement == 'secondaire') %}
+                                            {% for specialite in specialitesAccessibles|filter(specialite => specialite.typeDepartement == 'secondaire') %}
                                                 <li class="col d-flex flex-column">
                                                     <a href="{{ path('change_specialite', {departement:specialite.id}) }}">
                                                         <span class="label">{{ specialite.sigle }}</span>
                                                     </a>
                                                 </li>
                                             {% endfor %}
-                                        {% elseif user_data.user.isCpn %}
-                                            {% for specialite in user_data.user.cpnDepartements|filter(specialite => specialite.typeDepartement == 'secondaire') %}
-                                                <li class="col d-flex flex-column">
-                                                    <a href="{{ path('change_specialite', {departement:specialite.id}) }}">
-                                                        <span class="label">{{ specialite.sigle }}</span>
-                                                    </a>
-                                                </li>
-                                            {% endfor %}
-                                        {% endif %}
                                     </ul>
                                 </li>
                             </ul>

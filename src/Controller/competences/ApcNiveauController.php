@@ -24,7 +24,7 @@ class ApcNiveauController extends BaseController
         ApcComposanteEssentielleOrdre $apcComposanteEssentielleOrdre,
         ApcCompetence $competence): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $competence->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $competence->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -60,7 +60,7 @@ class ApcNiveauController extends BaseController
                          Codification $codification,
         ApcNiveau $apcNiveau): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcNiveau->getCompetence()?->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcNiveau->getCompetence()?->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -101,7 +101,7 @@ class ApcNiveauController extends BaseController
     #[Route('/{id}/delete', name: 'apc_niveau_delete', methods: ['POST'])]
     public function delete(Request $request, ApcNiveau $apcNiveau): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcNiveau->getCompetence()?->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') || ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcNiveau->getCompetence()?->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 

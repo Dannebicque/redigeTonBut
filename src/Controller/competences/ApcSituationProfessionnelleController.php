@@ -18,7 +18,7 @@ class ApcSituationProfessionnelleController extends BaseController
     #[Route('/new/{competence}', name: 'apc_situation_professionnelle_new', methods: ['GET', 'POST'])]
     public function new(Request $request, ApcCompetence $competence): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $competence->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $competence->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -52,7 +52,7 @@ class ApcSituationProfessionnelleController extends BaseController
     #[Route('/{id}/edit', name: 'apc_situation_professionnelle_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, ApcSituationProfessionnelle $apcSituationProfessionnelle): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcSituationProfessionnelle->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') && ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcSituationProfessionnelle->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 
@@ -86,7 +86,7 @@ class ApcSituationProfessionnelleController extends BaseController
     #[Route('/{id}', name: 'apc_situation_professionnelle_delete', methods: ['POST'])]
     public function delete(Request $request, ApcSituationProfessionnelle $apcSituationProfessionnelle): Response
     {
-        if ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcSituationProfessionnelle->getVersion()?->getId()) {
+        if (!$this->isGranted('ROLE_GT') || ($this->getVersion()?->isVerouilleCompetences() === true || $this->getVersion()?->getId() !== $apcSituationProfessionnelle->getVersion()?->getId())) {
             throw new AccessDeniedException();
         }
 

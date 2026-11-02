@@ -53,7 +53,7 @@ L’évaluation repose sur les 5 critères suivants :
 Ces deux derniers critères doivent être appréciés en leur accordant une importance croissante au fur et à mesure de la formation.
 TEXT,
             3, 5 => <<<'TEXT'
-Aux semestres impairs, la démarche conduit à la production d’un PAÉ intermédiaire. Il permet à l’étudiant de se positionner, grâce à une évaluation formative, au regard du niveau de compétences attendu de son année du B.U.T. et relativement au parcours suivi.
+Aux semestres impairs, la démarche conduit à la production d’un PAÉ intermédiaire. Il permet à l’étudiant de se positionner, grâce à une évaluation formative, au regard du niveau de compétences attendu de son année du LP-BUT et relativement au parcours suivi.
 
 L’acquisition de cette démarche PAÉ pour les étudiants en passerelle entrante est indispensable. Elle prend appui sur la fiche ressource du semestre 1.
 TEXT,
@@ -80,12 +80,12 @@ L’équipe pédagogique présente les différentes possibilités de démonstrat
 La constitution de preuves s’effectue en collectant, sélectionnant, mobilisant et analysant des traces d’activités pertinentes et significatives. L’analyse de ces traces repose sur les réponses aux questions ‘qui, quand, quoi’ et ‘où’ qui permettent de les contextualiser. Les réponses personnelles aux questions ‘pourquoi’ et ‘comment’ permettent de faire la preuve de la montée en compétences de chaque étudiant.
 TEXT,
             2, 4, 6 => <<<'TEXT'
-Prenant n’importe quelle forme, littérale, analogique ou numérique, la démarche PAÉ peut être menée dans le cadre d’ateliers. L’étudiant retrace sa trajectoire durant son année du B.U.T. au regard du niveau attendu du référentiel de compétences. Pour cela, il adopte une posture propice à une analyse distanciée et intégrative de l’ensemble des SAÉ
+Prenant n’importe quelle forme, littérale, analogique ou numérique, la démarche PAÉ peut être menée dans le cadre d’ateliers. L’étudiant retrace sa trajectoire durant son année du LP-BUT au regard du niveau attendu du référentiel de compétences. Pour cela, il adopte une posture propice à une analyse distanciée et intégrative de l’ensemble des SAÉ
 TEXT,
             3, 5 => <<<'TEXT'
 Chaque début d’année, un focus est réalisé sur la description du niveau de compétences visé pour l’année. 
 
-À partir du semestre 3, le processus mis en œuvre en première année de B.U.T. est reproduit à l’identique chaque semestre. Si de nouvelles compétences apparaissent, il convient de revenir sur le référentiel de compétences.
+À partir du semestre 3, le processus mis en œuvre en première année de LP-BUT est reproduit à l’identique chaque semestre. Si de nouvelles compétences apparaissent, il convient de revenir sur le référentiel de compétences.
 TEXT,
             default => <<<'TEXT'
 Texte descriptif imposé de la SAÉ PAE à personnaliser dans la commande.

@@ -19,44 +19,41 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Controller\api\GetCompetenceSpecialite;
 use Symfony\Component\Serializer\Annotation\Groups;
 
-/**
- * @ApiResource(
- *     normalizationContext={"groups"={"read:competence"}},
- *     collectionOperations={
- *     "get",
- *     "get_by_specialite"={
- *         "method"="GET",
- *         "path"="/specialite/{specialite}/competences",
- *         "defaults"={"annee"=2022},
- *         "openapi_context" = {
- *             "parameters" = {
- *                 {
- *                      "name" = "specialite",
- *                      "in" = "path",
- *                      "description" = "Spécialité",
- *                      "required" = true,
- *                      "schema"={
- *                          "type" : "string"
- *                      },
- *                      "style"="simple"
- *                 },
- *     {
- * "name" = "annee",
- * "in" = "query",
- * "description" = "Année",
- * "required" = false,
- * "schema"={
- * "type" : "integer",
- * "default" : 2022
- * }
- * }
- *           }
- *     },
- *         "controller"=GetCompetenceSpecialite::class,
- *     }},
- *     itemOperations={"get"}
- * )
- */
+#[ApiResource(
+    collectionOperations: [
+        'get',
+        'get_by_specialite' => [
+            'method' => 'GET',
+            'path' => '/specialite/{specialite}/competences',
+            'openapi_context' => [
+                'parameters' => [
+                    [
+                        'name' => 'specialite',
+                        'in' => 'path',
+                        'description' => 'Spécialité (sigle du département)',
+                        'required' => true,
+                        'schema' => [
+                            'type' => 'string',
+                        ],
+                        'style' => 'simple',
+                    ],
+                    [
+                        'name' => 'annee',
+                        'in' => 'query',
+                        'description' => 'Année de la version',
+                        'required' => false,
+                        'schema' => [
+                            'type' => 'integer',
+                        ],
+                    ],
+                ],
+            ],
+            'controller' => GetCompetenceSpecialite::class,
+        ],
+    ],
+    itemOperations: ['get'],
+    normalizationContext: ['groups' => ['read:competence']]
+)]
 #[ORM\Entity(repositoryClass: ApcComptenceRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 class ApcCompetence extends BaseEntity
@@ -137,6 +134,7 @@ class ApcCompetence extends BaseEntity
     private Collection $apcCompetenceSemestres;
 
     #[ORM\ManyToOne(inversedBy: 'apcCompetences')]
+    #[Groups(['read:competence'])]
     private ?Version $version = null;
 
 
@@ -337,7 +335,7 @@ class ApcCompetence extends BaseEntity
     /** @deprecated */
     public function getDepartement(): ?Departement
     {
-        return $this->departement;
+        return $this->version?->getDepartement() ?? $this->departement;
     }
 
     /** @deprecated */
@@ -420,6 +418,30 @@ class ApcCompetence extends BaseEntity
         foreach ($this->apcNiveaux as $apcNiveau) {
             foreach ($apcNiveau->getApcParcoursNiveaux() as $parcours) {
                 if ($parcours->getParcours()->getId() === $apcParcours->getId()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Comme isGoodParcours(), mais ne considère que les niveaux de l'année donnée (celle du semestre de la matière).
+     */
+    public function isGoodParcoursAnnee(?ApcParcours $apcParcours = null, ?Annee $annee = null): bool
+    {
+        if (!$apcParcours instanceof ApcParcours || !$annee instanceof Annee) {
+            return $this->isGoodParcours($apcParcours);
+        }
+
+        foreach ($this->apcNiveaux as $apcNiveau) {
+            if ($apcNiveau->getAnnee()?->getId() !== $annee->getId()) {
+                continue;
+            }
+
+            foreach ($apcNiveau->getApcParcoursNiveaux() as $parcoursNiveau) {
+                if ($parcoursNiveau->getParcours()?->getId() === $apcParcours->getId()) {
                     return true;
                 }
             }

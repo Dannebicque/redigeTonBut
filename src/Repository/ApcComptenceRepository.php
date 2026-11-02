@@ -36,17 +36,23 @@ class ApcComptenceRepository extends ServiceEntityRepository
     }
 
 
-    //todo: gérer la version ?
-    public function findBySigleVersion($departement): array
+    public function findBySigleVersion(string $sigle, ?int $annee = null): array
     {
-        return $this->createQueryBuilder('c')
-            ->innerJoin('c.version', 'd')
+        $qb = $this->createQueryBuilder('c')
+            ->innerJoin('c.version', 'v')
+            ->innerJoin('v.departement', 'd')
             ->where('d.sigle = :sigle')
-            ->setParameter('sigle', $departement)
-            ->orderBy('c.couleur', 'ASC')
+            ->setParameter('sigle', $sigle);
+
+        if ($annee !== null) {
+            $qb->andWhere('v.annee = :annee')
+                ->setParameter('annee', $annee);
+        }
+
+        return $qb->orderBy('c.couleur', 'ASC')
+            ->addOrderBy('c.numero', 'ASC')
             ->getQuery()
-            ->getResult()
-            ;
+            ->getResult();
     }
 
     public function findByVersionBuilder(Version $version): \Doctrine\ORM\QueryBuilder
@@ -55,6 +61,7 @@ class ApcComptenceRepository extends ServiceEntityRepository
             ->where('c.version = :version')
             ->setParameter('version', $version->getId())
             ->orderBy('c.couleur', 'ASC')
+            ->addOrderBy('c.numero', 'ASC')
             ;
     }
 

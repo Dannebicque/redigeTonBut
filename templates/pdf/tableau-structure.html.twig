@@ -55,7 +55,7 @@
 {% endblock %}
 
 {% block content %}
-    <h1>Tableau de structure pour le B.U.T {{ departement.libelle }}</h1>
+    <h1>Tableau de structure pour la LP-BUT {{ departement.libelle }}</h1>
     {% if parcours != null %}
         <h2>Pour le parcours : {{ parcours.libelle }}</h2>
     {% endif %}
@@ -224,8 +224,8 @@
         <tr class="lignepubliee">
             <th class="text-left" style="height: 30px; font-weight: bold; background-color: #253a52; color:
             white">Nbre de semaines de stage<br>
-                <p class="text-small"> 8 à 12 semaines BUT 1&2<br>
-                                       12 à 16 semaines BUT 3</p>
+                <p class="text-small"> 8 à 12 semaines LP-BUT 1&2<br>
+                                       12 à 16 semaines LP-BUT 3</p>
             </th>
             {% for i in 1..6 %}
                 {% set sem = donnees[i] ?? null %}
@@ -238,7 +238,7 @@
                         {{ sem.nbSemainesStageMin }} à
                         {{ sem.nbSemainesStageMax }}
                     {% else %}
-                        
+
                     {% endif %}
                 </td>
             {% endfor %}

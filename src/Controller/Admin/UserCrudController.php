@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
@@ -145,12 +146,17 @@ class UserCrudController extends BaseCrudController
             ->linkToCrudAction('resendPassword')
             ->setCssClass('text-warning');
 
+        $showPasswordMessage = Action::new('showPasswordMessage', 'Message mot de passe (copier)', 'fa fa-copy')
+            ->linkToCrudAction('showPasswordMessage');
+
         return $actions
             ->add(Crud::PAGE_INDEX, $resendPassword)
+            ->add(Crud::PAGE_INDEX, $showPasswordMessage)
+            ->add(Crud::PAGE_DETAIL, $showPasswordMessage)
             ->add(Crud::PAGE_EDIT, Action::SAVE_AND_ADD_ANOTHER)
             ->disable(Action::BATCH_DELETE) // Désactive l'action batch de suppression
             ->add(Crud::PAGE_DETAIL, $resendPassword)
-            ->reorder(Crud::PAGE_INDEX, [Action::DETAIL, Action::EDIT, 'resendPassword', Action::DELETE]); // Ordre des actions
+            ->reorder(Crud::PAGE_INDEX, [Action::DETAIL, Action::EDIT, 'resendPassword', 'showPasswordMessage', Action::DELETE]); // Ordre des actions
 
     }
 
@@ -254,6 +260,41 @@ class UserCrudController extends BaseCrudController
 
         return $this->redirectToCurrentAdminPage();
     }
+
+    #[AdminRoute(path: '/show-password-message', name: 'show_password_message')]
+    public function showPasswordMessage(AdminContext $context): Response
+    {
+        $user = $context->getEntity()->getInstance();
+
+        if (!$user instanceof User) {
+            $this->addFlash('danger', 'Utilisateur introuvable.');
+            return $this->redirectToCurrentAdminPage();
+        }
+
+        $newPassword = $this->assignTemporaryPassword($user);
+        $this->entityManager->flush();
+
+        $indexUrl = $this->adminUrlGenerator
+            ->setController(self::class)
+            ->setAction(Crud::PAGE_INDEX)
+            ->unset(EA::ENTITY_ID)
+            ->generateUrl();
+
+        $message = sprintf(
+            "Bonjour %s,\n\nVotre mot de passe temporaire pour l'application ORéBUT est : %s\n\nIdentifiant de connexion : %s\n\n.\n\nCordialement,\nDavid Annebicque",
+            $user->getPrenom(),
+            $newPassword,
+            $user->getLogin() ?: $user->getEmail()
+        );
+
+        return $this->render('Admin/user_temp_password.html.twig', [
+            'user' => $user,
+            'subject' => '[ORéBUT] Votre mot de passe temporaire',
+            'message' => $message,
+            'indexUrl' => $indexUrl,
+        ]);
+    }
+
 //    public function resendPassword(): RedirectResponse
 //    {
 //        dump('ici');

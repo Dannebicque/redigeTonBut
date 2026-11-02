@@ -41,7 +41,7 @@ class ApcRessourceController extends BaseController
         Semestre $semestre = null,
         ApcParcours $parcours = null
     ): Response {
-        if ($this->getVersion()->isVerouilleCroise() === false) {
+        if ($this->getVersion()->isVerouilleCroise() === false || $this->isGranted('ROLE_GT')) {
             $this->denyAccessUnlessGranted('new', $semestre ?? $this->getDepartement());
             $apcRessource = new ApcRessource();
 
@@ -53,13 +53,13 @@ class ApcRessourceController extends BaseController
             $form = $this->createForm(ApcRessourceType::class, $apcRessource, [
                 'version' => $this->getVersion(),
                 'editable' => $this->isGranted('ROLE_GT'),
-                'verouille_croise' => $this->getVersion()?->isVerouilleCroise(),
+                'verouille_croise' => $this->getVersion()?->isVerouilleCroise() && !$this->isGranted('ROLE_GT'),
                 'parcours' => $parcours
             ]);
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
-                $apcRessourceAddEdit->addOrEdit($apcRessource, $request, $this->getVersion()->isVerouilleCroise());
+                $apcRessourceAddEdit->addOrEdit($apcRessource, $request, $this->getVersion()->isVerouilleCroise() && !$this->isGranted('ROLE_GT'));
 
                 $ressourceEvent = new RessourceEvent($apcRessource);
                 $eventDispatcher->dispatch($ressourceEvent, RessourceEvent::UPDATE_CODIFICATION);
@@ -103,7 +103,7 @@ class ApcRessourceController extends BaseController
         Request $request,
         ApcRessource $apcRessource
     ): Response {
-        if ($this->getVersion()?->isPnVerouille() === false) {
+        if ($this->getVersion()?->isPnVerouille() === false || $this->isGranted('ROLE_GT')) {
 
             $this->denyAccessUnlessGranted('edit', $apcRessource);
 
@@ -116,15 +116,15 @@ class ApcRessourceController extends BaseController
             $form = $this->createForm(ApcRessourceType::class, $apcRessource, [
                 'version' => $this->getVersion(),
                 'editable' => $this->isGranted('ROLE_GT'),
-                'verouille_croise' => $this->getVersion()?->isVerouilleCroise(),
+                'verouille_croise' => $this->getVersion()?->isVerouilleCroise() && !$this->isGranted('ROLE_GT'),
                 'parcours' => $parcours,
                 'ordre' => $apcRessource->getSemestre()->getOrdreLmd()
             ]);
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
-                $apcRessourceAddEdit->removeLiens($apcRessource, $this->getVersion()->isVerouilleCroise());
-                $apcRessourceAddEdit->addOrEdit($apcRessource, $request, $this->getVersion()->isVerouilleCroise());
+                $apcRessourceAddEdit->removeLiens($apcRessource, $this->getVersion()->isVerouilleCroise() && !$this->isGranted('ROLE_GT'));
+                $apcRessourceAddEdit->addOrEdit($apcRessource, $request, $this->getVersion()->isVerouilleCroise() && !$this->isGranted('ROLE_GT'));
 
                 $ressourceEvent = new RessourceEvent($apcRessource);
                 $eventDispatcher->dispatch($ressourceEvent, RessourceEvent::UPDATE_CODIFICATION);
@@ -182,7 +182,7 @@ class ApcRessourceController extends BaseController
     #[Route("/{id}/effacer", name: "apc_ressource_delete", methods: ["POST"])]
     public function delete(Request $request, ApcRessource $apcRessource): Response
     {
-        if ($this->getVersion()->isPnVerouille() === false) {
+        if ($this->getVersion()->isPnVerouille() === false || $this->isGranted('ROLE_GT')) {
 
             $this->denyAccessUnlessGranted('delete', $apcRessource);
             $id = $apcRessource->getId();
@@ -216,7 +216,7 @@ class ApcRessourceController extends BaseController
         ApcRessourceAddEdit $apcRessourceAddEdit,
         ApcRessource $apcRessource
     ): Response {
-        if ($this->getVersion()->isPnVerouille() === false) {
+        if ($this->getVersion()->isPnVerouille() === false && $this->isGranted('ROLE_GT')) {
 
             $this->denyAccessUnlessGranted('duplicate', $apcRessource);
             $newApcRessource = $apcRessourceAddEdit->duplique($apcRessource);
@@ -235,7 +235,7 @@ class ApcRessourceController extends BaseController
         ApcRessource $apcRessource,
         int $position
     ): Response {
-        if ($this->getVersion()->isPnVerouille() === false) {
+        if ($this->getVersion()->isPnVerouille() === false && $this->isGranted('ROLE_GT')) {
             $this->denyAccessUnlessGranted('edit', $apcRessource);
             $apcRessourceOrdre->deplaceRessource($apcRessource, $position);
             return $this->redirect($request->headers->get('referer'));

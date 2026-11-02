@@ -29,7 +29,7 @@ class VersionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findOneByAnneeAndDepartement(?Departement $getDepartement, int $versionPn): Version
+    public function findOneByAnneeAndDepartement(?Departement $getDepartement, int $versionPn): ?Version
     {
         return $this->createQueryBuilder('v')
             ->where('v.annee = :annee')

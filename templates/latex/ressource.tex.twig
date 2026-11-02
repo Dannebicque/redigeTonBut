@@ -1,7 +1,7 @@
 \subsubsection{Ressource {{ ressource.codeMatiere|latex_purge }} : {{ ressource.libelle|latex_purge|raw }} }
 
 {% set competences = ressource.apcRessourceCompetences
-    |filter(competence => competence.competence != null and competence.competence.isGoodParcours(parcours))
+    |filter(competence => competence.competence != null and competence.competence.isGoodParcoursAnnee(parcours, ressource.semestre.annee))
 %}
 
 {% if competences|length > 1 %}
@@ -20,42 +20,34 @@
 --- Pas de comp\'etence associ\'ee ---
 {% endif %}
 
-{% if apc_ressource.apcRessourceParcours|length == 0 or apc_ressource.apcRessourceParcours|length == version.apcParcours|length  %}
-{% set saes = ressource.apcSaeRessources %}
-{% if saes|length > 1 %}
-\textbf{SA\'E au sein desquelles la ressource peut \^{e}tre mobilis\'ee et combin\'ee : }
-{% else %}
-\textbf{SA\'E au sein de laquelle la ressource peut \^{e}tre mobilis\'ee et combin\'ee : }
-{% endif %}
-{% if saes|length > 0 %}
-\begin{itemize}
-{% for sae in saes %}
-    \item[--] {{ sae.sae.codeMatiere|latex_purge }} | {{ sae.sae.libelle|latex_purge|raw }}
-{% endfor %}
-\end{itemize}
-{% else %}
---- Pas de SA\'E associ\'ee ---
-{% endif %}
-{% else %}
-{% set saes = ressource.getApcSaeRessourcesOrdre(parcours) %}
-{% if saes|length > 1 %}
-\textbf{SA\'E au sein desquelles la ressource peut \^{e}tre mobilis\'ee et combin\'ee : }
-{% else %}
-\textbf{SA\'E au sein de laquelle la ressource peut \^{e}tre mobilis\'ee et combin\'ee : }
-{% endif %}
-{% if saes|length > 0 %}
-\begin{itemize}
-{% for sae in saes %}
-    \item[--] {{ sae.codeMatiere|latex_purge }} | {{ sae.libelle|latex_purge|raw }}
-{% endfor %}
-\end{itemize}
-{% else %}
---- Pas de SA\'E associ\'ee ---
-{% endif %}
+{% if ressource.isGoodParcours(parcours) %}
+    {% set saes = ressource.getApcSaeRessourcesOrdre(parcours)|filter(sae => sae.isGoodParcours(parcours)) %}
+    {% if saes|length > 1 %}
+        \textbf{SA\'E au sein desquelles la ressource peut \^{e}tre mobilis\'ee et combin\'ee : }
+    {% else %}
+        \textbf{SA\'E au sein de laquelle la ressource peut \^{e}tre mobilis\'ee et combin\'ee : }
+    {% endif %}
+    {% if saes|length > 0 %}
+        \begin{itemize}
+        {% for sae in saes %}
+            \item[--] {{ sae.codeMatiere|latex_purge }} | {{ sae.libelle|latex_purge|raw }}
+        {% endfor %}
+        \end{itemize}
+    {% else %}
+---       Pas de SA\'E associ\'ee ---
+    {% endif %}
 {% endif %}
 
-
-
+{#{% if saes|length > 0 %}#}
+{#\begin{itemize}#}
+{#{% for sae in saes %}#}
+{#    \item[--] {{ sae.codeMatiere|latex_purge }} | {{ sae.libelle|latex_purge|raw }}#}
+{#{% endfor %}#}
+{#\end{itemize}#}
+{#{% else %}#}
+{#--- Pas de SA\'E associ\'ee ---#}
+{#{% endif %}#}
+{#{% endif %}#}
 
 
 \textbf{Descriptif : }

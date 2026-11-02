@@ -3,6 +3,20 @@
 {% block titre %}Compétence {{ competence.nomCourt }} | Parcours {{ parcours.libelle }} | {{ departement.libelle }}{% endblock %}
 
 {% block content %}
+    {# Volume de contenu de la page (composantes + situations + apprentissages critiques)
+       utilisé pour calculer une taille de police globale et responsive : plus il y a de
+       contenu, plus la police se réduit, dans les bornes [7px ; 11px]. #}
+    {% set nbComposantes = competence.apcComposanteEssentielles|length %}
+    {% set nbSituations = competence.apcSituationProfessionnelles|length %}
+    {% set nbAc = 0 %}
+    {% for i in 1..3 %}
+        {% if parcoursNiveaux[parcours.id][competence.id][i] is defined %}
+            {% set nbAc = nbAc + parcoursNiveaux[parcours.id][competence.id][i].apcApprentissageCritiques|length %}
+        {% endif %}
+    {% endfor %}
+    {% set totalItems = nbComposantes + nbSituations + nbAc %}
+    {% set contentFontSize = max(7, min(11, 11 - ((totalItems > 10 ? totalItems - 10 : 0) / 5)))|round %}
+
     <div class="header">
         <div class="header-4">
             <h1>
@@ -10,86 +24,92 @@
             </h1>
         </div>
         <div class="header-8">
-            <h2>B.U.T. {{ departement.libelle }}</h2>
+            <h2>LP-BUT {{ departement.libelle }}</h2>
             <h2>Parcours {{ parcours.libelle }}</h2>
         </div>
     </div>
     <hr class="hr-header">
 
-    <table style="width:100%;" class="table-no-border">
-        <tr>
-            <td class="competence{{ competence.couleur }}" style="width:15%; text-align: center">{{ competence.nomCourt }}</td>
-            <td style="width:5%">&nbsp;</td>
-            <td class="competencelongue{{ competence.couleur }}" style="width:20%; padding-left: 10px"> {{ competence
-                .libelle }}</td>
-            <td class="composantesessentielles{{ competence.couleur }}" style="width:60%;">
-                <ul>
-                    {% for composante in competence.apcComposanteEssentielles %}
-                    <li>{{ composante.code }} | {{ composante.libelle }}
-                        {% endfor %}
-                </ul>
-            </td>
-        </tr>
-    </table>
-
-    <table style="width:100%;margin-top: 10px;">
-        <tr>
-            <td class="situationpro situation{{ competence.couleur }}" style="width:20%">Situations
-                                                                                         professionnelles&nbsp;&nbsp;
-            </td>
-            <td class="situationliste{{ competence.couleur }}" style="width:70%; padding-left: 10px">
-                {% for situation in competence.apcSituationProfessionnelles %}
-                    <p>{{ situation.libelle }}</p>
-                {% endfor %}
-            </td>
-        </tr>
-    </table>
-
-    {# Niveaux #}
-    <table style="width:100%;margin-top: 10px;" cellspacing="4px;">
-        <tr>
-            <td style="width:20%; text-align: center; font-size:16px">
-                Niveaux
-            </td>
-            <td style="width:5%">&nbsp;</td>
-            <td style="width:75%; text-align: center; font-size:16px">
-                Apprentissages critiques
-            </td>
-        </tr>
-        {% for i in 1..3 %}
-            {% if parcoursNiveaux[parcours.id][competence.id][i] is defined %}
-                <tr>
-                    <td class="niveau niveau{{ i }}{{ competence.couleur }}">
-                        <div class="p-3 niveaucourt">
-                            Niveau {{ parcoursNiveaux[parcours.id][competence.id][i].ordre }}</div>
-                        <div class="p-3 niveaulong">{{ parcoursNiveaux[parcours.id][competence.id][i].libelle }}
-                        </div>
-                    </td>
-                    <td style="width:5%">&nbsp;</td>
-                    <td class="niveauliste niveau{{ i }}{{ competence.couleur }}">
-                        <ul>
-                            {% for ac in parcoursNiveaux[parcours.id][competence.id][i].apcApprentissageCritiques %}
-                                <li>{{ ac.code }} | {{ ac.libelle }}</li>
+    {# Le contenu ci-dessous partage une seule taille de police de base (contentFontSize),
+       les éléments enfants utilisent des unités relatives (em) pour s'adapter globalement. #}
+    <div style="font-size: {{ contentFontSize }}px">
+        <table style="width:100%;" class="table-no-border">
+            <tr>
+                <td class="competence{{ competence.couleur }}" style="width:15%; text-align: center">{{ competence.nomCourt }}</td>
+                <td style="width:5%">&nbsp;</td>
+                <td class="competencelongue{{ competence.couleur }}" style="width:20%; padding-left: 10px"> {{ competence
+                    .libelle }}</td>
+                <td class="composantesessentielles{{ competence.couleur }}" style="width:60%;">
+                    <ul>
+                        {% for composante in competence.apcComposanteEssentielles %}
+                            <li>{{ composante.code }} | {{ composante.libelle }}</li>
                             {% endfor %}
-                        </ul>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="3">&nbsp;</td>
-                </tr>
-            {% else %}
-                <tr>
-                    {% if not loop.last %}
-                    <td class="niveau niveau{{ i }}{{ competence.couleur }}">&nbsp;</td>
-                    <td colspan="2">&nbsp;</td>
-                        {% else %}
-                            <td colspan="3">&nbsp;</td>
-                            {% endif %}
-                </tr>
-                <tr>
-                    <td colspan="3">&nbsp;</td>
-                </tr>
-            {% endif %}
-        {% endfor %}
-    </table>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <table style="width:100%;margin-top: 10px;">
+            <tr>
+                <td class="situationpro situation{{ competence.couleur }}" style="width:20%">
+                    Situations professionnelles&nbsp;&nbsp;
+                </td>
+                <td class="situationliste{{ competence.couleur }}" style="width:70%; padding-left: 10px">
+                    {% for situation in competence.apcSituationProfessionnelles %}
+                        <p>{{ situation.libelle }}</p>
+                    {% endfor %}
+                </td>
+            </tr>
+        </table>
+
+        {# Niveaux #}
+        <table style="width:100%;margin-top: 10px;" cellspacing="4px;">
+            <tr>
+                <td style="width:20%; text-align: center; font-size:1.45em">
+                    Niveaux
+                </td>
+                <td style="width:5%">&nbsp;</td>
+                <td style="width:75%; text-align: center; font-size:1.45em">
+                    Apprentissages critiques
+                </td>
+            </tr>
+            {% for i in 1..3 %}
+                {% if parcoursNiveaux[parcours.id][competence.id][i] is defined %}
+                    <tr>
+                        <td class="niveau niveau{{ i }}{{ competence.couleur }}">
+                            <div class="p-3 niveaucourt" style="font-size: 1.2em">
+                                Niveau {{ parcoursNiveaux[parcours.id][competence.id][i].ordre }}</div>
+                            <div class="p-3 niveaulong"
+                            style="font-size: 12px; padding:2px"
+                            >{{ parcoursNiveaux[parcours.id][competence.id][i].libelle }}
+                            </div>
+                        </td>
+                        <td style="width:5%">&nbsp;</td>
+                        <td class="niveauliste niveau{{ i }}{{ competence.couleur }}" style="font-size: 11px">
+                            <ul>
+                                {% for ac in parcoursNiveaux[parcours.id][competence.id][i].apcApprentissageCritiques %}
+                                    <li>{{ ac.code }} | {{ ac.libelle }}</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">&nbsp;</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        {% if not loop.last %}
+                        <td class="niveau niveau{{ i }}{{ competence.couleur }}">&nbsp;</td>
+                        <td colspan="2">&nbsp;</td>
+                            {% else %}
+                                <td colspan="3">&nbsp;</td>
+                                {% endif %}
+                    </tr>
+                    <tr>
+                        <td colspan="3">&nbsp;</td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+        </table>
+    </div>
 {% endblock %}

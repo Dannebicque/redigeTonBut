@@ -17,7 +17,7 @@ class ComparaisonTableauController extends BaseController
     public function structure(ApcParcoursRepository $apcParcoursRepository): Response
     {
         $parcours = null;
-        if ($this->getDepartement()?->getTypeStructure() === Departement::TYPE3) {
+        if ($this->getTypeStructure() === Departement::TYPE3) {
             $parcours = $apcParcoursRepository->findBy(['version' => $this->getVersion()?->getId()]);
         }
 
@@ -31,7 +31,7 @@ class ComparaisonTableauController extends BaseController
         SemestreRepository $semestreRepository,
         ?ApcParcours $parcours = null
     ): Response {
-        if ($parcours instanceof ApcParcours && $this->getDepartement()->getTypeStructure() === Departement::TYPE3) {
+        if ($parcours instanceof ApcParcours && $this->getTypeStructure() === Departement::TYPE3) {
             $semestres = $semestreRepository->findByParcours($parcours);
         } else {
             $semestres = $semestreRepository->findByVersion($this->getVersion());
@@ -180,7 +180,7 @@ class ComparaisonTableauController extends BaseController
 //        ApcParcours $parcours = null
 //    ): Response {
 //
-//        if (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) {
+//        if (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3) {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
 //        } else {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
@@ -200,7 +200,7 @@ class ComparaisonTableauController extends BaseController
 //        ApcParcours $parcours = null
 //    ): Response {
 //
-//        if (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) {
+//        if (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3) {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
 //        } else {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
@@ -231,7 +231,7 @@ class ComparaisonTableauController extends BaseController
 //        Annee $annee,
 //        ApcParcours $parcours = null
 //    ): Response {
-//        if (!$parcours instanceof ApcParcours || $this->getDepartement()->getTypeStructure() !== Departement::TYPE3) {
+//        if (!$parcours instanceof ApcParcours || $this->getTypeStructure() !== Departement::TYPE3) {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
 //        } else {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
@@ -309,7 +309,7 @@ class ComparaisonTableauController extends BaseController
 //            $saes = $apcSaeParcoursRepository->findByAnnee($annee, $parcours);
 //        }
 //
-//        if ($this->getDepartement()->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
+//        if ($this->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
 //        } else {
 //            $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);

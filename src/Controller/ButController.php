@@ -79,7 +79,7 @@ class ButController extends BaseController
             $ressources = $apcRessourceRepository->findByAnneeArray($annee);
         }
 
-        if ($parcours instanceof ApcParcours && $this->getDepartement()?->getTypeStructure() === Departement::TYPE3) {
+        if ($parcours instanceof ApcParcours && $this->getTypeStructure() === Departement::TYPE3) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
@@ -161,7 +161,7 @@ class ButController extends BaseController
             $apcRessourceRepository
         );
 
-        if ($parcours instanceof ApcParcours && $this->getDepartement()?->getTypeStructure() === Departement::TYPE3) {
+        if ($parcours instanceof ApcParcours && $this->getTypeStructure() === Departement::TYPE3) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
@@ -203,7 +203,7 @@ class ButController extends BaseController
             $saes = $apcSaeRepository->findByAnneeArray($annee);
         }
 
-        if ($this->getDepartement()?->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
+        if ($this->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);
@@ -275,7 +275,7 @@ class ButController extends BaseController
         $saes = $this->findSaesByAnnee($annee, $parcours, $apcSaeParcoursRepository, $apcSaeRepository);
         $saesPrecedentes = $this->findSaesByAnnee($anneePrecedente, $parcoursPrecedent, $apcSaeParcoursRepository, $apcSaeRepository);
 
-        if ($this->getDepartement()?->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
+        if ($this->getTypeStructure() === Departement::TYPE3 && $parcours instanceof ApcParcours) {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId(), 'apcParcours' => $parcours]);
         } else {
             $semestres = $semestreRepository->findBy(['annee' => $annee->getId()]);

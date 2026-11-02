@@ -209,18 +209,23 @@ class ApcSaeRepository extends ServiceEntityRepository
     }
 
 
-    //todo: gérer la version
-    public function findBySigleVersion(string $sigle)
+    public function findBySigleVersion(string $sigle, ?int $annee = null): array
     {
-        return $this->createQueryBuilder('r')
+        $qb = $this->createQueryBuilder('r')
             ->innerJoin(Semestre::class, 's', 'WITH', 's.id = r.semestre')
             ->innerJoin(Annee::class, 'a', 'WITH', 'a.id = s.annee')
             ->innerJoin('a.version', 'v')
             ->innerJoin('v.departement', 'd')
             ->where('d.sigle = :departement')
             ->andWhere('r.ficheAdaptationLocale = false')
-            ->setParameter('departement', $sigle)
-            ->orderBy('r.ordre', 'ASC')
+            ->setParameter('departement', $sigle);
+
+        if ($annee !== null) {
+            $qb->andWhere('v.annee = :annee')
+                ->setParameter('annee', $annee);
+        }
+
+        return $qb->orderBy('r.ordre', 'ASC')
             ->addOrderBy('r.codeMatiere', 'ASC')
             ->addOrderBy('r.libelle', 'ASC')
             ->getQuery()

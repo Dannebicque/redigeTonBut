@@ -22,6 +22,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Annotation\SerializedName;
 
 #[ORM\Entity(repositoryClass: DepartementRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -73,7 +74,6 @@ class Departement
      */
     #[ORM\OneToMany(mappedBy: "departement", targetEntity: ApcCompetence::class)]
     #[ORM\OrderBy(["couleur" => "ASC"])]
-    #[Groups(["read:departement"])]
     /** @deprecated */
     //todo: a supprimer, sur version
     private Collection $apcCompetences;
@@ -83,7 +83,6 @@ class Departement
      */
     #[ORM\OneToMany(mappedBy: "departement", targetEntity: ApcParcours::class)]
     #[ORM\OrderBy(["ordre" => "ASC"])]
-    #[Groups(["read:departement"])]
     /** @deprecated */
     //todo: a supprimer, sur version
     private Collection $apcParcours;
@@ -112,7 +111,6 @@ class Departement
     private Collection $users;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups(["read:departement"])]
     //todo: a supprimer, sur version
         /** @deprecated */
     private ?string $textePresentation;
@@ -150,13 +148,11 @@ class Departement
     private bool $verouilleCroise;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    #[Groups(["read:departement"])]
     //todo: a supprimé, déplacé sur Version
         /** @deprecated */
     private ?DateTime $dateVersionCompetence;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    #[Groups(["read:departement"])]
     //todo: a supprimé, déplacé sur Version
         /** @deprecated */
     private ?DateTime $dateVersionFormation;
@@ -172,19 +168,16 @@ class Departement
     private ?bool $coeff_editable = null;
 
     #[ORM\Column(type: Types::FLOAT)]
-    #[Groups(["read:departement"])]
     //todo: a supprimé, déplacé sur Version
         /** @deprecated */
     private ?float $altBut1 = null;
 
     #[ORM\Column(type: Types::FLOAT)]
-    #[Groups(["read:departement"])]
     //todo: a supprimé, déplacé sur Version
         /** @deprecated */
     private ?float $altBut2 = null;
 
     #[ORM\Column(type: Types::FLOAT)]
-    #[Groups(["read:departement"])]
     //todo: a supprimé, déplacé sur Version
         /** @deprecated */
     private ?float $altBut3 = null;
@@ -752,5 +745,96 @@ class Departement
         }
 
         return $this;
+    }
+
+    /** Version demandée via l'API (?annee=), non persistée */
+    private ?Version $versionApi = null;
+
+    private bool $versionApiDefinie = false;
+
+    public function setVersionApi(?Version $version): static
+    {
+        $this->versionApi = $version;
+        $this->versionApiDefinie = true;
+
+        return $this;
+    }
+
+    public function getVersionApi(): ?Version
+    {
+        return $this->versionApiDefinie ? $this->versionApi : $this->getVersionActive();
+    }
+
+    public function getVersionActive(): ?Version
+    {
+        foreach ($this->versions as $version) {
+            if ($version->isActif()) {
+                return $version;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return Collection<int, ApcCompetence>|array
+     */
+    #[Groups(["read:departement"])]
+    #[SerializedName("apcCompetences")]
+    public function getApiApcCompetences(): Collection|array
+    {
+        return $this->getVersionApi()?->getApcCompetences() ?? [];
+    }
+
+    /**
+     * @return Collection<int, ApcParcours>|array
+     */
+    #[Groups(["read:departement"])]
+    #[SerializedName("apcParcours")]
+    public function getApiApcParcours(): Collection|array
+    {
+        return $this->getVersionApi()?->getApcParcours() ?? [];
+    }
+
+    #[Groups(["read:departement"])]
+    #[SerializedName("textePresentation")]
+    public function getApiTextePresentation(): ?string
+    {
+        return $this->getVersionApi()?->getTextePresentation();
+    }
+
+    #[Groups(["read:departement"])]
+    #[SerializedName("dateVersionCompetence")]
+    public function getApiDateVersionCompetence(): ?DateTimeInterface
+    {
+        return $this->getVersionApi()?->getDateVersionCompetence();
+    }
+
+    #[Groups(["read:departement"])]
+    #[SerializedName("dateVersionFormation")]
+    public function getApiDateVersionFormation(): ?DateTimeInterface
+    {
+        return $this->getVersionApi()?->getDateVersionFormation();
+    }
+
+    #[Groups(["read:departement"])]
+    #[SerializedName("altBut1")]
+    public function getApiAltBut1(): ?float
+    {
+        return $this->getVersionApi()?->getAltBut1();
+    }
+
+    #[Groups(["read:departement"])]
+    #[SerializedName("altBut2")]
+    public function getApiAltBut2(): ?float
+    {
+        return $this->getVersionApi()?->getAltBut2();
+    }
+
+    #[Groups(["read:departement"])]
+    #[SerializedName("altBut3")]
+    public function getApiAltBut3(): ?float
+    {
+        return $this->getVersionApi()?->getAltBut3();
     }
 }

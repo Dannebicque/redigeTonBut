@@ -163,6 +163,18 @@ class BaseController extends AbstractController
         return $this->departement;
     }
 
+    public function getTypeStructure(): ?string
+    {
+        return $this->resolveDepartement()?->getTypeStructure();
+    }
+
+    protected function redirectNoVersion(): RedirectResponse
+    {
+        $this->addFlashBag('warning', 'Veuillez choisir une spécialité et une version pour continuer.');
+
+        return $this->redirectToRoute('homepage_specialite');
+    }
+
     public function addFlashBag(string $type, string $message): void
     {
         $flashBag = $this->getFlashBag();

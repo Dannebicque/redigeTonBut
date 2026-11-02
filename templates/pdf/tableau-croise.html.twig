@@ -5,36 +5,115 @@
 {% endblock %}
 
 {% block styles %}
-    @page { size: landscape; }
+    @page { size: A4 landscape; }
+
+    /* Zone d'impression réellement disponible : en mode impression, Chromium définit le
+       viewport exactement sur la zone utile de la page (taille papier moins les marges
+       envoyées à Gotenberg), donc 100vh/100vw correspond pile à cette zone, sans avoir à
+       dupliquer/recaler des valeurs en mm ici. Le tableau (variable selon le parcours)
+       garde sa largeur naturelle à 100% (cf. table.table dans stylepdf.css.twig) : aucune
+       déformation via transform. C'est uniquement la taille de police globale de
+       #pdf-fit-inner qui est recalculée en JS (recherche dichotomique) afin que le
+       tableau tienne exactement sur cette seule page, quel que soit le nombre de
+       SAÉ / ressources / apprentissages critiques : plus il y a de contenu, plus la
+       police est réduite ; s'il y a peu de contenu, elle est au contraire agrandie pour
+       occuper toute la page. */
+    #pdf-fit-outer {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    #pdf-fit-inner table.table {
+        width: 100%;
+        table-layout: auto;
+    }
+
+    /* En-têtes de colonnes SAÉ/ressources : texte vertical natif Chromium via
+       writing-mode (au lieu d'un transform: rotate, qui ne réduit pas la largeur
+       réservée en layout et gonflait inutilement la largeur totale du tableau).
+       Toutes les dimensions sont en em afin de suivre la taille de police dynamique
+       appliquée sur #pdf-fit-inner. */
+    th.vertical-header {
+        height: auto;
+        vertical-align: bottom;
+        text-align: center;
+        padding: 2px 1px;
+        /* la police est portée par la cellule (et non par le div interne) pour que la
+           ligne de texte horizontale « fantôme » de la cellule n'impose pas une largeur
+           de colonne supérieure à celle du texte vertical. */
+        font-size: 0.7em;
+        line-height: 1;
+    }
+
+    th.vertical-header .vertical-text {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: inline-block;
+        vertical-align: bottom;
+        /* hauteur de l'en-tête = celle du libellé le plus long (plafonnée), sans hauteur
+           fixe qui laissait un grand vide au-dessus des libellés courts. */
+        max-height: 16em;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1;
+        margin: 0 auto;
+    }
+
+    /* .croix et .nomcomp ont des tailles fixes dans stylepdf.css.twig : on les rend
+       relatives ici (uniquement utilisées sur cette page) pour qu'elles suivent elles
+       aussi la mise à l'échelle globale. */
+    #pdf-fit-inner .croix {
+        font-size: 0.85em;
+    }
+
+    #pdf-fit-inner .nomcomp {
+        font-size: 1.15em;
+        white-space: nowrap;
+    }
+
+    /* Nom de compétence (cellule fusionnée sur toute la hauteur du bloc) : centré à la
+       fois horizontalement et verticalement dans la cellule (au lieu du transform:
+       rotate(-90deg) hérité de div.vertical qui ne modifie pas la place réservée en
+       layout et laissait le texte déborder/se répartir sur plusieurs lignes non
+       centrées). writing-mode place le texte sur une seule colonne verticale ; on garde
+       volontairement display:table-cell (valeur par défaut d'une td) car un display:flex
+       sortirait la cellule du rendu tableau et casserait le rowspan / l'alignement des
+       autres lignes. */
+    #pdf-fit-inner td.competence-cell {
+        text-align: center;
+        vertical-align: middle;
+        padding: 0.3em;
+    }
+
+    #pdf-fit-inner .competence-label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: inline-block;
+    }
 {% endblock %}
 
 {% block content %}
-    {#    <h1>Tableau croisé pour le B.U.T {{ departement.libelle }}, semestre {{ semestre.ordreLmd }}</h1> #}
-    {#    {% if parcours != null %} #}
-    {#        <h2>Parcours : {{ parcours.libelle }}</h2> #}
-    {#    {% endif %} #}
+{#    <h1>Tableau croisé pour le B.U.T {{ departement.libelle }}, semestre {{ semestre.ordreLmd }}</h1>#}
+{#    {% if parcours != null %}#}
+{#        <h2>Parcours : {{ parcours.libelle }}</h2>#}
+{#    {% endif %}#}
+    <div id="pdf-fit-outer">
+    <div id="pdf-fit-inner">
     <table class="table">
         <thead>
         <tr>
             <th></th>
             <th>AC</th>
             {% for sae in saes %}
-                <th class="tdsae">
-                    {% if saeImages[sae.id] is defined %}
-                        <img src="{{ saeImages[sae.id] }}">
-                    {% else %}
-                        <img src="{{ linuxpath|default('') }}{{ asset('latex/'~departement.numeroAnnexe~'/tableaux/sae_'~sae.id~'.png') }}">
-                    {% endif %}
+                <th class="tdsae vertical-header">
+                    <div class="vertical-text">{{ sae.codeMatiere }} {{ sae.libelle }}</div>
                 </th>
             {% endfor %}
 
             {% for ressource in ressources %}
-                <th>
-                    {% if ressourceImages[ressource.id] is defined %}
-                        <img src="{{ ressourceImages[ressource.id] }}">
-                    {% else %}
-                        <img src="{{ linuxpath|default('') }}{{ asset('latex/'~departement.numeroAnnexe~'/tableaux/ressource_'~ressource.id~'.png') }}">
-                    {% endif %}
+                <th class="vertical-header">
+                    <div class="vertical-text">{{ ressource.codeMatiere }} {{ ressource.libelle }}</div>
                 </th>
             {% endfor %}
         </tr>
@@ -43,9 +122,9 @@
 
         {% for niveau in niveaux %}
             <tr>
-                <td rowspan="{{ niveau.apcApprentissageCritiques|length+1 }}" class="bg_{{ niveau.competence
-                .couleur }}">
-                    <div class="vertical">
+                <td rowspan="{{ niveau.apcApprentissageCritiques|length+1 }}"
+                    class="bg_{{ niveau.competence.couleur }} competence-cell">
+                    <div class="competence-label">
                         <span class="nomcomp">{{ niveau.competence.nomCourt }}</span>
                     </div>
                 </td>
@@ -117,4 +196,63 @@
         </tr>
         </tbody>
     </table>
+    </div>
+    </div>
+
+    <script>
+        (function () {
+            // Recherche dichotomique de la plus grande taille de police pour laquelle le
+            // tableau (largeur variable selon le nombre de SAÉ/ressources, hauteur
+            // variable selon le nombre d'AC) tient à la fois en largeur ET en hauteur
+            // dans la zone imprimable. Le tableau reste toujours à width:100% (pas de
+            // transform), donc c'est un vrai redimensionnement du texte : pas de
+            // déformation, et la police s'agrandit automatiquement quand le contenu est
+            // réduit pour occuper toute la page.
+            function fitToPage() {
+                var outer = document.getElementById('pdf-fit-outer');
+                var inner = document.getElementById('pdf-fit-inner');
+                if (!outer || !inner) {
+                    window.pdfFitReady = true;
+                    return;
+                }
+
+                var availableWidth = outer.clientWidth;
+                var availableHeight = outer.clientHeight;
+
+                function fits(size) {
+                    inner.style.fontSize = size + 'px';
+                    return inner.scrollWidth <= availableWidth && inner.scrollHeight <= availableHeight;
+                }
+
+                var min = 4;
+                var max = 60;
+
+                if (!fits(min)) {
+                    // Même la police minimale déborde : on la garde, le contenu est
+                    // réellement trop volumineux pour tenir sur une seule page A4.
+                    inner.style.fontSize = min + 'px';
+                    window.pdfFitReady = true;
+                    return;
+                }
+
+                for (var i = 0; i < 20; i++) {
+                    var mid = (min + max) / 2;
+                    if (fits(mid)) {
+                        min = mid;
+                    } else {
+                        max = mid;
+                    }
+                }
+
+                inner.style.fontSize = min + 'px';
+                window.pdfFitReady = true;
+            }
+
+            if (document.readyState === 'complete') {
+                fitToPage();
+            } else {
+                window.addEventListener('load', fitToPage);
+            }
+        })();
+    </script>
 {% endblock %}

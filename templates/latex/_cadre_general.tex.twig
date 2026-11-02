@@ -1,5 +1,5 @@
  \section{L'alternance}
-                Le diplôme de B.U.T. {{ departement.libelle|latex_purge|raw }}, quand il est pr\'epar\'e en alternance, s'appuie sur le même
+                Le diplôme de LP-BUT {{ departement.libelle|latex_purge|raw }}, quand il est pr\'epar\'e en alternance, s'appuie sur le même
                 r\'ef\'erentiel de comp\'etences et sur le même r\'ef\'erentiel de formation avec un principe de
                 r\'eduction du volume horaire global (heures de formation et heures de projet) de {{ version
                 .altBut1}}\% en première ann\'ee, de {{ version.altBut2}}\% en deuxième
@@ -34,7 +34,7 @@
  La d\'emarche PAÉ se d\'ecline en 2 temps :
 
  \begin{itemize}
- \item[--] En première ann\'ee de BUT, au semestre 1, il s'agit :
+ \item[--] En première ann\'ee de LP-BUT, au semestre 1, il s'agit :
  \begin{itemize}
  \item[--] pour l'\'etudiant, d'acqu\'erir la d\'emarche r\'eflexive d'analyse et d'\'evaluation des comp\'etences en s'appuyant sur les enseignants du cœur de m\'etier. Cette d\'emarche permet à l'\'etudiant de se situer tout au long de l'ann\'ee dans sa mont\'ee en comp\'etence, sa progression, par le biais des activit\'es men\'ees et d'adopter une posture r\'eflexive et critique vis-à-vis de son action.
  \item[--] pour l'\'equipe p\'edagogique d'\'evaluer l'acquisition de cette d\'emarche.
@@ -58,7 +58,7 @@
 
  \section{Le projet personnel et professionnel}
 
-                Pr\'esent à chaque semestre de la formation et en lien avec les r\'eflexions de l'\'equipe p\'edagogique, le projet personnel et professionnel est un \'el\'ement structurant qui permet à l'\'etudiant d'être l'acteur de sa formation, d'en comprendre et de s'en approprier les contenus, les objectifs et les comp\'etences cibl\'ees. Il assure \'egalement un accompagnement de l'\'etudiant dans sa propre d\'efinition d'une strat\'egie personnelle et dans la construction de son identit\'e professionnelle, en coh\'erence avec les m\'etiers et les situations professionnelles couverts par la sp\'ecialit\'e "{{ departement.libelle|latex_purge|raw }}" et les parcours associ\'es. Enfin, le PPP pr\'epare l'\'etudiant à \'evoluer tout au long de sa vie professionnelle, en lui fournissant des m\'ethodes d'analyse et d'adaptation aux \'evolutions de la soci\'et\'e, des m\'etiers et des comp\'etences.
+                Pr\'esent à chaque semestre de la formation et en lien avec les r\'eflexions de l'\'equipe p\'edagogique, le projet personnel et professionnel est un \'el\'ement structurant qui permet à l'\'etudiant d'être l'acteur de sa formation, d'en comprendre et de s'en approprier les contenus, les objectifs et les comp\'etences cibl\'ees. Il assure \'egalement un accompagnement de l'\'etudiant dans sa propre d\'efinition d'une strat\'egie personnelle et dans la construction de son identit\'e professionnelle, en coh\'erence avec les m\'etiers et les situations professionnelles couverts par la sp\'ecialit\'e "{{ departement.libelle|latex_purge|raw }}" et {{ version.apcParcours|length == 1 ? 'le parcours associ\\\'e' : 'les parcours associ\\\'es' }}. Enfin, le PPP pr\'epare l'\'etudiant à \'evoluer tout au long de sa vie professionnelle, en lui fournissant des m\'ethodes d'analyse et d'adaptation aux \'evolutions de la soci\'et\'e, des m\'etiers et des comp\'etences.
 
                 Par sa dimension personnelle, le PPP vise à :
                 \begin{itemize}
@@ -74,7 +74,7 @@
                     \item[--] Une meilleure appr\'ehension des objectifs de la formation, du r\'ef\'erentiel de comp\'etences et du
                     r\'ef\'erentiel de formation ;
                     \item[--] Une connaissance exhaustive des m\'etiers et perspectives professionnelles sp\'ecifiques à la
-                    sp\'ecialit\'e et ses parcours ;
+                    sp\'ecialit\'e et {{ version.apcParcours|length == 1 ? 'son parcours' : 'ses parcours' }} ;
                     \item[--] L'usage contextualis\'e des m\'ethodes et des outils en lien avec la d\'emarche de recrutement,
                     notamment dans le cadre d'une recherche de contrat d'alternance ou de stage ;
                     \item[--] La construction d'une identit\'e professionnelle au travers des exp\'eriences de mise en situation professionnelle v\'ecues pendant la formation.

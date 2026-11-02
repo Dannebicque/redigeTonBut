@@ -28,7 +28,12 @@ class ApcExportController extends BaseController
         DepartementExport $departementExport
     ): Response
     {
-        return $departementExport->exportRefentiel($this->getVersion());
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $departementExport->exportRefentiel($version);
     }
 
     #[Route("/competences/all", name: "competence_export_all")]
@@ -36,7 +41,12 @@ class ApcExportController extends BaseController
         AllDepartementsExport $departementExport
     ): Response
     {
-        return $departementExport->exportCompetences($this->getVersion());
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $departementExport->exportCompetences($version);
     }
 
     #[Route('/formation', name: 'formation_export')]
@@ -44,7 +54,12 @@ class ApcExportController extends BaseController
         DepartementExport $departementExport
     ): Response
     {
-        return $departementExport->exportProgramme($this->getVersion());
+        $version = $this->getVersion();
+        if ($version === null) {
+            return $this->redirectNoVersion();
+        }
+
+        return $departementExport->exportProgramme($version);
     }
 
     #[AdminRoute(path: '', name: 'export', options: ['methods' => ['GET']])]

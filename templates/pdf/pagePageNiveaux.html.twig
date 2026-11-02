@@ -5,6 +5,18 @@
 {% endblock %}
 
 {% block content %}
+    {# Volume de contenu (longueur cumulée des libellés de niveaux) utilisé pour calculer une
+       taille de police globale et responsive, bornée à [7px ; 11px]. #}
+    {% set totalLength = 0 %}
+    {% for i in 1..3 %}
+        {% for competence in competences %}
+            {% if parcoursNiveaux[parcours.id][competence.id][i] is defined %}
+                {% set totalLength = totalLength + parcoursNiveaux[parcours.id][competence.id][i].libelle|length %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+    {% set contentFontSize = max(7, min(11, 11 - ((totalLength > 600 ? totalLength - 600 : 0) / 150)))|round %}
+
     <div class="header">
         <div class="header-4">
             <h1>
@@ -12,12 +24,12 @@
             </h1>
         </div>
         <div class="header-8">
-            <h2>B.U.T. {{ departement.libelle }}</h2>
+            <h2>LP-BUT {{ departement.libelle }}</h2>
             <h2>Parcours {{ parcours.libelle }}</h2>
         </div>
     </div>
     <hr class="hr-header">
-    <table style="width:100%">
+    <table style="width:100%; font-size: {{ contentFontSize }}px">
         <tr>
             {% for competence in competences %}
                 <td class="competence{{ competence.couleur }}" style="
@@ -41,15 +53,16 @@
                 {% for competence in competences %}
                     {% if parcoursNiveaux[parcours.id][competence.id][i] is defined %}
                         <td class="niveau niveau{{ i }}{{ competence.couleur }}"
-                            style="height: 190px; width: {{ width }}%; vertical-align: middle; text-align: center;
+                            style="height: 130px; width: {{ width }}%; vertical-align: middle; text-align: center;
                                     padding:2px">
                             <p>Niveau {{ parcoursNiveaux[parcours.id][competence.id][i].ordre }}</p>
-                            <p>
-                            {{ parcoursNiveaux[parcours.id][competence.id][i].libelle }}</p>
+                            <p style="font-size: 12px">
+                            {{ parcoursNiveaux[parcours.id][competence.id][i].libelle }}
+                            </p>
                         </td>
                     {% else %}
                         <td class=""
-                            style="height: 190px; width: {{ width }}%; vertical-align: middle; text-align: center;
+                            style="height: 130px; width: {{ width }}%; vertical-align: middle; text-align: center;
                                     padding:2px">
                             &nbsp;
                         </td>

@@ -30,13 +30,14 @@ class LatexExtension extends AbstractExtension
     {
         $text = $this->latexSanitizer->sanitizeForLatex((string) $text);
         $text = nl2br($text);
-        $text = str_replace(['SAé', ' BUT.', ' BUT ', '•	','<br/>', '<br />','<br>'], ['SAÉ', ' B.U.T.', ' B.U.T. ','* ',"\r\n\r\n","\r\n\r\n","\r\n\r\n"], $text);
+        $text = str_replace(['PAé','PAE','SAé', 'SAE', ' BUT.', ' BUT ', ' B.U.T. ', '•	','<br/>', '<br />','<br>'], ['PAÉ','PAÉ','SAÉ','SAÉ', ' LP-BUT', ' LP-BUT ', ' LP-BUT ','* ',"\r\n\r\n","\r\n\r\n","\r\n\r\n"], $text);
 
         $parse = new Parsedown();
         $text = $parse->text($text);
+        $text = str_replace(['<code>', '</code>'], '', $text);
         $text = str_replace(
             ['<em>','</em>','<p>','</p>','<ul>','</ul>','<li>','</li>','<ol>','</ol>','<strong>','</strong>', '#', 'œ', '’','«','»', '°','\&lt;','%','→','…', 'ℤ','\&quot;', '\&amp;', '&amp;','℃', '<ol start="'],
-            ['','','',"\r\n\r\n",'\begin{itemize}'."\r\n", '\end{itemize}'."\r\n", '\item[--] ','','\begin{enumerate}'."\r\n",'\end{enumerate}'."\r\n",'\textbf{','}','\#', '\oe{}', "'",'\og ',' r\fg ', '$ ^\circ$ ', '> ','\%','->','...','$\mathbb{Z}$','"','\&','\&','$ ^\circ$C', '\begin{enumerate}\setcounter{enumi}{'], $text);
+            ['','','',"\r\n\r\n",'\begin{itemize}'."\r\n", '\end{itemize}'."\r\n", '\item[--] ','','\begin{enumerate}'."\r\n",'\end{enumerate}'."\r\n",'\textbf{','}','\#', '\oe{}', "'",'\og{}','\fg{}', '$ ^\circ$ ', '> ','\%','->','...','$\mathbb{Z}$','"','\&','\&','$ ^\circ$C', '\begin{enumerate}\setcounter{enumi}{'], $text);
 
         return $this->latexSanitizer->normalizeUnicode(str_replace('">', '-1}', $text));
     }

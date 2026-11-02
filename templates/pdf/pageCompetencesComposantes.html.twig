@@ -5,6 +5,14 @@
 {% endblock %}
 
 {% block content %}
+    {# Volume de contenu (composantes essentielles de toutes les compétences) utilisé pour
+       calculer une taille de police globale et responsive, dans les bornes [7px ; 11px]. #}
+    {% set totalComposantes = 0 %}
+    {% for competence in competences %}
+        {% set totalComposantes = totalComposantes + competence.apcComposanteEssentielles|length %}
+    {% endfor %}
+    {% set contentFontSize = max(7, min(11, 11 - ((totalComposantes > 12 ? totalComposantes - 12 : 0) / 6)))|round %}
+
     <div class="header">
         <div class="header-4">
             <h1>
@@ -12,44 +20,48 @@
             </h1>
         </div>
         <div class="header-8">
-            <h2>B.U.T. {{ departement.libelle }}</h2>
+            <h2>LP-BUT {{ departement.libelle }}</h2>
             <h2>Parcours {{ parcours.libelle }}</h2>
         </div>
     </div>
     <hr class="hr-header">
-    <div class="definition">
-        <p>
-            Une <strong>compétence</strong> est un « <strong>savoir-agir complexe</strong>, prenant appui sur la
-            mobilisation
-            et la combinaison efficaces d’une variété de ressources à l’intérieur d’une famille de
-            situations » (Tardif, 2006). Les ressources désignent ici les savoirs, savoir-faire et savoir-être dont
-            dispose
-            un individu et qui lui permettent de mettre en oeuvre la compétence.
-        </p>
-    </div>
-    <div>
-        <table style="width: 100%">
-            {% for competence in competences %}
-                <tr style="">{# definir un %de hauteur selon le nombre de compétences ? #}
-                    <td class="competence{{ competence.couleur }}" style="width:15%; text-align: center">
-                        {{ competence.nomCourt }}
-                    </td>
-                    <td style="width:5%">&nbsp;</td>
-                    <td class="competencelongue{{ competence.couleur }}" style="width:20%; padding-left: 10px">
-                        {{ competence.libelle }}
-                    </td>
-                    <td class="composantesessentielles{{ competence.couleur }}" style="width:60%;">
-                        <ul>
-                            {% for composante in competence.apcComposanteEssentielles %}
-                                <li>{{ composante.code }} | {{ composante.libelle }}</li>
-                            {% endfor %}
-                        </ul>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="4">&nbsp;</td>
-                </tr>
-            {% endfor %}
-        </table>
+
+    {# Le contenu ci-dessous partage une seule taille de police de base, responsive au volume. #}
+    <div style="font-size: {{ contentFontSize }}px">
+        <div class="definition">
+            <p>
+                Une <strong>compétence</strong> est un « <strong>savoir-agir complexe</strong>, prenant appui sur la
+                mobilisation
+                et la combinaison efficaces d’une variété de ressources à l’intérieur d’une famille de
+                situations » (Tardif, 2006). Les ressources désignent ici les savoirs, savoir-faire et savoir-être dont
+                dispose
+                un individu et qui lui permettent de mettre en oeuvre la compétence.
+            </p>
+        </div>
+        <div>
+            <table style="width: 100%">
+                {% for competence in competences %}
+                    <tr style="">{# definir un %de hauteur selon le nombre de compétences ? #}
+                        <td class="competence{{ competence.couleur }}" style="width:15%; text-align: center">
+                            {{ competence.nomCourt }}
+                        </td>
+                        <td style="width:5%">&nbsp;</td>
+                        <td class="competencelongue{{ competence.couleur }}" style="width:20%; padding-left: 10px">
+                            {{ competence.libelle }}
+                        </td>
+                        <td class="composantesessentielles{{ competence.couleur }}" style="width:60%;">
+                            <ul>
+                                {% for composante in competence.apcComposanteEssentielles %}
+                                    <li>{{ composante.code }} | {{ composante.libelle }}</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">&nbsp;</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
     </div>
 {% endblock %}

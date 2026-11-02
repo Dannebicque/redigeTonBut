@@ -92,7 +92,7 @@ class DepartementExport
         $data = [
             'specialite' => $departement->getSigle(),
             'specialite_long' => $departement->getLibelle(),
-            'type' => 'B.U.T.',
+            'type' => 'LP-BUT',
             'description' => $version->getTextePresentation(),
             'annexe' => $departement->getNumeroAnnexe(),
             'type_structure' => $departement->getTypeStructure(),
@@ -228,7 +228,7 @@ class DepartementExport
         $tabJson = [];
         $tabJson['specialite'] = $departement->getSigle();
         $tabJson['specialite_long'] = $departement->getLibelle();
-        $tabJson['type'] = 'B.U.T.';
+        $tabJson['type'] = 'LP-BUT';
         $tabJson['description'] = $version->getTextePresentation();
         $tabJson['annexe'] = $departement->getNumeroAnnexe();
         $tabJson['type_structure'] = $departement->getTypeStructure();
@@ -309,6 +309,8 @@ class DepartementExport
             'description' => $ressource->getDescription(),
             'ordre' => $ressource->getOrdre(),
             'ficheAdaptationLocale' => $ressource->getFicheAdaptationLocale(),
+            'heuresTotales' => $ressource->getHeuresTotales(),
+            'tpPpn' => $ressource->getTpPpn() ?? 0,
             'cmPreco' => $ressource->getCmPreco(),
             'tdPreco' => $ressource->getTdPreco(),
             'tpPreco' => $ressource->getTpPreco(),
