@@ -91,14 +91,7 @@ class DefaultController extends AbstractController
     #[Route('/change-specialite/{departement}', name: 'change_specialite')]
     public function changeSpecialite(RequestStack $requestStack, Departement $departement): Response
     {
-        if ($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_EDITEUR') || $this->isGranted('ROLE_CPN') || $this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_CPN_LECTEUR')) {
-
-            $user = $this->getUser();
-            if (!($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_ADMIN'))
-                && !($user instanceof User && $user->getCpnDepartements()->contains($departement))) {
-                throw $this->createAccessDeniedException('Spécialité non autorisée pour votre compte.');
-            }
-
+        if ($this->isGranted('ROLE_GT') || $this->isGranted('ROLE_EDITEUR') || $this->isGranted('ROLE_CPN') || $this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_CPN_LECTEUR') || $this->isGranted('ROLE_ADMIN')) {
             $requestStack->getSession()->set('departement', $departement->getId());
 
             if ($requestStack->getCurrentRequest()->query->has('redirect')) {

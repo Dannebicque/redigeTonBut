@@ -232,6 +232,8 @@ class DepartementExport
         $tabJson['description'] = $version->getTextePresentation();
         $tabJson['annexe'] = $departement->getNumeroAnnexe();
         $tabJson['type_structure'] = $departement->getTypeStructure();
+        $tabJson['type_departement'] = $departement->getTypeDepartement();
+        $tabJson['libelle_version'] = $version->getLibelle();
         $tabJson['alt_but_1'] = $version->getAltBut1();
         $tabJson['alt_but_2'] = $version->getAltBut2();
         $tabJson['alt_but_3'] = $version->getAltBut3();
@@ -246,23 +248,26 @@ class DepartementExport
             ];
 
             $tabSemestres = [];
-            if ($departement->gettypeStructure() !== 'type3') {
+            if ($departement->getTypeStructure() !== 'type3') {
                 // on récupère les semestre de l'année 1 puis ceux du parcours
                 $annees = $version->getAnnees();
                 foreach ($annees as $annee) {
-                        $sems = $annee->getSemestres();
-                        foreach ($sems as $sem) {
-                            $tabSemestres[$sem->getOrdreLmd()] = $sem;
+                    $sems = $annee->getSemestres();
+                    foreach ($sems as $sem) {
+                        $tabSemestres[$sem->getOrdreLmd()] = $sem;
                     }
                 }
-
-
+            } else {
+                foreach ($apcParcour->getSemestres() as $sem) {
+                    $tabSemestres[$sem->getOrdreLmd()] = $sem;
+                }
+                ksort($tabSemestres);
             }
 
             /** @var Semestre $semestre */
             foreach ($tabSemestres as $semestre) {
 
-                if ($departement->gettypeStructure() !== 'type3' and ($semestre->getOrdreLmd() < 3 )) {
+                if ($departement->getTypeStructure() !== 'type3' and ($semestre->getOrdreLmd() < 3 )) {
                     $ressources = $semestre->getApcRessources();
                     $ressourcesAl = [];
                     $saes = $semestre->getApcSaes();
@@ -272,6 +277,27 @@ class DepartementExport
                     $ressourcesAl = $this->apcRessourceParcoursRepository->findBySemestreAl($semestre, $apcParcour);
                     $saes = $this->apcSaeParcoursRepository->findBySemestre($semestre, $apcParcour);
                     $saesAl = $this->apcSaeParcoursRepository->findBySemestreAl($semestre, $apcParcour);
+
+                    if (count($ressources) === 0 && count($ressourcesAl) === 0 && count($semestre->getApcRessources()) > 0) {
+                        $ressources = [];
+                        foreach ($semestre->getApcRessources() as $r) {
+                            if ($r->getFicheAdaptationLocale()) {
+                                $ressourcesAl[] = $r;
+                            } else {
+                                $ressources[] = $r;
+                            }
+                        }
+                    }
+                    if (count($saes) === 0 && count($saesAl) === 0 && count($semestre->getApcSaes()) > 0) {
+                        $saes = [];
+                        foreach ($semestre->getApcSaes() as $s) {
+                            if ($s->getFicheAdaptationLocale()) {
+                                $saesAl[] = $s;
+                            } else {
+                                $saes[] = $s;
+                            }
+                        }
+                    }
                 }
                 $tabSem = [];
 

@@ -109,14 +109,17 @@ class ApcRessourceAddEdit
 
         if ($request->request->has('tprerequis')) {
             $tprerequis = $request->request->all()['tprerequis'];
-        if (is_array($tprerequis)) {
-            foreach ($tprerequis as $idAc) {
-                $res = $this->apcRessourceRepository->find($idAc);
-                if ($res !== null) {
-                    $apcRessource->addRessourcesPreRequise($res);
+            if (is_array($tprerequis)) {
+                $semestreRessource = $apcRessource->getSemestre();
+                foreach ($tprerequis as $idAc) {
+                    $res = $this->apcRessourceRepository->find($idAc);
+                    if ($res !== null && $res->getId() !== $apcRessource->getId()) {
+                        if ($semestreRessource === null || $semestreRessource->canAcceptPrerequisFromSemestre($res->getSemestre())) {
+                            $apcRessource->addRessourcesPreRequise($res);
+                        }
+                    }
                 }
             }
-        }
         }
 
         $this->entityManager->flush();

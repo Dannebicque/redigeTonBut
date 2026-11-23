@@ -9,11 +9,11 @@
 \input{glyphtounicode}
 \pdfgentounicode=1
 \usepackage[unicode]{hyperref}
-{#\usepackage{draftwatermark} #}
+\usepackage{draftwatermark}
 \usepackage{xcolor}
-{#\SetWatermarkColor{gray!40}#}
-{#\SetWatermarkFontSize{2.5cm}#}
-{#\SetWatermarkText{Document non Validé CCN.}#}
+\SetWatermarkColor{gray!40}
+\SetWatermarkFontSize{2.5cm}
+\SetWatermarkText{Version transmise au CNESER.}
 \usepackage{parskip}
 \usepackage{pdflscape} %% éventuellement \usepackage{pdflscape}
 \fancyhead[L,C,R]{}
@@ -120,7 +120,7 @@ Le tableau croisé graphique n'est pas inclus dans cette pré-version sans asset
 
 \subsection{Fiches Ressources}
 {% for ressource in ressources[semestre.id][parcours.id] %}
-{{ include('latex/ressource.tex.twig', {ressource: ressource, apc_ressource: ressource, parcours: parcours, version: version}) }}
+{{ include('latex/ressource.tex.twig', {ressource: ressource, apc_ressource: ressource, semestre: semestre, parcours: parcours, version: version}) }}
 \newpage
 {% endfor %}
 
@@ -168,7 +168,7 @@ Le tableau croisé graphique n'est pas inclus dans cette pré-version sans asset
 
 \subsection{Fiches Ressources}
 {% for ressource in key.ressources %}
-{{ include('latex/ressource.tex.twig', {ressource: ressource, apc_ressource: ressource, parcours: parcours, version: version}) }}
+{{ include('latex/ressource.tex.twig', {ressource: ressource, apc_ressource: ressource, semestre: semestre, parcours: parcours, version: version}) }}
 \newpage
 {% endfor %}
 

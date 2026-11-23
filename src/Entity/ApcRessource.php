@@ -119,27 +119,35 @@ class ApcRessource extends AbstractMatiere
     private bool $ficheAdaptationLocale = false;
 
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    #[Groups(['read:ressource'])]
     private ?float $cmPreco = 0;
 
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    #[Groups(['read:ressource'])]
     private ?float $tdPreco = 0;
 
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    #[Groups(['read:ressource'])]
     private ?float $tpPreco = 0;
 
     #[ORM\Column]
+    #[Groups(['read:ressource'])]
     private ?bool $isRessourceIA = false;
 
     #[ORM\Column]
+    #[Groups(['read:ressource'])]
     private ?bool $isRessourceTEDS = false;
 
     #[ORM\Column]
+    #[Groups(['read:ressource'])]
     private ?bool $isRessourcePpp = false;
 
     #[ORM\Column]
+    #[Groups(['read:ressource'])]
     private ?bool $isRessourceExpression = false;
 
     #[ORM\Column]
+    #[Groups(['read:ressource'])]
     private ?bool $isRessourceLve = false;
 
     public function __construct()
@@ -422,6 +430,10 @@ class ApcRessource extends AbstractMatiere
 
     public function addRessourcesPreRequise(self $ressourcesPreRequise): self
     {
+        if ($this === $ressourcesPreRequise || ($this->getId() !== null && $this->getId() === $ressourcesPreRequise->getId())) {
+            return $this;
+        }
+
         if (!$this->ressourcesPreRequises->contains($ressourcesPreRequise)) {
             $this->ressourcesPreRequises[] = $ressourcesPreRequise;
         }
@@ -544,38 +556,65 @@ class ApcRessource extends AbstractMatiere
 
     public function getRessourcesPreRequisesOrdre(Semestre $semestre, ?ApcParcours $apcParcours = null): array
     {
-        $ressources = $this->ressourcesPreRequises;
         $t = [];
-        foreach ($ressources as $ressource) {
-            if ($ressource->isGoodParcoursAndSemestre($semestre, $apcParcours)) {
-
-                $t[$ressource->getOrdre()] = $ressource;
+        foreach ($this->ressourcesPreRequises as $ressource) {
+            if ($ressource === $this || ($this->getId() !== null && $ressource->getId() !== null && $ressource->getId() === $this->getId())) {
+                continue;
             }
+
+            if (!$ressource->isGoodParcoursAndSemestre($semestre, $apcParcours)) {
+                continue;
+            }
+
+            $t[] = $ressource;
         }
 
-        ksort($t);
-        return $t;
+        usort($t, function (ApcRessource $a, ApcRessource $b): int {
+            $semA = $a->getSemestre()?->getOrdreLmd() ?? 0;
+            $semB = $b->getSemestre()?->getOrdreLmd() ?? 0;
+            if ($semA !== $semB) {
+                return $semA <=> $semB;
+            }
 
+            $ordA = $a->getOrdre() ?? 0;
+            $ordB = $b->getOrdre() ?? 0;
+            if ($ordA !== $ordB) {
+                return $ordA <=> $ordB;
+            }
+
+            return strcmp((string)$a->getCodeMatiere(), (string)$b->getCodeMatiere());
+        });
+
+        return $t;
+    }
+
+    public function getRessourcesPreRequisesFiltrees(?ApcParcours $apcParcours = null): array
+    {
+        $currentSemestre = $this->getSemestre();
+        if ($currentSemestre === null) {
+            return [];
+        }
+
+        return $this->getRessourcesPreRequisesOrdre($currentSemestre, $apcParcours);
     }
 
     public function isGoodParcoursAndSemestre(Semestre $semestre, ?ApcParcours $apcParcours = null): bool
     {
-//        if ($semestre->getId() !== $this->getSemestre()?->getId()) {
-//            //pas le semestre en cours on supprime.
-//            return false;
-//        }
+        $prereqSemestre = $this->getSemestre();
+        if ($prereqSemestre === null || !$semestre->canAcceptPrerequisFromSemestre($prereqSemestre)) {
+            return false;
+        }
 
         if ($apcParcours === null) {
             return true;
         }
 
         if ($this->apcRessourceParcours->count() === 0) {
-            //pas de parcours dans la SAE, donc tous les parcours
             return true;
         }
 
         foreach ($this->apcRessourceParcours as $apcRessourceParcours) {
-            if ($apcRessourceParcours->getParcours()->getId() === $apcParcours->getId()) {
+            if ($apcRessourceParcours->getParcours()?->getId() === $apcParcours->getId()) {
                 return true;
             }
         }
@@ -610,6 +649,11 @@ class ApcRessource extends AbstractMatiere
         return $this->isRessourceIA ?? false;
     }
 
+    public function getIsRessourceIA(): ?bool
+    {
+        return $this->isRessourceIA();
+    }
+
     public function setIsRessourceIA(bool $isRessourceIA): static
     {
         $this->isRessourceIA = $isRessourceIA;
@@ -620,6 +664,11 @@ class ApcRessource extends AbstractMatiere
     public function isRessourceTEDS(): ?bool
     {
         return $this->isRessourceTEDS ?? false;
+    }
+
+    public function getIsRessourceTEDS(): ?bool
+    {
+        return $this->isRessourceTEDS();
     }
 
     public function setIsRessourceTEDS(bool $isRessourceTEDS): static
@@ -634,6 +683,11 @@ class ApcRessource extends AbstractMatiere
         return $this->isRessourcePpp ?? false;
     }
 
+    public function getIsRessourcePpp(): ?bool
+    {
+        return $this->isRessourcePpp();
+    }
+
     public function setIsRessourcePpp(bool $isRessourcePpp): static
     {
         $this->isRessourcePpp = $isRessourcePpp;
@@ -646,6 +700,11 @@ class ApcRessource extends AbstractMatiere
         return $this->isRessourceExpression ?? false;
     }
 
+    public function getIsRessourceExpression(): ?bool
+    {
+        return $this->isRessourceExpression();
+    }
+
     public function setIsRessourceExpression(bool $isRessourceExpression): static
     {
         $this->isRessourceExpression = $isRessourceExpression;
@@ -656,6 +715,11 @@ class ApcRessource extends AbstractMatiere
     public function isRessourceLve(): ?bool
     {
         return $this->isRessourceLve ?? false;
+    }
+
+    public function getIsRessourceLve(): ?bool
+    {
+        return $this->isRessourceLve();
     }
 
     public function setIsRessourceLve(bool $isRessourceLve): static

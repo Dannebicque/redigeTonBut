@@ -131,7 +131,7 @@
             <h2 class="small-title">Les LP-BUT secondaires</h2>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
             {% for version in user_data.getVersionOfSpecialites(user_data.versionPn)|filter(version => version.departement
-            .typeDepartement == 'secondaire' and version.departement in user_data.specialitesAccessibles) %}
+            .typeDepartement == 'secondaire') %}
                 <div class="col">
                     <div class="card h-100 border-primary">
                         <div class="card-body">
@@ -162,7 +162,7 @@
             <h2 class="small-title">Les LP-BUT tertiaires</h2>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
             {% for version in user_data.getVersionOfSpecialites(user_data.versionPn)|filter(version => version.departement
-            .typeDepartement == 'tertiaire' and version.departement in user_data.specialitesAccessibles) %}
+            .typeDepartement == 'tertiaire') %}
                 <div class="col">
                     <div class="card h-100 border-success">
                         <div class="card-body">

@@ -185,3 +185,34 @@ html[data-placement='horizontal'] .nav-container .logo {
     }
 }
 
+/* Footer multi-colonnes : débloquer la hauteur et la position figée du thème Acorn */
+html[data-footer='true'] body {
+    padding-bottom: 0 !important;
+}
+
+html[data-footer='true'] #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+html[data-footer='true'] #root > main {
+    flex: 1 0 auto;
+    padding-bottom: 2rem !important;
+}
+
+html[data-footer='true'] #root > footer {
+    position: relative !important;
+    bottom: auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    border-top: 1px solid var(--separator) !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+}
+
+html[data-footer='true'] #root > footer .footer-content {
+    display: block !important;
+    height: auto !important;
+}
+

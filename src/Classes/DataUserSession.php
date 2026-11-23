@@ -22,21 +22,13 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 class DataUserSession
 {
-    private UserInterface $user;
-
     private ?Departement $departement = null;
 
     private AnneeRepository $anneeRepository;
 
     private string $dir;
 
-    /**
-     * @var string[]
-     */
-    private array $roleName = [];
-
-
-    public function __construct(TokenStorageInterface                  $tokenStorage,
+    public function __construct(private readonly TokenStorageInterface $tokenStorage,
                                 private readonly RequestStack          $requestStack,
                                 KernelInterface                        $kernel,
                                 private readonly DepartementRepository $departementRepository,
@@ -45,23 +37,28 @@ class DataUserSession
     {
         $this->anneeRepository = $anneeRepository;
         $this->dir = $kernel->getProjectDir();
-        if ($tokenStorage->getToken() instanceof TokenInterface) {
-            $this->user = $tokenStorage->getToken()->getUser();
-            $this->roleName = $tokenStorage->getToken()->getRoleNames();
-            $this->getDepartement();
-        }
     }
 
-    public function getDepartement()
+    /**
+     * @return string[]
+     */
+    public function getRoleNames(): array
     {
-        if (in_array('ROLE_ADMIN', $this->roleName) || in_array('ROLE_IUT', $this->roleName) || in_array('ROLE_GT', $this->roleName) || in_array('ROLE_CPN', $this->roleName) || in_array('ROLE_EDITEUR', $this->roleName) || in_array('ROLE_CPN_LECTEUR', $this->roleName)) {
+        return $this->tokenStorage->getToken()?->getRoleNames() ?? [];
+    }
+
+    public function getDepartement(): ?Departement
+    {
+        $roleName = $this->getRoleNames();
+        if (in_array('ROLE_ADMIN', $roleName, true) || in_array('ROLE_IUT', $roleName, true) || in_array('ROLE_GT', $roleName, true) || in_array('ROLE_CPN', $roleName, true) || in_array('ROLE_EDITEUR', $roleName, true) || in_array('ROLE_CPN_LECTEUR', $roleName, true)) {
             if ($this->requestStack->getMainRequest()?->hasSession() && $this->requestStack->getSession()->has('departement')) {
                 $this->departement = $this->departementRepository->find($this->requestStack->getSession()->get('departement'));
             } else {
                 $this->departement = null;
             }
         } else {
-            $this->departement = ($this->user instanceof User) ? $this->user->getDepartement() : null;
+            $user = $this->getUser();
+            $this->departement = ($user instanceof User) ? $user->getDepartement() : null;
             if ($this->departement !== null && $this->requestStack->getMainRequest()?->hasSession()) {
                 $this->requestStack->getSession()->set('departement', $this->departement->getId());
             }
@@ -80,11 +77,7 @@ class DataUserSession
      */
     public function getSpecialitesAccessibles(): array
     {
-        if (array_intersect(['ROLE_ADMIN', 'ROLE_GT', 'ROLE_IUT'], $this->roleName) !== []) {
-            return $this->getSpecialites();
-        }
-
-        return ($this->user instanceof User) ? $this->user->getCpnDepartements()->toArray() : [];
+        return $this->getSpecialites();
     }
 
     public function getSpecialitesActifs() : array
@@ -131,9 +124,9 @@ class DataUserSession
         return $composerData['version'];
     }
 
-    public function getUser(): UserInterface|Stringable|string
+    public function getUser(): UserInterface|Stringable|string|null
     {
-        return $this->user;
+        return $this->tokenStorage->getToken()?->getUser();
     }
 
     public function getVersion(): ?Version

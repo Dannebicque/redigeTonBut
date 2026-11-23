@@ -528,4 +528,73 @@ class Semestre extends BaseEntity
             default => null,
         };
     }
+
+    public function canAcceptPrerequisFromSemestre(?Semestre $candSemestre): bool
+    {
+        if ($candSemestre === null) {
+            return false;
+        }
+
+        if ($this === $candSemestre) {
+            return true;
+        }
+
+        if ($this->getId() !== null && $candSemestre->getId() !== null && $this->getId() === $candSemestre->getId()) {
+            return true;
+        }
+
+        // Même semestre (comparaison par niveau et ordre si les identifiants ne sont pas encore définis)
+        if ($this->getOrdreLmd() === $candSemestre->getOrdreLmd()) {
+            if ($this->getApcParcours() !== null && $candSemestre->getApcParcours() !== null) {
+                if ($this->getApcParcours()->getId() !== null && $candSemestre->getApcParcours()->getId() !== null) {
+                    if ($this->getApcParcours()->getId() !== $candSemestre->getApcParcours()->getId()) {
+                        return false;
+                    }
+                } elseif ($this->getApcParcours() !== $candSemestre->getApcParcours()) {
+                    return false;
+                }
+            }
+
+            if ($this->getAnnee() !== null && $candSemestre->getAnnee() !== null) {
+                if ($this->getAnnee()->getId() !== null && $candSemestre->getAnnee()->getId() !== null) {
+                    return $this->getAnnee()->getId() === $candSemestre->getAnnee()->getId();
+                }
+
+                return $this->getAnnee() === $candSemestre->getAnnee();
+            }
+
+            return true;
+        }
+
+        // Semestre N-1 s'il est dans la même année / niveau
+        if ($candSemestre->getOrdreLmd() === $this->getOrdreLmd() - 1) {
+            if ($this->getAnnee() !== null && $candSemestre->getAnnee() !== null) {
+                if ($this->getAnnee()->getId() !== null && $candSemestre->getAnnee()->getId() !== null) {
+                    if ($this->getAnnee()->getId() !== $candSemestre->getAnnee()->getId()) {
+                        return false;
+                    }
+                } elseif ($this->getAnnee() !== $candSemestre->getAnnee()) {
+                    return false;
+                }
+            } elseif ($this->getOrdreAnnee() !== $candSemestre->getOrdreAnnee()) {
+                return false;
+            } elseif ((int)ceil($candSemestre->getOrdreLmd() / 2) !== (int)ceil($this->getOrdreLmd() / 2)) {
+                return false;
+            }
+
+            if ($this->getApcParcours() !== null && $candSemestre->getApcParcours() !== null) {
+                if ($this->getApcParcours()->getId() !== null && $candSemestre->getApcParcours()->getId() !== null) {
+                    if ($this->getApcParcours()->getId() !== $candSemestre->getApcParcours()->getId()) {
+                        return false;
+                    }
+                } elseif ($this->getApcParcours() !== $candSemestre->getApcParcours()) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
 }

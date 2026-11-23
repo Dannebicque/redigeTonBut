@@ -9,6 +9,33 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet"/>
     {% block stylesheets %}
         {{ encore_entry_link_tags('app') }}
+        <style>
+            html[data-footer='true'] body {
+                padding-bottom: 0 !important;
+            }
+            html[data-footer='true'] #root {
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+            }
+            html[data-footer='true'] #root > main {
+                flex: 1 0 auto;
+                padding-bottom: 2rem !important;
+            }
+            html[data-footer='true'] #root > footer {
+                position: relative !important;
+                bottom: auto !important;
+                height: auto !important;
+                min-height: auto !important;
+                border-top: 1px solid var(--separator) !important;
+                padding-top: 1.5rem !important;
+                padding-bottom: 1.5rem !important;
+            }
+            html[data-footer='true'] #root > footer .footer-content {
+                display: block !important;
+                height: auto !important;
+            }
+        </style>
     {% endblock %}
     <script src="{{ asset('autoComplete.min.js') }}"></script>
     <script src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
@@ -484,7 +511,7 @@
                     {% endif %}
 
                     <!-- 7. Sélection de spécialité (pour les rôles qui peuvent changer de spécialité) -->
-                    {% if (is_granted('ROLE_GT') or is_granted('ROLE_IUT') or user_data.user.isCpn) %}
+                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_GT') or is_granted('ROLE_IUT') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR') or is_granted('ROLE_CPN_LECTEUR') or (app.user and app.user.isCpn) %}
                         {% if is_granted('ROLE_GT') %}
                             <li>
                                 <a href="{{ path('gt_index') }}">
@@ -628,174 +655,176 @@
     <!-- Footer Content Start -->
     <footer>
         <div class="footer-content">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-sm-6">
-
-                        <ul class="breadcrumb pt-0 pe-0 mb-0">
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                &copy; MPL-2 - 2021 David Annebicque -
-                                    version {{ user_data.versionLogiciel }}
-                            </li>
-
-                            <li class="breadcrumb-item mb-0">
-                                CC-BY-NS-SA François Georges et Marianne Poumay du <a
-                                        href="https://www.labset.uliege.be/cms/c_15785891/fr/labset">LabSET</a> - pour
-                                    la grille d'encodage des SAE.
-                            </li>
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                CC-BY-NS-SA ADIUT et les enseignant(e)s pour les SAE encodées et les données des
-                                    programmes nationaux
-                            </li>
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                    <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png" style="height:30px">
-                                La licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr"
-                                              target="_blank">
-                                    https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
-                                    </a>
-                            </li>
-
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                <a href="#" class="btn-link" data-bs-toggle="modal"
-                                   data-bs-target="#modalUsageDonnees">Usage des données</a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Modal -->
-                    <div
-                            class="modal fade modal-close-out"
-                            id="modalUsageDonnees"
-                            tabindex="-1"
-                            role="dialog"
-                            aria-labelledby="examplemodalUsageDonnees"
-                            aria-hidden="true"
-                    >
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="examplemodalUsageDonnees">Usage des données</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p>Ce site n'enregistre aucune données sur votre utilisation de l'outil.</p>
-                                    <p>Un seul cookie est utilisé permettant de gérer la connexion (lorsque vous activez
-                                        l'option "se souvenir de moi" sur la page de connexion.</p>
-                                    <p>Les fichiers de log (en cas d'erreur ou de problème) sont complètement
-                                        anonymes et sans information personnelles vous concernant.</p>
-                                </div>
-                            </div>
+            <div class="container py-4">
+                <div class="row g-4">
+                    <!-- Colonne 1 : À propos & Licence logicielle -->
+                    <div class="col-12 col-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi-pencil text-primary me-2 fs-5"></i>
+                            <h6 class="mb-0 fw-bold">ORéBUT</h6>
+                            <span class="badge bg-light text-primary border ms-2">v{{ user_data.versionLogiciel }}</span>
                         </div>
+                        <p class="text-alternate text-medium mb-2">
+                            Outil de Rédaction et de consultation des référentiels de formation LP-BUT.
+                        </p>
+                        <p class="text-muted text-small mb-0">
+                            Logiciel libre sous licence <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener noreferrer" class="text-primary">MPL-2.0</a>.<br>
+                            &copy; 2021-{{ "now"|date("Y") }} David Annebicque &mdash; URCA / IUT de Troyes.
+                        </p>
                     </div>
 
-                    <div
-                            class="modal fade modal-close-out"
-                            id="modalMarkdown"
-                            tabindex="-1"
-                            role="dialog"
-                            aria-labelledby="examplemodalMarkdown"
-                            aria-hidden="true"
-                    >
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="examplemodalMarkdown">Syntaxe Markdwon</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p>Les listes</p>
-                                    Les listes à puces (* ou -)
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <p>Syntaxe à utiliser</p>
-                                            * item 1<br>
-                                            * item 2<br>
-                                            <br>
-                                            - item 1<br>
-                                            - item 2<br>
-                                        </div>
-                                        <div class="col-6">
-                                            <p>Résultat</p>
-                                            <ul>
-                                                <li>Item 1</li>
-                                                <li>Item 2</li>
-                                            </ul>
-
-                                            <ul style="list-style:none">
-                                                <li>- Item 1</li>
-                                                <li>- Item 2</li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    Les listes imbriquées puces (* ou -)
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <p>Syntaxe à utiliser</p>
-                                            * item 1<br>
-                                            &nbsp;* item 1a<br>
-                                            &nbsp;* item 1b<br>
-                                            * item 2<br>
-                                            <br>
-                                            (décaler par un espace les items pour faire une sous liste)
-                                        </div>
-                                        <div class="col-6">
-                                            <p>Résultat</p>
-                                            <ul>
-                                                <li>Item 1</li>
-                                                <li style="list-style: none ;">
-                                                    <ul>
-                                                        <li>Item 1a</li>
-                                                        <li>Item 1b</li>
-                                                    </ul>
-                                                </li>
-                                                <li>Item 2</li>
-                                            </ul>
-                                        </div>
-                                    </div>
-
-
-                                    <p>Gras/Italique</p>
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <p>Syntaxe à utiliser</p>
-                                            **Texte en gras**
-                                        </div>
-                                        <div class="col-6">
-                                            <p>Résultat</p>
-                                            <strong>Texte en gras</strong>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <!-- Colonne 2 : Données & Licences de contenu -->
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <h6 class="text-uppercase text-muted text-small fw-bold mb-2">Licence des contenus</h6>
+                        <div class="d-flex align-items-start mb-2">
+                            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer" class="me-2 flex-shrink-0">
+                                <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png" alt="Licence CC BY-NC-SA 4.0" style="height: 28px;">
+                            </a>
+                            <p class="text-alternate text-small mb-0">
+                                Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer" class="text-primary">CC BY-NC-SA 4.0</a>.
+                            </p>
                         </div>
+                        <p class="text-muted text-small mb-1">
+                            Données des programmes nationaux et SAÉ : ADIUT &amp; équipes pédagogiques.
+                        </p>
+                        <p class="text-muted text-small mb-0">
+                            Grille d'encodage des SAÉ : M. Poumay &amp; F. Georges (<a href="https://www.labset.uliege.be/cms/c_15785891/fr/labset" target="_blank" rel="noopener noreferrer">LabSET &ndash; ULiège</a>).
+                        </p>
                     </div>
 
-                    <div class="col-sm-6 d-none d-sm-block">
-                        <ul class="breadcrumb pt-0 pe-0 mb-0 float-end">
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                <a href="mailto:david.annebicque@univ-reims.fr" target="_blank" class="btn-link"><i
-                                            class="text-primary icon-14
-                                    bi-envelope"></i></a>
-                            </li>
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                <a href="https://github.com/Dannebicque/redigeTonBut" target="_blank"
-                                   class="btn-link"><i class="text-primary icon-14
-                                    bi-github"></i></a>
-                            </li>
-                            <li class="breadcrumb-item mb-0 text-medium">
-                                <a href="https://twitter.com/davidannebicque" target="_blank" class="btn-link">
-                                    <i class="text-primary icon-14  bi-twitter"></i>
+                    <!-- Colonne 3 : Liens utiles & Contact -->
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <h6 class="text-uppercase text-muted text-small fw-bold mb-2">Aide &amp; Liens</h6>
+                        <ul class="list-unstyled text-small mb-3">
+                            <li class="mb-1">
+                                <a href="#" class="text-alternate text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalMarkdown">
+                                    <i class="bi-markdown text-primary me-1"></i> Aide à la syntaxe Markdown
                                 </a>
                             </li>
+                            <li class="mb-1">
+                                <a href="#" class="text-alternate text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalUsageDonnees">
+                                    <i class="bi-shield-check text-primary me-1"></i> Protection des données &amp; cookies
+                                </a>
+                            </li>
+                            {% if user_data.departement %}
+                                <li class="mb-1">
+                                    <a href="{{ asset('pn/PN-BUT-'~user_data.departement.sigle~'.pdf') }}" target="_blank" class="text-alternate text-decoration-none">
+                                        <i class="bi-file-earmark-pdf text-primary me-1"></i> PN officiel validé {{ user_data.departement.sigle }} (2021)
+                                    </a>
+                                </li>
+                            {% endif %}
                         </ul>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="mailto:david.annebicque@univ-reims.fr" class="btn btn-sm btn-outline-primary btn-icon btn-icon-only" title="Contacter par email" aria-label="Email">
+                                <i class="bi-envelope"></i>
+                            </a>
+                            <a href="https://github.com/Dannebicque/redigeTonBut" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary btn-icon btn-icon-only" title="Code source sur GitHub" aria-label="GitHub">
+                                <i class="bi-github"></i>
+                            </a>
+                            <a href="https://twitter.com/davidannebicque" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary btn-icon btn-icon-only" title="Twitter / X" aria-label="Twitter">
+                                <i class="bi-twitter"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </footer>
     <!-- Footer Content End -->
+
+    <!-- Modal Usage Données Start -->
+    <div class="modal fade modal-close-out" id="modalUsageDonnees" tabindex="-1" role="dialog" aria-labelledby="modalUsageDonneesTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalUsageDonneesTitle">Protection et usage des données</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Ce site n'enregistre aucune donnée sur votre utilisation de l'outil.</p>
+                    <p>Un seul cookie est utilisé pour gérer la session et la persistance de connexion (lorsque vous cochez « Se souvenir de moi »).</p>
+                    <p>Les fichiers de journalisation (logs système en cas d'erreur) sont anonymisés et ne contiennent aucune information personnelle.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Usage Données End -->
+
+    <!-- Modal Markdown Start -->
+    <div class="modal fade modal-close-out" id="modalMarkdown" tabindex="-1" role="dialog" aria-labelledby="modalMarkdownTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalMarkdownTitle">Guide de syntaxe Markdown</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 class="fw-bold mb-2">1. Listes à puces</h6>
+                    <div class="row mb-3">
+                        <div class="col-sm-6">
+                            <span class="text-muted text-small d-block mb-1">Syntaxe saisie</span>
+                            <pre class="bg-light p-2 rounded"><code>* Élément 1
+* Élément 2
+  * Sous-élément 2a
+  * Sous-élément 2b</code></pre>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted text-small d-block mb-1">Résultat</span>
+                            <div class="border p-2 rounded">
+                                <ul class="mb-0 ps-3">
+                                    <li>Élément 1</li>
+                                    <li>Élément 2
+                                        <ul class="ps-3">
+                                            <li>Sous-élément 2a</li>
+                                            <li>Sous-élément 2b</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">2. Mise en forme du texte</h6>
+                    <div class="row mb-3">
+                        <div class="col-sm-6">
+                            <span class="text-muted text-small d-block mb-1">Syntaxe saisie</span>
+                            <pre class="bg-light p-2 rounded"><code>**Texte en gras**
+*Texte en italique*</code></pre>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted text-small d-block mb-1">Résultat</span>
+                            <div class="border p-2 rounded">
+                                <p class="mb-1"><strong>Texte en gras</strong></p>
+                                <p class="mb-0"><em>Texte en italique</em></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">3. Liens</h6>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <span class="text-muted text-small d-block mb-1">Syntaxe saisie</span>
+                            <pre class="bg-light p-2 rounded"><code>[Texte du lien](https://exemple.fr)</code></pre>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted text-small d-block mb-1">Résultat</span>
+                            <div class="border p-2 rounded">
+                                <a href="#" class="text-primary" onclick="return false;">Texte du lien</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Markdown End -->
 
 </div>
 <!-- Content Container End -->

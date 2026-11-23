@@ -115,25 +115,31 @@ class ApcRessourceRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findBySemestreEtPrecedent(Semestre $semestre, array $semestres)
+    /**
+     * @param array<int, Semestre>|Semestre[] $semestres
+     * @return array<int, ApcRessource>
+     */
+    public function findBySemestreEtPrecedent(Semestre $semestre, array $semestres): array
     {
-        $query = $this->createQueryBuilder('r')
-            ->orderBy('r.semestre', 'ASC')
-            ->addOrderBy('r.ordre', 'ASC')
-            ->addOrderBy('r.codeMatiere', 'ASC')
-            ->addOrderBy('r.libelle', 'ASC');
-
-        $i = 0;
-        //todo: ne filtre pas selon les parcours...
+        $allowedSemestreIds = [];
         foreach ($semestres as $sem) {
-            if ($sem->getOrdreLmd() <= $semestre->getOrdreLmd()) {
-                $query->orWhere('r.semestre = :semestre' . $i)
-                    ->setParameter('semestre' . $i, $sem->getId());
-                $i++;
+            if ($semestre->canAcceptPrerequisFromSemestre($sem)) {
+                $allowedSemestreIds[] = $sem->getId();
             }
         }
 
-        return $query->getQuery()
+        if (empty($allowedSemestreIds)) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('r')
+            ->where('r.semestre IN (:semestres)')
+            ->setParameter('semestres', $allowedSemestreIds)
+            ->orderBy('r.semestre', 'ASC')
+            ->addOrderBy('r.ordre', 'ASC')
+            ->addOrderBy('r.codeMatiere', 'ASC')
+            ->addOrderBy('r.libelle', 'ASC')
+            ->getQuery()
             ->getResult();
     }
 

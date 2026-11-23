@@ -153,46 +153,60 @@ class ApcAjaxRessourceController extends BaseController
             $parametersAsArray = json_decode($content, true);
         }
 
-        $semestre = $semestreRepository->find($parametersAsArray['semestre']);
+        $semestre = isset($parametersAsArray['semestre']) ? $semestreRepository->find($parametersAsArray['semestre']) : null;
         $tabPrerequis = [];
         $ressource = null;
 
         if (null !== $semestre) {
-            if (null !== $parametersAsArray['ressource']) {
+            if (!empty($parametersAsArray['ressource'])) {
                 $ressource = $apcRessourceRepository->find($parametersAsArray['ressource']);
-                foreach ($ressource->getRessourcesPreRequises() as $rs) {
-                    $tabPrerequis[] = $rs->getId();
+                if ($ressource !== null) {
+                    foreach ($ressource->getRessourcesPreRequises() as $rs) {
+                        $tabPrerequis[] = $rs->getId();
+                    }
                 }
             }
 
+            $semestres = $this->getVersion()?->getSemestres()?->toArray() ?? [];
+            $datas = [];
+
             if ($this->getTypeStructure() === Departement::TYPE3) {
-                    $parcours = $semestre->getApcParcours();
-                    if ($parcours !== null) {
-                        $datas = $apcRessourceParcoursRepository->findBySemestreEtPrecedent($semestre, $parcours, $this->getVersion()->getSemestres());
-                    }
+                $parcours = $semestre->getApcParcours();
+                if ($parcours !== null) {
+                    $datas = $apcRessourceParcoursRepository->findBySemestreEtPrecedent($semestre, $parcours, $semestres);
+                } else {
+                    $datas = $apcRessourceRepository->findBySemestreEtPrecedent($semestre, $semestres);
+                }
             } else {
-                $datas = $apcRessourceRepository->findBySemestreEtPrecedent($semestre, $this->getVersion()->getSemestres());
+                $datas = $apcRessourceRepository->findBySemestreEtPrecedent($semestre, $semestres);
             }
 
             $t = [];
+            $seenIds = [];
             foreach ($datas as $d) {
-                    if ($this->getTypeStructure() === Departement::TYPE3 && $d->getRessource() !== null) {
-                        if ($ressource === null || $d->getRessource()->getId() !== $ressource->getId()) {
-                            $b = [];
-                            $b['id'] = $d->getRessource()->getId();
-                            $b['libelle'] = $d->getRessource()->getLibelle();
-                            $b['code'] = $d->getRessource()->getCodeMatiere();
-                            $b['checked'] = in_array($d->getRessource()->getId(), $tabPrerequis);
-                            $t[] = $b;
-                        }
-                    } elseif ($ressource === null || $d->getId() !== $ressource->getId()) {
-                        $b = [];
-                        $b['id'] = $d->getId();
-                        $b['libelle'] = $d->getLibelle();
-                        $b['code'] = $d->getCodeMatiere();
-                        $b['checked'] = in_array($d->getId(), $tabPrerequis);
-                        $t[] = $b;
-                    }
+                if ($this->getTypeStructure() === Departement::TYPE3 && $d instanceof ApcRessourceParcours && $d->getRessource() !== null) {
+                    $targetRes = $d->getRessource();
+                } elseif ($d instanceof ApcRessource) {
+                    $targetRes = $d;
+                } else {
+                    continue;
+                }
+
+                if ($ressource !== null && $targetRes->getId() === $ressource->getId()) {
+                    continue;
+                }
+
+                if (isset($seenIds[$targetRes->getId()])) {
+                    continue;
+                }
+                $seenIds[$targetRes->getId()] = true;
+
+                $b = [];
+                $b['id'] = $targetRes->getId();
+                $b['libelle'] = $targetRes->getLibelle();
+                $b['code'] = $targetRes->getCodeMatiere();
+                $b['checked'] = in_array($targetRes->getId(), $tabPrerequis, true);
+                $t[] = $b;
             }
 
             return $this->json($t);

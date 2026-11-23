@@ -183,7 +183,7 @@
     {% endif %}
 {% else %}
     <p>
-        {% for prerequis in apc_ressource.ressourcesPreRequises %}
+        {% for prerequis in apc_ressource.ressourcesPreRequisesFiltrees %}
             <a href="{{ path('but_fiche_ressource', {apcRessource: prerequis.id, compare: compareMode|default(false) ? 1 : null}) }}"><span
                         class="badge bg-primary">
             {{ prerequis.codeMatiere }} | {{ prerequis.libelle }}

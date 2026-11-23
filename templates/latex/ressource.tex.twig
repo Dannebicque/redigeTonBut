@@ -54,7 +54,8 @@
 
 {{ ressource.description != null ? ressource.description|markdown_to_latex : '' }}
 
-{% set prerequisListe = ressource.ressourcesPreRequisesOrdre(semestre, parcours) %}
+{% set currentSemestre = semestre|default(ressource.semestre) %}
+{% set prerequisListe = currentSemestre ? ressource.ressourcesPreRequisesOrdre(currentSemestre, parcours|default(null)) : [] %}
 
 {% if prerequisListe|length > 0 %}
 \textbf{Pr\'erequis : }

@@ -28,7 +28,7 @@ Le tableau croisé graphique du semestre {{ semestre.ordreLmd }} n'est pas inclu
 
 \subsection{Fiches Ressources}
 {% for ressource in ressources[semestre.id] %}
-{{ include('latex/ressource.tex.twig', {ressource: ressource, apc_ressource: ressource, parcours: null, version: version}) }}
+{{ include('latex/ressource.tex.twig', {ressource: ressource, apc_ressource: ressource, semestre: semestre, parcours: null, version: version}) }}
 \newpage
 {% endfor %}
 {% endfor %}

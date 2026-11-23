@@ -129,28 +129,36 @@ class ApcRessourceParcoursRepository extends ServiceEntityRepository
         return $t;
     }
 
-    public function findBySemestreEtPrecedent(Semestre $semestre, ApcParcours $parcours, array $semestres)
+    /**
+     * @param array<int, Semestre>|Semestre[] $semestres
+     * @return array<int, ApcRessourceParcours>
+     */
+    public function findBySemestreEtPrecedent(Semestre $semestre, ApcParcours $parcours, array $semestres): array
     {
-        $query = $this->createQueryBuilder('r')
-            ->innerJoin(ApcRessource::class, 'a', 'WITH', 'r.ressource = a.id')
-            ->innerJoin(Semestre::class, 's', 'WITH', 's.id = a.semestre')
-            ->orderBy('a.codeMatiere', 'ASC')
-            ->addOrderBy('a.semestre', 'ASC')
-            ->addOrderBy('a.libelle', 'ASC');
-
-        $i = 0;
+        $allowedSemestreIds = [];
         foreach ($semestres as $sem) {
-            if ($sem->getOrdreLmd() <= $semestre->getOrdreLmd()) {
-                $query->orWhere('a.semestre = :semestre' . $i)
-                    ->setParameter('semestre' . $i, $sem->getId());
-                $i++;
+            if ($semestre->canAcceptPrerequisFromSemestre($sem)) {
+                $allowedSemestreIds[] = $sem->getId();
             }
         }
 
-        $query->andWhere('r.parcours = :parcours')
-            ->setParameter('parcours', $parcours->getId());
+        if (empty($allowedSemestreIds)) {
+            return [];
+        }
 
-        return $query->getQuery()->getResult();
+        return $this->createQueryBuilder('r')
+            ->innerJoin(ApcRessource::class, 'a', 'WITH', 'r.ressource = a.id')
+            ->innerJoin(Semestre::class, 's', 'WITH', 's.id = a.semestre')
+            ->where('a.semestre IN (:semestres)')
+            ->andWhere('r.parcours = :parcours')
+            ->setParameter('semestres', $allowedSemestreIds)
+            ->setParameter('parcours', $parcours->getId())
+            ->orderBy('a.semestre', 'ASC')
+            ->addOrderBy('a.ordre', 'ASC')
+            ->addOrderBy('a.codeMatiere', 'ASC')
+            ->addOrderBy('a.libelle', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function findSaeWithParcours(int $id)
