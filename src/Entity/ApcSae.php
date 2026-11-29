@@ -106,11 +106,11 @@ class ApcSae extends AbstractMatiere
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['read:sae'])]
-    private ?string $objectifs;
+    private ?string $objectifs = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['read:sae'])]
-    private ?string $exemples;
+    private ?string $exemples = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
     private ?bool $ficheAdaptationLocale = false;

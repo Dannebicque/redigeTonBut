@@ -1,0 +1,489 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://programmes.iut.fr/schemas/programme.schema.json",
+  "title": "ORéBUT — Programme national BUT normalisé",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "id",
+    "publication",
+    "specialite",
+    "parcours",
+    "competences",
+    "annees",
+    "semestres",
+    "ressources",
+    "saes"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string" },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "statut",
+        "generated_at",
+        "validated_at",
+        "published_at",
+        "premiere_rentree",
+        "derniere_rentree",
+        "regles_transitoires",
+        "reference_reglementaire",
+        "source_officielle_url"
+      ],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "statut": { "type": "string" },
+        "generated_at": { "type": "string" },
+        "validated_at": { "type": ["string", "null"] },
+        "published_at": { "type": ["string", "null"] },
+        "premiere_rentree": { "type": "integer" },
+        "derniere_rentree": { "type": ["integer", "null"] },
+        "regles_transitoires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rentree", "but1", "but2", "but3"],
+            "properties": {
+              "rentree": { "type": "integer" },
+              "but1": { "type": "integer" },
+              "but2": { "type": "integer" },
+              "but3": { "type": "integer" }
+            }
+          }
+        },
+        "reference_reglementaire": { "type": ["string", "null"] },
+        "source_officielle_url": { "type": ["string", "null"] }
+      }
+    },
+    "specialite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "primary_slug",
+        "slug",
+        "aliases",
+        "sigle",
+        "db_sigle",
+        "libelle",
+        "numero_annexe",
+        "type_departement",
+        "type_structure",
+        "version_annee",
+        "version_libelle",
+        "presentation",
+        "caracteristiques_diplome"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "primary_slug": { "type": "string" },
+        "slug": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "sigle": { "type": "string" },
+        "db_sigle": { "type": "string" },
+        "libelle": { "type": "string" },
+        "numero_annexe": { "type": ["integer", "null"] },
+        "type_departement": { "type": "string", "enum": ["secondaire", "tertiaire"] },
+        "type_structure": { "type": "string", "enum": ["type1", "type2", "type3"] },
+        "version_annee": { "type": "integer" },
+        "version_libelle": { "type": "string" },
+        "presentation": { "type": ["string", "null"] },
+        "caracteristiques_diplome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heures_enseignement_total",
+            "heures_projet_tutore",
+            "heures_tp_min",
+            "pourcentage_adaptation_locale_max",
+            "heures_adaptation_locale_max",
+            "alternance_heures_entreprise"
+          ],
+          "properties": {
+            "heures_enseignement_total": { "type": "integer" },
+            "heures_projet_tutore": { "type": "integer" },
+            "heures_tp_min": { "type": "integer" },
+            "pourcentage_adaptation_locale_max": { "type": "integer" },
+            "heures_adaptation_locale_max": { "type": "integer" },
+            "alternance_heures_entreprise": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["but1", "but2", "but3"],
+              "properties": {
+                "but1": { "type": ["number", "null"] },
+                "but2": { "type": ["number", "null"] },
+                "but3": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parcours": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "code",
+          "libelle",
+          "ordre",
+          "numero_identifiant",
+          "couleur",
+          "dispense",
+          "presentation",
+          "modalites_particulieres",
+          "niveaux_competences_par_annee"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "code": { "type": "string" },
+          "libelle": { "type": "string" },
+          "ordre": { "type": "integer" },
+          "numero_identifiant": { "type": ["integer", "null"] },
+          "couleur": { "type": ["string", "null"] },
+          "dispense": { "type": "boolean" },
+          "presentation": { "type": ["string", "null"] },
+          "modalites_particulieres": { "type": ["string", "null"] },
+          "niveaux_competences_par_annee": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["annee_ordre", "niveaux_ids"],
+              "properties": {
+                "annee_ordre": { "type": "integer" },
+                "niveaux_ids": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "competences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "numero",
+          "numero_identifiant",
+          "nom_court",
+          "libelle",
+          "couleur",
+          "composantes_essentielles",
+          "situations_professionnelles",
+          "niveaux"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "numero": { "type": "integer" },
+          "numero_identifiant": { "type": ["integer", "null"] },
+          "nom_court": { "type": "string" },
+          "libelle": { "type": "string" },
+          "couleur": { "type": ["string", "null"] },
+          "composantes_essentielles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "code", "ordre", "libelle"],
+              "properties": {
+                "id": { "type": "string" },
+                "code": { "type": "string" },
+                "ordre": { "type": "integer" },
+                "libelle": { "type": "string" }
+              }
+            }
+          },
+          "situations_professionnelles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "ordre", "libelle"],
+              "properties": {
+                "id": { "type": "string" },
+                "ordre": { "type": "integer" },
+                "libelle": { "type": "string" }
+              }
+            }
+          },
+          "niveaux": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "ordre", "annee_ordre", "annee_libelle", "libelle", "apprentissages_critiques"],
+              "properties": {
+                "id": { "type": "string" },
+                "ordre": { "type": "integer" },
+                "annee_ordre": { "type": ["integer", "null"] },
+                "annee_libelle": { "type": ["string", "null"] },
+                "libelle": { "type": "string" },
+                "apprentissages_critiques": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "code", "ordre", "libelle", "parcours_ids"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "code": { "type": "string" },
+                      "ordre": { "type": "integer" },
+                      "libelle": { "type": "string" },
+                      "parcours_ids": { "type": "array", "items": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "annees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ordre", "libelle", "libelle_long", "semestres_ids"],
+        "properties": {
+          "id": { "type": "string" },
+          "ordre": { "type": "integer" },
+          "libelle": { "type": "string" },
+          "libelle_long": { "type": ["string", "null"] },
+          "semestres_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "semestres": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "ordre_lmd",
+          "ordre_annee",
+          "libelle",
+          "parcours_id",
+          "volumes_horaires_structure",
+          "ects_par_competence",
+          "ressources_ids",
+          "saes_ids"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "ordre_lmd": { "type": "integer" },
+          "ordre_annee": { "type": "integer" },
+          "libelle": { "type": "string" },
+          "parcours_id": { "type": ["string", "null"] },
+          "volumes_horaires_structure": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nb_semaines",
+              "nb_semaines_conges",
+              "nb_semaines_stage_min",
+              "nb_semaines_stage_max",
+              "nb_demi_journees",
+              "nb_heures_ressource_sae",
+              "nb_heures_projet",
+              "pourcentage_adaptation_locale",
+              "nb_heures_enseignement_locale",
+              "nb_heures_enseignement_sae_locale",
+              "nb_heures_enseignement_ressource_national",
+              "nb_heures_enseignement_ressource_locale",
+              "nb_heures_tp_national",
+              "nb_heures_tp_locale"
+            ],
+            "properties": {
+              "nb_semaines": { "type": "number" },
+              "nb_semaines_conges": { "type": "number" },
+              "nb_semaines_stage_min": { "type": "integer" },
+              "nb_semaines_stage_max": { "type": "integer" },
+              "nb_demi_journees": { "type": "number" },
+              "nb_heures_ressource_sae": { "type": "number" },
+              "nb_heures_projet": { "type": "number" },
+              "pourcentage_adaptation_locale": { "type": "number" },
+              "nb_heures_enseignement_locale": { "type": "number" },
+              "nb_heures_enseignement_sae_locale": { "type": "number" },
+              "nb_heures_enseignement_ressource_national": { "type": "number" },
+              "nb_heures_enseignement_ressource_locale": { "type": "number" },
+              "nb_heures_tp_national": { "type": "number" },
+              "nb_heures_tp_locale": { "type": "number" }
+            }
+          },
+          "ects_par_competence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["competence_id", "ects", "ects_par_parcours"],
+              "properties": {
+                "competence_id": { "type": "string" },
+                "ects": { "type": "number" },
+                "ects_par_parcours": {
+                  "type": "object",
+                  "additionalProperties": { "type": "number" }
+                }
+              }
+            }
+          },
+          "ressources_ids": { "type": "array", "items": { "type": "string" } },
+          "saes_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "ressources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "code",
+          "ordre",
+          "libelle",
+          "libelle_court",
+          "semestre_id",
+          "description",
+          "mots_cles",
+          "volumes",
+          "thematiques",
+          "parcours_ids",
+          "competences",
+          "apprentissages_critiques_ids",
+          "prerequis_ressources_ids",
+          "saes_associees_ids"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "code": { "type": "string" },
+          "ordre": { "type": "integer" },
+          "libelle": { "type": "string" },
+          "libelle_court": { "type": ["string", "null"] },
+          "semestre_id": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "mots_cles": { "type": "array", "items": { "type": "string" } },
+          "volumes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["heures_totales", "cm_ppn", "td_ppn", "tp_ppn", "cm_preco", "td_preco", "tp_preco"],
+            "properties": {
+              "heures_totales": { "type": "number" },
+              "cm_ppn": { "type": "number" },
+              "td_ppn": { "type": "number" },
+              "tp_ppn": { "type": "number" },
+              "cm_preco": { "type": "number" },
+              "td_preco": { "type": "number" },
+              "tp_preco": { "type": "number" }
+            }
+          },
+          "thematiques": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ia", "teds", "ppp", "expression", "lve"],
+            "properties": {
+              "ia": { "type": "boolean" },
+              "teds": { "type": "boolean" },
+              "ppp": { "type": "boolean" },
+              "expression": { "type": "boolean" },
+              "lve": { "type": "boolean" }
+            }
+          },
+          "parcours_ids": { "type": "array", "items": { "type": "string" } },
+          "competences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["competence_id", "coefficient"],
+              "properties": {
+                "competence_id": { "type": "string" },
+                "coefficient": { "type": "number" }
+              }
+            }
+          },
+          "apprentissages_critiques_ids": { "type": "array", "items": { "type": "string" } },
+          "prerequis_ressources_ids": { "type": "array", "items": { "type": "string" } },
+          "saes_associees_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "saes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "code",
+          "ordre",
+          "libelle",
+          "libelle_court",
+          "semestre_id",
+          "description",
+          "objectifs",
+          "exemples",
+          "portfolio",
+          "stage",
+          "projet_ppn",
+          "parcours_ids",
+          "competences",
+          "apprentissages_critiques_ids",
+          "ressources_associees_ids"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "code": { "type": "string" },
+          "ordre": { "type": "integer" },
+          "libelle": { "type": "string" },
+          "libelle_court": { "type": ["string", "null"] },
+          "semestre_id": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "objectifs": { "type": ["string", "null"] },
+          "exemples": { "type": ["string", "null"] },
+          "portfolio": { "type": "boolean" },
+          "stage": { "type": "boolean" },
+          "projet_ppn": { "type": "number" },
+          "parcours_ids": { "type": "array", "items": { "type": "string" } },
+          "competences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["competence_id", "coefficient"],
+              "properties": {
+                "competence_id": { "type": "string" },
+                "coefficient": { "type": "number" }
+              }
+            }
+          },
+          "apprentissages_critiques_ids": { "type": "array", "items": { "type": "string" } },
+          "ressources_associees_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

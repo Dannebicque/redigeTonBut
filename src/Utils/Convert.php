@@ -8,12 +8,15 @@ class Convert
 {
     public static function convertToFloat(mixed $value): ?float
     {
-        $value = trim($value);
-        str_replace([',', '.'], '.', $value);
-        if ('' === $value || null === $value) {
-            return 0;
+        if (null === $value) {
+            return 0.0;
         }
 
-        return (float)$value;
+        $value = str_replace([',', ' ', 'h', 'H'], ['.', '', '', ''], trim((string) $value));
+        if ('' === $value) {
+            return 0.0;
+        }
+
+        return (float) $value;
     }
 }

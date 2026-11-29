@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://programmes.iut.fr/schemas/manifest.schema.json",
+  "title": "ORéBUT — Manifeste de publication d'un programme national",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "publication_id",
+    "programme_id",
+    "specialite",
+    "version_annee",
+    "revision",
+    "statut",
+    "is_current_for_version",
+    "dates",
+    "application",
+    "reglementaire",
+    "snapshot_sha256",
+    "formats_disponibles",
+    "artefacts",
+    "revisions_precedentes"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "publication_id": { "type": "string" },
+    "programme_id": { "type": "string" },
+    "specialite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "primary_slug", "aliases", "sigle", "libelle"],
+      "properties": {
+        "slug": { "type": "string" },
+        "primary_slug": { "type": "string" },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sigle": { "type": "string" },
+        "libelle": { "type": "string" }
+      }
+    },
+    "version_annee": { "type": "integer" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "statut": {
+      "type": "string",
+      "enum": ["generating", "generated", "error", "validated", "published", "superseded", "withdrawn"]
+    },
+    "is_current_for_version": { "type": "boolean" },
+    "dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generated_at", "validated_at", "published_at", "withdrawn_at"],
+      "properties": {
+        "generated_at": { "type": "string" },
+        "validated_at": { "type": ["string", "null"] },
+        "published_at": { "type": ["string", "null"] },
+        "withdrawn_at": { "type": ["string", "null"] }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["premiere_rentree", "derniere_rentree", "regles_transitoires"],
+      "properties": {
+        "premiere_rentree": { "type": "integer" },
+        "derniere_rentree": { "type": ["integer", "null"] },
+        "regles_transitoires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rentree", "but1", "but2", "but3"],
+            "properties": {
+              "rentree": { "type": "integer" },
+              "but1": { "type": "integer" },
+              "but2": { "type": "integer" },
+              "but3": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "reglementaire": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "source_officielle_url", "pdf_statut", "pdf_avertissement"],
+      "properties": {
+        "reference": { "type": ["string", "null"] },
+        "source_officielle_url": { "type": ["string", "null"] },
+        "pdf_statut": {
+          "type": "string",
+          "enum": ["none", "generated_informative", "regulatory_validated"]
+        },
+        "pdf_avertissement": { "type": ["string", "null"] }
+      }
+    },
+    "snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "formats_disponibles": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["json", "html", "markdown", "pdf"] }
+    },
+    "artefacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "media_type", "sha256", "bytes"],
+        "properties": {
+          "path": { "type": "string" },
+          "media_type": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "revisions_precedentes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "statut", "snapshot_sha256", "url_html"],
+        "properties": {
+          "revision": { "type": "integer" },
+          "statut": { "type": "string" },
+          "snapshot_sha256": { "type": "string" },
+          "url_html": { "type": "string" }
+        }
+      }
+    }
+  }
+}

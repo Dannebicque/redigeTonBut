@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} — Programmes nationaux du B.U.T.</title>
+    <meta name="description" content="{{ page_description }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if robots_meta is defined and robots_meta %}
+    <meta name="robots" content="{{ robots_meta }}">
+    {% endif %}
+    <link rel="stylesheet" href="{{ url_prefix }}/assets/publication.css">
+    {% if json_ld is defined and json_ld %}
+    <script type="application/ld+json">{{ json_ld|raw }}</script>
+    {% endif %}
+</head>
+<body>
+<div class="skip-links">
+    <a class="skip-link" href="#contenu-principal">Aller au contenu principal</a>
+    <a class="skip-link" href="#navigation-principale">Aller à la navigation principale</a>
+</div>
+
+<header class="site-header" role="banner">
+    <div class="container site-header-inner">
+        <a class="site-brand" href="{{ url_prefix }}/">
+            <span class="site-brand-title">Programmes nationaux du B.U.T.</span>
+            <span class="site-brand-subtitle">Référentiel public ouvert — Données structurées ORéBUT</span>
+        </a>
+        <nav id="navigation-principale" class="site-nav" aria-label="Navigation principale">
+            <ul>
+                <li><a href="{{ url_prefix }}/" {% if active_nav|default('') == 'home' %}aria-current="page"{% endif %}>Accueil</a></li>
+                <li><a href="{{ url_prefix }}/specialites/" {% if active_nav|default('') == 'specialites' %}aria-current="page"{% endif %}>Spécialités</a></li>
+                <li><a href="{{ url_prefix }}/documentation/" {% if active_nav|default('') == 'documentation' %}aria-current="page"{% endif %}>Documentation</a></li>
+                <li><a href="{{ url_prefix }}/schemas/" {% if active_nav|default('') == 'schemas' %}aria-current="page"{% endif %}>Schémas JSON</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+{% if breadcrumbs is defined and breadcrumbs|length > 0 %}
+<nav class="breadcrumb-bar" aria-label="Fil d'Ariane">
+    <div class="container">
+        <ol class="breadcrumb-list">
+            {% for crumb in breadcrumbs %}
+                <li>
+                    {% if loop.last %}
+                        <span aria-current="page">{{ crumb.label }}</span>
+                    {% else %}
+                        <a href="{{ url_prefix }}{{ crumb.url }}">{{ crumb.label }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+</nav>
+{% endif %}
+
+<main id="contenu-principal" tabindex="-1">
+    <div class="container">
+        {% block body %}{% endblock %}
+    </div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <div class="container">
+        <p>
+            <strong>Référentiel ouvert des programmes nationaux du Bachelor Universitaire de Technologie (B.U.T.)</strong> —
+            Données institutionnelles exportées depuis ORéBUT (hors adaptations locales).
+        </p>
+        <ul>
+            <li><a href="{{ url_prefix }}/catalogue.json">Catalogue JSON</a></li>
+            <li><a href="{{ url_prefix }}/schemas/">Schémas JSON</a></li>
+            <li><a href="{{ url_prefix }}/documentation/">Documentation des formats</a></li>
+            <li><a href="{{ url_prefix }}/sitemap.xml">Plan du site XML</a></li>
+            <li><a href="{{ url_prefix }}/robots.txt">robots.txt</a></li>
+            {% if has_llms_txt|default(false) %}
+                <li><a href="{{ url_prefix }}/llms.txt">llms.txt</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</footer>
+</body>
+</html>

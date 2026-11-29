@@ -1,0 +1,48 @@
+framework:
+    html_sanitizer:
+        sanitizers:
+            publication.content:
+                allow_safe_elements: true
+                allow_elements:
+                    p: []
+                    br: []
+                    strong: []
+                    b: []
+                    em: []
+                    i: []
+                    u: []
+                    s: []
+                    ul: []
+                    ol: []
+                    li: []
+                    h1: []
+                    h2: []
+                    h3: []
+                    h4: []
+                    h5: []
+                    h6: []
+                    blockquote: []
+                    code: []
+                    pre: []
+                    hr: []
+                    sup: []
+                    sub: []
+                    table: []
+                    thead: []
+                    tbody: []
+                    tr: []
+                    th: ['scope']
+                    td: []
+                    a: ['href', 'title']
+                allow_attributes:
+                    class: false
+                drop_elements:
+                    - script
+                    - style
+                    - iframe
+                    - object
+                    - embed
+                    - form
+                    - input
+                allow_relative_links: true
+                allowed_link_schemes: ['https', 'http', 'mailto']

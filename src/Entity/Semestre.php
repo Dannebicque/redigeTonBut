@@ -119,7 +119,7 @@ class Semestre extends BaseEntity
     private float $nbHeuresTpLocale = 0;
 
     #[ORM\ManyToOne(targetEntity: ApcParcours::class, inversedBy: 'semestres')]
-    private ?ApcParcours $apcParcours;
+    private ?ApcParcours $apcParcours = null;
 
     public function __construct()
     {

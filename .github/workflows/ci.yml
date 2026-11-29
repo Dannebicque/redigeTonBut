@@ -1,0 +1,43 @@
+name: CI — ORéBUT Publication ouverte
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  quality-and-tests:
+    name: PHP 8.3 — Lint, PHPStan & PHPUnit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ctype, iconv, simplexml, zip, intl, dom, xml, pdo_mysql
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --no-check-publish
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Validate JSON Schemas syntax
+        run: |
+          for file in config/publication/schemas/*.json; do
+            php -r "json_decode(file_get_contents('$file'), false, 512, JSON_THROW_ON_ERROR);"
+          done
+
+      - name: Run PHPUnit suite
+        run: composer test
+
+      - name: Run PHPStan Level 6 on publication module
+        run: composer phpstan-publication
+
+      - name: Lint Twig templates for publication module
+        run: php bin/console lint:twig templates/Admin/publication templates/publication_static templates/publication_markdown --env=test

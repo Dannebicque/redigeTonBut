@@ -30,7 +30,7 @@ class VolumesHoraires
         $this->apcRessourceRepository = $apcRessourceRepository;
     }
 
-    public function setSemestres(array $semestres, ApcParcours $parcours = null): static
+    public function setSemestres(array $semestres, ?ApcParcours $parcours = null): static
     {
         $this->semestres = $semestres;
         $this->parcours = $parcours;
@@ -58,6 +58,7 @@ class VolumesHoraires
             }
 
             $sem = new VolumesHorairesSemestre($semestre, $ressources);
+            $this->donneesSemestres[$semestre->getOrdreLmd()] = $sem;
             $json[$semestre->getOrdreLmd()] = $sem->getJson();
         }
 

@@ -1,0 +1,30 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Retirer la publication — {{ publication }}{% endblock %}
+{% block content_title %}Retirer {{ publication }} du référentiel public{% endblock %}
+
+{% block main %}
+    <div class="card border-warning">
+        <div class="card-body">
+            <div class="alert alert-warning">
+                Le retrait marque cette révision au statut <strong>withdrawn</strong>. Lors du prochain déploiement statique, si aucune autre révision active n'existe pour cette version, une page explicite de retrait (`noindex`) remplacera la fiche publique tout en conservant la traçabilité.
+            </div>
+
+            <form method="post" action="{{ form_action }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('publication_withdraw_' ~ publication.id) }}">
+
+                <div class="mb-3">
+                    <label for="withdrawal_reason" class="form-label fw-bold">Motif officiel du retrait</label>
+                    <textarea id="withdrawal_reason" name="withdrawal_reason" class="form-control" rows="4" required placeholder="Ex. Erratum réglementaire sur les volumes horaires, en attente de révision corrective r2."></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-ban me-1"></i> Confirmer le retrait
+                    </button>
+                    <a href="{{ back_url }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

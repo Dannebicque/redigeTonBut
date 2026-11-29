@@ -1,0 +1,26 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>Révision r{{ revision_pub.revision }} — B.U.T. {{ dto.specialite.sigle }} (PN {{ dto.specialite.version_annee }})</h1>
+
+<div class="notice notice-archive" role="status">
+    <p class="notice-title">Révision archivée ({{ revision_pub.statut }})</p>
+    <p>
+        Cette page archive l'état du programme national lors de la révision <strong>r{{ revision_pub.revision }}</strong>.
+        <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/">Consulter la révision active de cette version</a>.
+    </p>
+</div>
+
+<dl class="meta-list">
+    <dt>Identifiant URN</dt>
+    <dd><code>{{ dto.id }}</code></dd>
+    <dt>Date de génération</dt>
+    <dd>{{ revision_pub.generated_at }}</dd>
+    <dt>Empreinte SHA-256 du snapshot</dt>
+    <dd><code>{{ revision_pub.snapshot_sha256 }}</code></dd>
+</dl>
+
+<p>
+    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/">Revenir à la version courante</a>
+</p>
+{% endblock %}

@@ -70,7 +70,7 @@ class ApcRessource extends AbstractMatiere
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['read:ressource'])]
-    private ?string $motsCles;
+    private ?string $motsCles = null;
 
     /**
      * @var Collection<int, ApcRessourceCompetence>

@@ -1,0 +1,53 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>Parcours {{ parcours.code }} — {{ parcours.libelle }}</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'parcours'} %}
+
+<dl class="meta-list">
+    <dt>Identifiant URN</dt>
+    <dd><code>{{ parcours.id }}</code></dd>
+    <dt>Code parcours</dt>
+    <dd>{{ parcours.code }}</dd>
+    <dt>Spécialité</dt>
+    <dd>{{ dto.specialite.libelle }} ({{ dto.specialite.sigle }} — PN {{ dto.specialite.version_annee }})</dd>
+</dl>
+
+{% if presentation_html %}
+<section aria-labelledby="titre-pres-parcours">
+    <h2 id="titre-pres-parcours">Présentation du parcours</h2>
+    <div class="rich-text">{{ presentation_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if modalites_html %}
+<section aria-labelledby="titre-mod-parcours">
+    <h2 id="titre-mod-parcours">Modalités particulières</h2>
+    <div class="rich-text">{{ modalites_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if parcours.niveaux_competences_par_annee|length > 0 %}
+<section aria-labelledby="titre-niveaux-parcours">
+    <h2 id="titre-niveaux-parcours">Niveaux de compétences visés par année</h2>
+    {% for block in parcours.niveaux_competences_par_annee %}
+        <h3>Année {{ block.annee_ordre }}</h3>
+        <ul>
+            {% for nivId in block.niveaux_ids %}
+                {% set info = niveau_by_id[nivId]|default(null) %}
+                {% if info %}
+                    <li>
+                        <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/#comp-{{ info.competence_slug }}">
+                            C{{ info.competence_numero }} ({{ info.competence_nom_court }}) — Niveau {{ info.ordre }} : {{ info.libelle }}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% endfor %}
+</section>
+{% endif %}
+
+<p><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours/">Retour à la liste des parcours</a></p>
+{% endblock %}

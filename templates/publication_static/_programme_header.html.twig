@@ -1,0 +1,65 @@
+{% set base_version_path = url_prefix ~ '/' ~ dto.specialite.slug ~ '/' ~ dto.specialite.version_annee %}
+
+{% if meta.is_preview ?? false %}
+<div class="notice notice-warn" role="status">
+    <p class="notice-title">Prévisualisation privée (statut : {{ meta.statut }})</p>
+    <p>Cette page provient d'un aperçu interne ORéBUT et n'est pas encore publiée sur le portail public.</p>
+</div>
+{% elseif not (meta.is_latest_for_specialite ?? true) %}
+<div class="notice notice-archive" role="status">
+    <p class="notice-title">Programme national {{ dto.specialite.version_annee }} — Version antérieure / en extinction</p>
+    <p>
+        Une version plus récente du programme national existe pour cette spécialité :
+        <a href="{{ url_prefix }}/{{ meta.latest_version_url }}">consulter la version {{ meta.latest_version_annee }}</a>.
+    </p>
+</div>
+{% endif %}
+
+<div class="notice">
+    <p class="notice-title">
+        Période d'application et transition 2021 / 2027 — Révision r{{ meta.revision }}
+        {% if meta.is_latest_for_specialite ?? true %}
+            <span class="badge badge-active">Référentiel courant</span>
+        {% else %}
+            <span class="badge badge-archive">Archivé</span>
+        {% endif %}
+    </p>
+    <p>
+        Première rentrée concernée : <strong>septembre {{ meta.premiere_rentree }}</strong>.
+        {% if meta.derniere_rentree %}
+            Dernière rentrée concernée : <strong>septembre {{ meta.derniere_rentree }}</strong>.
+        {% else %}
+            Application en cours (sans date de fin clôturée).
+        {% endif %}
+    </p>
+    {% if meta.regles_transitoires|length > 0 %}
+    <ul>
+        {% for rule in meta.regles_transitoires %}
+            <li>
+                Rentrée {{ rule.rentree }}–{{ rule.rentree + 1 }} :
+                BUT 1 → PN {{ rule.but1 }}, BUT 2 → PN {{ rule.but2 }}, BUT 3 → PN {{ rule.but3 }}
+            </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if meta.reference_reglementaire or meta.source_officielle_url %}
+    <p>
+        Référence réglementaire :
+        {% if meta.reference_reglementaire %}<strong>{{ meta.reference_reglementaire }}</strong>{% endif %}
+        {% if meta.source_officielle_url %}
+            — <a href="{{ meta.source_officielle_url }}" rel="noopener noreferrer">Consulter la source officielle</a>
+        {% endif %}
+    </p>
+    {% endif %}
+</div>
+
+<nav class="subnav" aria-label="Sections du programme {{ dto.specialite.sigle }} {{ dto.specialite.version_annee }}">
+    <ul>
+        <li><a href="{{ base_version_path }}/" {% if active_section|default('') == 'overview' %}aria-current="page"{% endif %}>Vue d'ensemble</a></li>
+        <li><a href="{{ base_version_path }}/competences/" {% if active_section|default('') == 'competences' %}aria-current="page"{% endif %}>Compétences ({{ dto.competences|length }})</a></li>
+        <li><a href="{{ base_version_path }}/parcours/" {% if active_section|default('') == 'parcours' %}aria-current="page"{% endif %}>Parcours ({{ dto.parcours|length }})</a></li>
+        <li><a href="{{ base_version_path }}/semestres/" {% if active_section|default('') == 'semestres' %}aria-current="page"{% endif %}>Semestres ({{ dto.semestres|length }})</a></li>
+        <li><a href="{{ base_version_path }}/ressources/" {% if active_section|default('') == 'ressources' %}aria-current="page"{% endif %}>Ressources ({{ dto.ressources|length }})</a></li>
+        <li><a href="{{ base_version_path }}/sae/" {% if active_section|default('') == 'sae' %}aria-current="page"{% endif %}>SAÉ ({{ dto.saes|length }})</a></li>
+    </ul>
+</nav>

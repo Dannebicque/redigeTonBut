@@ -26,7 +26,7 @@ abstract class AbstractMatiere extends BaseEntity
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['read:ressource', 'read:sae'])]
-    private ?string $description;
+    private ?string $description = null;
 
     #[ORM\Column(type: Types::FLOAT)]
     #[Groups(['read:ressource', 'read:sae'])]
@@ -53,7 +53,7 @@ abstract class AbstractMatiere extends BaseEntity
 
     #[ORM\Column(type: Types::STRING, length: 25, nullable: true)]
     #[Groups(['read:ressource', 'read:sae'])]
-    private ?string $libelleCourt;
+    private ?string $libelleCourt = null;
 
     public function getCmPpn(): float
     {

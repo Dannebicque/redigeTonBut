@@ -28,6 +28,7 @@
         "easycorp/easyadmin-bundle": "*",
         "erusev/parsedown": "^1.7",
         "friendsofsymfony/jsrouting-bundle": "^3.5.2",
+        "justinrainbow/json-schema": "^5.3",
         "nelmio/cors-bundle": "^2.2",
         "phpdocumentor/reflection-docblock": "^5.2",
         "phpoffice/phpspreadsheet": "^1.18",
@@ -39,6 +40,7 @@
         "symfony/flex": "^1.3.1",
         "symfony/form": "6.4.*",
         "symfony/framework-bundle": "6.4.*",
+        "symfony/html-sanitizer": "^6.4",
         "symfony/http-client": "6.4.*",
         "symfony/intl": "6.4.*",
         "symfony/mailer": "6.4.*",
@@ -117,7 +119,9 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
-        ]
+        ],
+        "test": "php bin/phpunit",
+        "phpstan-publication": "vendor/bin/phpstan analyse --level=6 src/Publication/ src/Entity/Publication/ src/Repository/Publication/ src/EventSubscriber/PublicationSnapshotImmutabilityListener.php src/DataFixtures/PublicationFixtures.php src/Command/PublicationGenerateCommand.php src/Command/PublicationValidateCommand.php src/Command/PublicationStatusCommand.php src/Command/PublicationRebuildCommand.php src/Command/PublicationPublishCommand.php src/Security/PublicationVoter.php src/Controller/Admin/PublicationCrudController.php src/Controller/Admin/PublicationEventCrudController.php src/Controller/Admin/PublicationPreviewController.php src/Controller/Admin/PublicationTransitionPolicyCrudController.php src/Controller/Admin/DashboardController.php tests/Publication/"
     },
     "conflict": {
         "symfony/symfony": "*"

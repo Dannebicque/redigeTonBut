@@ -1,0 +1,158 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>B.U.T. {{ dto.specialite.sigle }} — {{ dto.specialite.libelle }} (PN {{ dto.specialite.version_annee }})</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'overview'} %}
+
+<dl class="meta-list">
+    <dt>Identifiant URN</dt>
+    <dd><code>{{ dto.id }}</code></dd>
+    <dt>Spécialité</dt>
+    <dd>{{ dto.specialite.libelle }} ({{ dto.specialite.sigle }}) — Annexe {{ dto.specialite.numero_annexe ?? 'n.c.' }}</dd>
+    <dt>Structure</dt>
+    <dd>{{ dto.specialite.type_departement ?? 'n.c.' }} / {{ dto.specialite.type_structure ?? 'n.c.' }}</dd>
+    <dt>Date de génération</dt>
+    <dd>{{ meta.generated_at }}</dd>
+    {% if meta.published_at %}
+        <dt>Date de publication</dt>
+        <dd>{{ meta.published_at }}</dd>
+    {% endif %}
+    <dt>Empreinte du snapshot</dt>
+    <dd><code>{{ meta.snapshot_sha256|default('') }}</code></dd>
+</dl>
+
+<section aria-labelledby="titre-formats">
+    <h2 id="titre-formats">Téléchargements et autres formats</h2>
+    <ul class="format-links">
+        {% if available_files['programme.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.json">programme.json</a></li>
+        {% endif %}
+        {% if available_files['manifest.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/manifest.json">manifest.json</a></li>
+        {% endif %}
+        {% if available_files['competences.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences.json">competences.json</a></li>
+        {% endif %}
+        {% if available_files['parcours.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours.json">parcours.json</a></li>
+        {% endif %}
+        {% if available_files['structure.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/structure.json">structure.json</a></li>
+        {% endif %}
+        {% if available_files['ressources.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/ressources.json">ressources.json</a></li>
+        {% endif %}
+        {% if available_files['saes.json']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/saes.json">saes.json</a></li>
+        {% endif %}
+        {% if available_files['programme.md']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.md">programme.md (Markdown)</a></li>
+        {% endif %}
+        {% if available_files['programme.pdf']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.pdf">programme.pdf (PDF)</a></li>
+        {% endif %}
+        {% if available_files['archive_zip']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/{{ available_files['archive_zip'] }}">Archive ZIP complète</a></li>
+        {% endif %}
+    </ul>
+    {% if available_files['programme.pdf']|default(false) and meta.pdf_avertissement|default(null) %}
+        <p><small>{{ meta.pdf_avertissement }}</small></p>
+    {% endif %}
+</section>
+
+{% if presentation_html %}
+<section aria-labelledby="titre-presentation">
+    <h2 id="titre-presentation">Présentation et objectifs du diplôme</h2>
+    <div class="rich-text">{{ presentation_html|raw }}</div>
+</section>
+{% endif %}
+
+{% set carac = dto.specialite.caracteristiques_diplome|default({}) %}
+<section aria-labelledby="titre-structure">
+    <h2 id="titre-structure">Organisation du diplôme et volumes horaires</h2>
+    <div class="table-responsive">
+        <table>
+            <caption>Volumes horaires encadrés et alternance par année (données PPN)</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Année</th>
+                    <th scope="col">Semestres</th>
+                    <th scope="col">Heures ressources &amp; SAÉ</th>
+                    <th scope="col">Heures projet tutoré</th>
+                    <th scope="col">Heures en alternance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for annee in annees_stats %}
+                <tr>
+                    <th scope="row">{{ annee.libelle }}{% if annee.libelle_long %} ({{ annee.libelle_long }}){% endif %}</th>
+                    <td>{{ annee.semestres_count }}</td>
+                    <td>{{ annee.heures_totales }} h</td>
+                    <td>{{ annee.heures_projet }} h</td>
+                    <td>{{ annee.heures_alternance }} h</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if carac.heures_enseignement_total is defined %}
+    <p>
+        Répartition globale du diplôme :
+        <strong>{{ carac.heures_enseignement_total }} h</strong> d'enseignements
+        (dont au moins <strong>{{ carac.heures_tp_min ?? 0 }} h</strong> de TP),
+        <strong>{{ carac.heures_projet_tutore ?? 0 }} h</strong> de projet tutoré,
+        adaptation locale maximale : <strong>{{ carac.pourcentage_adaptation_locale_max ?? 33 }} %</strong>
+        ({{ carac.heures_adaptation_locale_max ?? 0 }} h).
+    </p>
+    {% endif %}
+</section>
+
+<section aria-labelledby="titre-acces-sections">
+    <h2 id="titre-acces-sections">Explorer le programme</h2>
+    <div class="grid">
+        <article class="card">
+            <h3><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/">Référentiel de compétences</a></h3>
+            <p>{{ dto.competences|length }} compétence(s) terminale(s), composantes essentielles, niveaux et apprentissages critiques.</p>
+        </article>
+        <article class="card">
+            <h3><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours/">Parcours de spécialisation</a></h3>
+            <p>{{ dto.parcours|length }} parcours défini(s) dans le programme national.</p>
+        </article>
+        <article class="card">
+            <h3><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/semestres/">Semestres et ECTS</a></h3>
+            <p>{{ dto.semestres|length }} semestre(s), coefficients, ECTS et volumes horaires.</p>
+        </article>
+        <article class="card">
+            <h3><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/ressources/">Ressources nationales</a></h3>
+            <p>{{ dto.ressources|length }} ressource(s) du programme national (hors adaptations locales).</p>
+        </article>
+        <article class="card">
+            <h3><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/sae/">Situations d'apprentissage et d'évaluation (SAÉ)</a></h3>
+            <p>{{ dto.saes|length }} SAÉ nationale(s) et leurs articulations avec les ressources et compétences.</p>
+        </article>
+    </div>
+</section>
+
+{% if debouches_html %}
+<section aria-labelledby="titre-debouches">
+    <h2 id="titre-debouches">Débouchés et métiers visés</h2>
+    <div class="rich-text">{{ debouches_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if previous_revisions is defined and previous_revisions|length > 0 %}
+<section aria-labelledby="titre-revisions">
+    <h2 id="titre-revisions">Historique des révisions</h2>
+    <ul>
+        {% for rev in previous_revisions %}
+            <li>
+                <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/revisions/r{{ rev.revision }}/">
+                    Révision r{{ rev.revision }} ({{ rev.statut }})
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

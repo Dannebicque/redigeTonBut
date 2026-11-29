@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://programmes.iut.fr/schemas/catalogue.schema.json",
+  "title": "ORéBUT — Catalogue des programmes nationaux BUT",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "generated_at",
+    "publisher",
+    "transition_policy",
+    "specialites"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "generated_at": { "type": "string" },
+    "publisher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source_application", "public_base_url"],
+      "properties": {
+        "name": { "type": "string" },
+        "source_application": { "type": "string" },
+        "public_base_url": { "type": "string" }
+      }
+    },
+    "transition_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "matrix"],
+      "properties": {
+        "description": { "type": "string" },
+        "matrix": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["academic_year", "but1", "but2", "but3"],
+            "properties": {
+              "academic_year": { "type": "integer" },
+              "but1": { "type": "integer" },
+              "but2": { "type": "integer" },
+              "but3": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "specialites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "aliases",
+          "sigle",
+          "libelle",
+          "numero_annexe",
+          "type_departement",
+          "type_structure",
+          "url_html",
+          "versions"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "sigle": { "type": "string" },
+          "libelle": { "type": "string" },
+          "numero_annexe": { "type": "integer" },
+          "type_departement": { "type": "string", "enum": ["secondaire", "tertiaire"] },
+          "type_structure": { "type": "string", "enum": ["type1", "type2", "type3"] },
+          "url_html": { "type": "string" },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "version_annee",
+                "slug",
+                "sigle",
+                "aliases",
+                "libelle",
+                "revision",
+                "statut_cycle_vie",
+                "premiere_rentree",
+                "derniere_rentree",
+                "published_at",
+                "formats",
+                "urls"
+              ],
+              "properties": {
+                "id": { "type": "string" },
+                "version_annee": { "type": "integer" },
+                "slug": { "type": "string" },
+                "sigle": { "type": "string" },
+                "aliases": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "libelle": { "type": "string" },
+                "revision": { "type": "integer", "minimum": 1 },
+                "statut_cycle_vie": {
+                  "type": "string",
+                  "enum": ["active", "archived_in_transition", "archived"]
+                },
+                "premiere_rentree": { "type": "integer" },
+                "derniere_rentree": { "type": ["integer", "null"] },
+                "published_at": { "type": ["string", "null"] },
+                "formats": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["json", "html", "markdown", "pdf"] }
+                },
+                "urls": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["manifest", "programme_json"],
+                  "properties": {
+                    "html": { "type": ["string", "null"] },
+                    "manifest": { "type": "string" },
+                    "programme_json": { "type": "string" },
+                    "programme_markdown": { "type": ["string", "null"] },
+                    "programme_pdf": { "type": ["string", "null"] },
+                    "archive_zip": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

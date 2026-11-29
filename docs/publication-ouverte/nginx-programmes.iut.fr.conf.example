@@ -1,0 +1,63 @@
+# Exemple de configuration Nginx de production pour le référentiel public statique ORéBUT
+# À adapter selon votre nom de domaine public (PUBLICATION_PUBLIC_BASE_URL) et vos certificats TLS.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name programmes.iut.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name programmes.iut.fr;
+
+    # Certificats TLS (Let's Encrypt / Renater / etc.)
+    ssl_certificate     /etc/letsencrypt/live/programmes.iut.fr/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/programmes.iut.fr/privkey.pem;
+
+    # Pointe vers le lien symbolique basculé atomiquement par ORéBUT
+    root /var/www/orebut/var/publications/public_site/current;
+    index index.html;
+    charset utf-8;
+
+    # Règles de redirection 301 générées automatiquement par ORéBUT (ex. /glt/ -> /mlt/)
+    include /var/www/orebut/var/publications/public_site/_nginx_aliases.conf;
+
+    # En-têtes de sécurité génériques
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Réutilisation ouverte (iut.fr, sites des IUT, services d'orientation) : CORS lecture seule
+    location ~* \.(json|md|txt|xml)$ {
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        expires 1h;
+        try_files $uri =404;
+    }
+
+    # PDF officiels / informatifs et archives ZIP
+    location ~* \.(pdf|zip)$ {
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        expires 6h;
+        try_files $uri =404;
+    }
+
+    # Feuille de style statique
+    location ^~ /assets/ {
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800" always;
+        try_files $uri =404;
+    }
+
+    # Pages HTML statiques
+    location / {
+        expires 15m;
+        try_files $uri $uri/ =404;
+    }
+}

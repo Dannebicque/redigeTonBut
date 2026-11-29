@@ -55,11 +55,11 @@ class ApcParcours extends BaseEntity
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['read:departement'])]
-    private ?string $textePresentation;
+    private ?string $textePresentation = null;
 
     #[ORM\Column(type: Types::STRING, length: 20)]
     #[Groups(['read:departement'])]
-    private ?string $couleur;
+    private ?string $couleur = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Groups(['read:departement'])]
@@ -71,7 +71,7 @@ class ApcParcours extends BaseEntity
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['read:departement'])]
-    private ?string $modalitesParticulieres;
+    private ?string $modalitesParticulieres = null;
 
     /**
      * @var Collection<int, Semestre>

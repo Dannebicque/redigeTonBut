@@ -1,0 +1,59 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>Compétences — B.U.T. {{ dto.specialite.sigle }} (PN {{ dto.specialite.version_annee }})</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'competences'} %}
+
+{% for comp in dto.competences %}
+<section id="comp-{{ comp.slug }}" aria-labelledby="titre-comp-{{ comp.slug }}" class="card">
+    <h2 id="titre-comp-{{ comp.slug }}">Compétence {{ comp.numero }} — {{ comp.libelle }} ({{ comp.nom_court }})</h2>
+    <p><small>Identifiant : <code>{{ comp.id }}</code></small></p>
+
+    {% if comp.composantes_essentielles|length > 0 %}
+    <h3>Composantes essentielles</h3>
+    <ul>
+        {% for ce in comp.composantes_essentielles %}
+            <li><strong>{{ ce.code }}</strong> — {{ ce.libelle }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if comp.situations_professionnelles|length > 0 %}
+    <h3>Situations professionnelles</h3>
+    <ul>
+        {% for sp in comp.situations_professionnelles %}
+            <li>{{ sp.libelle }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if comp.niveaux|length > 0 %}
+    <h3>Niveaux de développement et apprentissages critiques</h3>
+    {% for niv in comp.niveaux %}
+        <article>
+            <h4>Niveau {{ niv.ordre }} (Année {{ niv.annee_ordre ?? niv.ordre }}) — {{ niv.libelle }}</h4>
+            {% if niv.parcours_ids|length > 0 %}
+                <p>
+                    Parcours concernés :
+                    {% for pId in niv.parcours_ids %}
+                        {% set p = parcours_by_id[pId]|default(null) %}
+                        {% if p %}
+                            <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours/{{ p.slug }}.html">{{ p.code }}</a>{% if not loop.last %}, {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
+            {% if niv.apprentissages_critiques|length > 0 %}
+            <ul>
+                {% for ac in niv.apprentissages_critiques %}
+                    <li id="ac-{{ ac.slug }}"><strong>{{ ac.code }}</strong> — {{ ac.libelle }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </article>
+    {% endfor %}
+    {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

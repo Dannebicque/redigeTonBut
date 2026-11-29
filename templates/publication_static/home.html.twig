@@ -1,0 +1,108 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>Référentiel ouvert des programmes nationaux du B.U.T.</h1>
+<p class="lead">
+    Accès public, versionné et structuré aux programmes nationaux des spécialités de Bachelor Universitaire de Technologie (B.U.T.),
+    pour les candidats, les établissements, les services d'orientation, les moteurs de recherche et les outils documentaires.
+</p>
+
+<ul class="kpi-list" aria-label="Indicateurs du référentiel">
+    <li class="kpi-item">
+        <span class="kpi-value">{{ specialites|length }}</span>
+        <span class="kpi-label">Spécialités publiées</span>
+    </li>
+    <li class="kpi-item">
+        <span class="kpi-value">{{ programmes_count }}</span>
+        <span class="kpi-label">Versions de programmes</span>
+    </li>
+    <li class="kpi-item">
+        <span class="kpi-value">2021 &amp; 2027</span>
+        <span class="kpi-label">Référentiels nationaux</span>
+    </li>
+    <li class="kpi-item">
+        <span class="kpi-value">HTML · JSON · MD</span>
+        <span class="kpi-label">Formats ouverts disponibles</span>
+    </li>
+</ul>
+
+<section aria-labelledby="titre-transition">
+    <h2 id="titre-transition">Transition des programmes nationaux 2021 → 2027</h2>
+    <p>
+        La réforme des programmes nationaux du B.U.T. entre progressivement en application à compter de la rentrée universitaire
+        <strong>septembre 2027</strong> pour la première année (BUT1), par cohorte annuelle.
+    </p>
+    <div class="table-responsive">
+        <table>
+            <caption>Calendrier national de coexistence des programmes 2021 et 2027 par année de formation</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Rentrée universitaire</th>
+                    <th scope="col">BUT 1 (1re année)</th>
+                    <th scope="col">BUT 2 (2e année)</th>
+                    <th scope="col">BUT 3 (3e année)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in transition_matrix %}
+                <tr>
+                    <th scope="row">{{ row.rentree }}–{{ row.rentree + 1 }}</th>
+                    <td>Programme {{ row.but1 }}</td>
+                    <td>Programme {{ row.but2 }}</td>
+                    <td>Programme {{ row.but3 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section aria-labelledby="titre-specialites">
+    <h2 id="titre-specialites">Accès direct par spécialité</h2>
+    {% if specialites|length == 0 %}
+        <p class="notice">Aucune spécialité publiée dans ce référentiel pour le moment.</p>
+    {% else %}
+        <div class="grid">
+            {% for spec in specialites %}
+            <article class="card">
+                <h3>
+                    <a href="{{ url_prefix }}/{{ spec.primary_slug }}/">
+                        {{ spec.sigle }} — {{ spec.libelle }}
+                    </a>
+                </h3>
+                {% if spec.aliases|length > 0 %}
+                    <p><small>Autres dénominations / sigles historiques : {{ spec.aliases|join(', ') }}</small></p>
+                {% endif %}
+                <ul class="format-links" aria-label="Versions de {{ spec.sigle }}">
+                    {% for ver in spec.versions %}
+                        <li>
+                            <a href="{{ url_prefix }}/{{ ver.slug }}/{{ ver.version_annee }}/">
+                                PN {{ ver.version_annee }}
+                                {% if ver.is_latest %} (récent){% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <p><a href="{{ url_prefix }}/specialites/">Consulter le tableau complet des spécialités</a></p>
+</section>
+
+<section aria-labelledby="titre-donnees-ouvertes">
+    <h2 id="titre-donnees-ouvertes">Réutilisation et données ouvertes</h2>
+    <p>
+        Chaque version publiée est figée dans un snapshot immuable et déclinée de façon cohérente en pages HTML accessibles,
+        fichiers JSON validés par JSON Schema, et synthèses Markdown. Les fiches d'adaptation locale des IUT sont systématiquement exclues.
+    </p>
+    <ul class="format-links">
+        <li><a href="{{ url_prefix }}/catalogue.json">catalogue.json (index global)</a></li>
+        <li><a href="{{ url_prefix }}/schemas/">Schémas JSON Schema</a></li>
+        <li><a href="{{ url_prefix }}/documentation/">Documentation technique et juridique</a></li>
+        {% if has_llms_txt|default(false) %}
+            <li><a href="{{ url_prefix }}/llms.txt">llms.txt (index pour assistants IA)</a></li>
+        {% endif %}
+    </ul>
+</section>
+{% endblock %}

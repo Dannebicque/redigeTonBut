@@ -1,0 +1,124 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>{{ ressource.code }} — {{ ressource.libelle }}</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'ressources'} %}
+
+<dl class="meta-list">
+    <dt>Identifiant URN</dt>
+    <dd><code>{{ ressource.id }}</code></dd>
+    <dt>Code ressource</dt>
+    <dd>{{ ressource.code }}{% if ressource.libelle_court %} ({{ ressource.libelle_court }}){% endif %}</dd>
+    <dt>Semestre</dt>
+    <dd>
+        {% if semestre %}
+            <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/semestres/{{ semestre.slug }}.html">{{ semestre.libelle }}</a>
+        {% else %}
+            —
+        {% endif %}
+    </dd>
+    <dt>Volumes horaires PPN</dt>
+    <dd>
+        Total : <strong>{{ ressource.volumes.heures_totales }} h</strong>
+        (CM : {{ ressource.volumes.cm_ppn }} h, TD : {{ ressource.volumes.td_ppn }} h, TP : {{ ressource.volumes.tp_ppn }} h)
+    </dd>
+    <dt>Ressource LVE</dt>
+    <dd>{{ ressource.thematiques.lve ? 'Oui' : 'Non' }}</dd>
+</dl>
+
+{% if ressource.mots_cles|length > 0 %}
+<section aria-labelledby="titre-mots-cles">
+    <h2 id="titre-mots-cles">Mots-clés</h2>
+    <ul class="tag-list">
+        {% for kw in ressource.mots_cles %}
+            <li>{{ kw }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if description_html %}
+<section aria-labelledby="titre-desc-res">
+    <h2 id="titre-desc-res">Descriptif pédagogique</h2>
+    <div class="rich-text">{{ description_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if ressource.competences|length > 0 %}
+<section aria-labelledby="titre-comp-res">
+    <h2 id="titre-comp-res">Compétences ciblées et coefficients</h2>
+    <ul>
+        {% for cc in ressource.competences %}
+            {% set comp = competence_by_id[cc.competence_id]|default(null) %}
+            <li>
+                {% if comp %}
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/#comp-{{ comp.slug }}">
+                        C{{ comp.numero }} — {{ comp.libelle }}
+                    </a>
+                {% else %}
+                    {{ cc.competence_id }}
+                {% endif %}
+                (coefficient : {{ cc.coefficient ?? '—' }})
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if ressource.apprentissages_critiques_ids|length > 0 %}
+<section aria-labelledby="titre-ac-res">
+    <h2 id="titre-ac-res">Apprentissages critiques visés</h2>
+    <ul>
+        {% for acId in ressource.apprentissages_critiques_ids %}
+            {% set ac = ac_by_id[acId]|default(null) %}
+            {% if ac %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/#ac-{{ ac.slug }}">
+                        <strong>{{ ac.code }}</strong> — {{ ac.libelle }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if ressource.prerequis_ressources_ids|length > 0 %}
+<section aria-labelledby="titre-prerequis-res">
+    <h2 id="titre-prerequis-res">Ressources prérequises</h2>
+    <ul>
+        {% for preId in ressource.prerequis_ressources_ids %}
+            {% set pre = ressource_by_id[preId]|default(null) %}
+            {% if pre %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/ressources/{{ pre.slug }}.html">
+                        <strong>{{ pre.code }}</strong> — {{ pre.libelle }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if ressource.saes_associees_ids|length > 0 %}
+<section aria-labelledby="titre-saes-res">
+    <h2 id="titre-saes-res">SAÉ mobilisant cette ressource</h2>
+    <ul>
+        {% for saeId in ressource.saes_associees_ids %}
+            {% set s = sae_by_id[saeId]|default(null) %}
+            {% if s %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/sae/{{ s.slug }}.html">
+                        <strong>{{ s.code }}</strong> — {{ s.libelle }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<p><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/ressources/">Retour à la liste des ressources</a></p>
+{% endblock %}

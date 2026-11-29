@@ -1,0 +1,105 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>{{ semestre.libelle }} — B.U.T. {{ dto.specialite.sigle }} (PN {{ dto.specialite.version_annee }})</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'semestres'} %}
+
+<dl class="meta-list">
+    <dt>Identifiant URN</dt>
+    <dd><code>{{ semestre.id }}</code></dd>
+    <dt>Année de formation</dt>
+    <dd>BUT {{ semestre.ordre_annee }}</dd>
+    <dt>Volume heures Ressources &amp; SAÉ</dt>
+    <dd>{{ semestre.volumes_horaires_structure.nb_heures_ressource_sae }} h (dont adaptation locale : {{ semestre.volumes_horaires_structure.pourcentage_adaptation_locale }} % / {{ semestre.volumes_horaires_structure.nb_heures_enseignement_locale }} h)</dd>
+    <dt>Volume heures Projet</dt>
+    <dd>{{ semestre.volumes_horaires_structure.nb_heures_projet }} h</dd>
+</dl>
+
+{% if semestre.ects_par_competence|length > 0 %}
+<section aria-labelledby="titre-ects">
+    <h2 id="titre-ects">Compétences et crédits ECTS</h2>
+    <div class="table-responsive">
+        <table>
+            <caption>Crédits ECTS associés aux compétences du {{ semestre.libelle }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Compétence</th>
+                    <th scope="col">ECTS tronc commun</th>
+                    {% if dto.parcours|length > 0 %}
+                        <th scope="col">ECTS par parcours</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for ce in semestre.ects_par_competence %}
+                {% set comp = competence_by_id[ce.competence_id]|default(null) %}
+                <tr>
+                    <th scope="row">
+                        {% if comp %}
+                            <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/#comp-{{ comp.slug }}">
+                                C{{ comp.numero }} — {{ comp.nom_court }}
+                            </a>
+                        {% else %}
+                            {{ ce.competence_id }}
+                        {% endif %}
+                    </th>
+                    <td>{{ ce.ects ?? '—' }}</td>
+                    {% if dto.parcours|length > 0 %}
+                    <td>
+                        {% if ce.ects_par_parcours|length > 0 %}
+                            {% for pId, val in ce.ects_par_parcours %}
+                                {% set p = parcours_by_id[pId]|default(null) %}
+                                {{ p ? p.code : pId }} : {{ val }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section aria-labelledby="titre-ressources-sem">
+    <h2 id="titre-ressources-sem">Ressources nationales du semestre ({{ sem_ressources|length }})</h2>
+    {% if sem_ressources|length == 0 %}
+        <p>Aucune ressource nationale rattachée à ce semestre.</p>
+    {% else %}
+        <ul>
+            {% for r in sem_ressources %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/ressources/{{ r.slug }}.html">
+                        <strong>{{ r.code }}</strong> — {{ r.libelle }}
+                    </a>
+                    ({{ r.volumes.heures_totales }} h PPN)
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<section aria-labelledby="titre-saes-sem">
+    <h2 id="titre-saes-sem">SAÉ nationales du semestre ({{ sem_saes|length }})</h2>
+    {% if sem_saes|length == 0 %}
+        <p>Aucune SAÉ nationale rattachée à ce semestre.</p>
+    {% else %}
+        <ul>
+            {% for s in sem_saes %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/sae/{{ s.slug }}.html">
+                        <strong>{{ s.code }}</strong> — {{ s.libelle }}
+                    </a>
+                    ({{ s.projet_ppn }} h projet PPN)
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<p><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/semestres/">Retour à la liste des semestres</a></p>
+{% endblock %}

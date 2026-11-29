@@ -1,0 +1,48 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>Semestres — B.U.T. {{ dto.specialite.sigle }} (PN {{ dto.specialite.version_annee }})</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'semestres'} %}
+
+<div class="table-responsive">
+    <table>
+        <caption>Semestres du programme national {{ dto.specialite.version_annee }}</caption>
+        <thead>
+            <tr>
+                <th scope="col">Semestre</th>
+                <th scope="col">Année</th>
+                <th scope="col">Parcours associé</th>
+                <th scope="col">Heures Ressources &amp; SAÉ</th>
+                <th scope="col">Heures Projet</th>
+                <th scope="col">Ressources</th>
+                <th scope="col">SAÉ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sem in dto.semestres %}
+            <tr>
+                <th scope="row">
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/semestres/{{ sem.slug }}.html">
+                        {{ sem.libelle }}
+                    </a>
+                </th>
+                <td>BUT {{ sem.ordre_annee }}</td>
+                <td>
+                    {% if sem.parcours_id and parcours_by_id[sem.parcours_id] is defined %}
+                        {% set p = parcours_by_id[sem.parcours_id] %}
+                        <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours/{{ p.slug }}.html">{{ p.code }}</a>
+                    {% else %}
+                        Tronc commun / tous parcours
+                    {% endif %}
+                </td>
+                <td>{{ sem.volumes_horaires_structure.nb_heures_ressource_sae }} h</td>
+                <td>{{ sem.volumes_horaires_structure.nb_heures_projet }} h</td>
+                <td>{{ sem.ressources_ids|length }}</td>
+                <td>{{ sem.saes_ids|length }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

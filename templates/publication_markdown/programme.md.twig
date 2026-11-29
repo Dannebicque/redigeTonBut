@@ -1,0 +1,207 @@
+{% autoescape false %}---
+schema_version: "{{ dto.schemaVersion }}"
+programme_id: "{{ dto.id }}"
+specialite_slug: "{{ dto.specialite.slug }}"
+sigle: "{{ dto.specialite.sigle }}"
+libelle: "{{ dto.specialite.libelle|replace({'"': '\\"'}) }}"
+version_annee: {{ dto.specialite.version_annee }}
+revision: {{ meta.revision }}
+statut: "{{ meta.statut }}"
+premiere_rentree: {{ meta.premiere_rentree }}
+derniere_rentree: {{ meta.derniere_rentree is not null ? meta.derniere_rentree : 'null' }}
+reference_reglementaire: {{ meta.reference_reglementaire ? ('"' ~ meta.reference_reglementaire|replace({'"': '\\"'}) ~ '"') : 'null' }}
+source_officielle_url: {{ meta.source_officielle_url ? ('"' ~ meta.source_officielle_url ~ '"') : 'null' }}
+snapshot_sha256: "{{ meta.snapshot_sha256 }}"
+canonical_url: "{{ canonical_url }}"
+---
+
+# B.U.T. {{ dto.specialite.sigle }} — {{ dto.specialite.libelle }} (Programme national {{ dto.specialite.version_annee }})
+
+- **Identifiant URN** : `{{ dto.id }}`
+- **Révision** : `r{{ meta.revision }}` (statut : `{{ meta.statut }}`)
+- **Période d'application** : à partir de septembre {{ meta.premiere_rentree }}{% if meta.derniere_rentree %} jusqu'à septembre {{ meta.derniere_rentree }}{% endif %}
+
+- **Page HTML canonique** : {{ canonical_url }}
+- **Export JSON complet** : {{ base_version_url }}/programme.json
+- **Manifeste d'intégrité** : {{ base_version_url }}/manifest.json
+{% if meta.reference_reglementaire or meta.source_officielle_url %}
+- **Référence réglementaire** : {{ meta.reference_reglementaire ?? 'Non renseignée' }}{% if meta.source_officielle_url %} ({{ meta.source_officielle_url }}){% endif %}
+
+{% endif %}
+{% if pdf_status_label %}
+- **Document PDF** : {{ pdf_status_label }}
+{% endif %}
+
+{% if meta.regles_transitoires|length > 0 %}
+## Calendrier de transition 2021 / 2027
+
+| Rentrée universitaire | BUT 1 | BUT 2 | BUT 3 |
+| --- | --- | --- | --- |
+{% for rule in meta.regles_transitoires %}
+| {{ rule.rentree }}–{{ rule.rentree + 1 }} | PN {{ rule.but1 }} | PN {{ rule.but2 }} | PN {{ rule.but3 }} |
+{% endfor %}
+
+{% endif %}
+{% if dto.specialite.presentation %}
+## Présentation de la spécialité
+
+{{ dto.specialite.presentation }}
+
+{% endif %}
+{% set carac = dto.specialite.caracteristiques_diplome|default({}) %}
+## Structure et volumes horaires nationaux
+
+{% if carac.heures_enseignement_total is defined %}
+- **Heures d'enseignement total** : {{ carac.heures_enseignement_total }} h (dont minimum {{ carac.heures_tp_min ?? 0 }} h de TP)
+- **Projet tutoré** : {{ carac.heures_projet_tutore ?? 0 }} h
+- **Adaptation locale maximale** : {{ carac.pourcentage_adaptation_locale_max ?? 33 }} % ({{ carac.heures_adaptation_locale_max ?? 0 }} h)
+
+{% endif %}
+| Année | Semestres | Heures ressources & SAÉ | Heures projet | Alternance entreprise |
+| --- | --- | --- | --- | --- |
+{% for annee in annees_stats %}
+| {{ annee.libelle }}{% if annee.libelle_long %} ({{ annee.libelle_long }}){% endif %} | {{ annee.semestres_count }} | {{ annee.heures_totales }} h | {{ annee.heures_projet }} h | {{ annee.heures_alternance }} h |
+{% endfor %}
+
+## Référentiel de compétences ({{ dto.competences|length }})
+
+{% for comp in dto.competences %}
+### C{{ comp.numero }} — {{ comp.libelle }} ({{ comp.nom_court }})
+
+- **Identifiant** : `{{ comp.id }}`
+{% if comp.composantes_essentielles|length > 0 %}
+
+#### Composantes essentielles
+
+{% for ce in comp.composantes_essentielles %}
+- **{{ ce.code }}** : {{ ce.libelle }}
+{% endfor %}
+{% endif %}
+{% if comp.situations_professionnelles|length > 0 %}
+
+#### Situations professionnelles
+
+{% for sp in comp.situations_professionnelles %}
+- {{ sp.libelle }}
+{% endfor %}
+{% endif %}
+{% if comp.niveaux|length > 0 %}
+
+#### Niveaux et apprentissages critiques
+
+{% for niv in comp.niveaux %}
+- **Niveau {{ niv.ordre }} (Année {{ niv.annee_ordre ?? niv.ordre }})** : {{ niv.libelle }}
+{% for ac in niv.apprentissages_critiques %}
+  - **{{ ac.code }}** : {{ ac.libelle }}
+{% endfor %}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+## Parcours ({{ dto.parcours|length }})
+
+{% if dto.parcours|length == 0 %}
+Aucun parcours spécifique déclaré pour cette version.
+
+{% else %}
+{% for p in dto.parcours %}
+### {{ p.code }} — {{ p.libelle }}
+
+- **Identifiant** : `{{ p.id }}`
+- **Fiche HTML** : {{ base_version_url }}/parcours/{{ p.slug }}.html
+{% if p.presentation %}
+
+{{ p.presentation }}
+{% endif %}
+{% if p.modalites_particulieres %}
+
+**Modalités particulières :** {{ p.modalites_particulieres }}
+{% endif %}
+
+{% endfor %}
+{% endif %}
+## Semestres ({{ dto.semestres|length }})
+
+| Semestre | Année | Parcours | Heures Ressources & SAÉ | Heures Projet | Ressources | SAÉ |
+| --- | --- | --- | --- | --- | --- | --- |
+{% for sem in dto.semestres %}
+{% set p = sem.parcours_id ? (parcours_by_id[sem.parcours_id]|default(null)) : null %}
+| [{{ sem.libelle }}]({{ base_version_url }}/semestres/{{ sem.slug }}.html) | BUT {{ sem.ordre_annee }} | {{ p ? p.code : 'Tronc commun' }} | {{ sem.volumes_horaires_structure.nb_heures_ressource_sae }} h | {{ sem.volumes_horaires_structure.nb_heures_projet }} h | {{ sem.ressources_ids|length }} | {{ sem.saes_ids|length }} |
+{% endfor %}
+
+## Ressources nationales ({{ dto.ressources|length }})
+
+*Les fiches d'adaptation locale des IUT sont exclues de ce référentiel public.*
+
+| Code | Intitulé | Semestre | Heures totales | TD / TP |
+| --- | --- | --- | --- | --- |
+{% for res in dto.ressources %}
+{% set sem = semestre_by_id[res.semestre_id]|default(null) %}
+| [{{ res.code }}]({{ base_version_url }}/ressources/{{ res.slug }}.html) | {{ res.libelle|replace({'|': '\\|'}) }} | {{ sem ? sem.libelle : '—' }} | {{ res.volumes.heures_totales }} h | {{ res.volumes.td_ppn }} h / {{ res.volumes.tp_ppn }} h |
+{% endfor %}
+
+{% for res in dto.ressources %}
+{% set sem = semestre_by_id[res.semestre_id]|default(null) %}
+### {{ res.code }} — {{ res.libelle }}
+
+- **Identifiant** : `{{ res.id }}`
+- **Semestre** : {{ sem ? sem.libelle : '—' }}
+- **Volumes horaires** : {{ res.volumes.heures_totales }} h (CM : {{ res.volumes.cm_ppn }} h, TD : {{ res.volumes.td_ppn }} h, TP : {{ res.volumes.tp_ppn }} h)
+{% if res.mots_cles|length > 0 %}
+- **Mots-clés** : {{ res.mots_cles|join(', ') }}
+{% endif %}
+{% if res.competences|length > 0 %}
+- **Compétences ciblées** : {% for cc in res.competences %}{% set c = competence_by_id[cc.competence_id]|default(null) %}{{ c ? ('C' ~ c.numero ~ ' (' ~ (cc.coefficient ?? '—') ~ ')') : cc.competence_id }}{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endif %}
+{% if res.apprentissages_critiques_ids|length > 0 %}
+- **Apprentissages critiques** : {% for acId in res.apprentissages_critiques_ids %}{% set ac = ac_by_id[acId]|default(null) %}{{ ac ? ac.code : acId }}{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endif %}
+{% if res.description %}
+
+{{ res.description }}
+{% endif %}
+
+{% endfor %}
+## Situations d'Apprentissage et d'Évaluation — SAÉ ({{ dto.saes|length }})
+
+| Code | Intitulé | Semestre | Projet tutoré PPN | Modalités |
+| --- | --- | --- | --- | --- |
+{% for sae in dto.saes %}
+{% set sem = semestre_by_id[sae.semestre_id]|default(null) %}
+| [{{ sae.code }}]({{ base_version_url }}/sae/{{ sae.slug }}.html) | {{ sae.libelle|replace({'|': '\\|'}) }} | {{ sem ? sem.libelle : '—' }} | {{ sae.projet_ppn }} h | {% if sae.portfolio %}Portfolio{% endif %}{% if sae.portfolio and sae.stage %}, {% endif %}{% if sae.stage %}Stage{% endif %}{% if not sae.portfolio and not sae.stage %}—{% endif %} |
+{% endfor %}
+
+{% for sae in dto.saes %}
+{% set sem = semestre_by_id[sae.semestre_id]|default(null) %}
+### {{ sae.code }} — {{ sae.libelle }}
+
+- **Identifiant** : `{{ sae.id }}`
+- **Semestre** : {{ sem ? sem.libelle : '—' }}
+- **Volumes horaires** : {{ sae.projet_ppn }} h projet tutoré PPN (Portfolio : {{ sae.portfolio ? 'Oui' : 'Non' }}, Stage : {{ sae.stage ? 'Oui' : 'Non' }})
+{% if sae.ressources_associees_ids|length > 0 %}
+- **Ressources mobilisées** : {% for rId in sae.ressources_associees_ids %}{% set r = ressource_by_id[rId]|default(null) %}{{ r ? r.code : rId }}{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endif %}
+{% if sae.description %}
+
+**Description :**
+
+{{ sae.description }}
+{% endif %}
+{% if sae.objectifs %}
+
+**Objectifs :**
+
+{{ sae.objectifs }}
+{% endif %}
+{% if sae.exemples %}
+
+**Exemples :**
+
+{{ sae.exemples }}
+{% endif %}
+
+{% endfor %}
+{% endautoescape %}

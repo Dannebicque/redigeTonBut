@@ -1,0 +1,108 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>{{ sae.code }} — {{ sae.libelle }}</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'sae'} %}
+
+<dl class="meta-list">
+    <dt>Identifiant URN</dt>
+    <dd><code>{{ sae.id }}</code></dd>
+    <dt>Code SAÉ</dt>
+    <dd>{{ sae.code }}{% if sae.libelle_court %} ({{ sae.libelle_court }}){% endif %}</dd>
+    <dt>Semestre</dt>
+    <dd>
+        {% if semestre %}
+            <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/semestres/{{ semestre.slug }}.html">{{ semestre.libelle }}</a>
+        {% else %}
+            —
+        {% endif %}
+    </dd>
+    <dt>Volume horaire PPN</dt>
+    <dd>
+        Projet tutoré : <strong>{{ sae.projet_ppn }} h</strong>
+    </dd>
+    <dt>Portfolio / Stage</dt>
+    <dd>Portfolio : {{ sae.portfolio ? 'Oui' : 'Non' }} — Stage : {{ sae.stage ? 'Oui' : 'Non' }}</dd>
+</dl>
+
+{% if description_html %}
+<section aria-labelledby="titre-desc-sae">
+    <h2 id="titre-desc-sae">Description de la SAÉ</h2>
+    <div class="rich-text">{{ description_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if objectifs_html %}
+<section aria-labelledby="titre-obj-sae">
+    <h2 id="titre-obj-sae">Objectifs pédagogiques</h2>
+    <div class="rich-text">{{ objectifs_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if exemples_html %}
+<section aria-labelledby="titre-ex-sae">
+    <h2 id="titre-ex-sae">Exemples de mise en œuvre</h2>
+    <div class="rich-text">{{ exemples_html|raw }}</div>
+</section>
+{% endif %}
+
+{% if sae.competences|length > 0 %}
+<section aria-labelledby="titre-comp-sae">
+    <h2 id="titre-comp-sae">Compétences mobilisées et coefficients</h2>
+    <ul>
+        {% for cc in sae.competences %}
+            {% set comp = competence_by_id[cc.competence_id]|default(null) %}
+            <li>
+                {% if comp %}
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/#comp-{{ comp.slug }}">
+                        C{{ comp.numero }} — {{ comp.libelle }}
+                    </a>
+                {% else %}
+                    {{ cc.competence_id }}
+                {% endif %}
+                (coefficient : {{ cc.coefficient ?? '—' }})
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if sae.apprentissages_critiques_ids|length > 0 %}
+<section aria-labelledby="titre-ac-sae">
+    <h2 id="titre-ac-sae">Apprentissages critiques ciblés</h2>
+    <ul>
+        {% for acId in sae.apprentissages_critiques_ids %}
+            {% set ac = ac_by_id[acId]|default(null) %}
+            {% if ac %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/competences/#ac-{{ ac.slug }}">
+                        <strong>{{ ac.code }}</strong> — {{ ac.libelle }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if sae.ressources_associees_ids|length > 0 %}
+<section aria-labelledby="titre-res-sae">
+    <h2 id="titre-res-sae">Ressources mobilisées</h2>
+    <ul>
+        {% for resId in sae.ressources_associees_ids %}
+            {% set r = ressource_by_id[resId]|default(null) %}
+            {% if r %}
+                <li>
+                    <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/ressources/{{ r.slug }}.html">
+                        <strong>{{ r.code }}</strong> — {{ r.libelle }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<p><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/sae/">Retour à la liste des SAÉ</a></p>
+{% endblock %}

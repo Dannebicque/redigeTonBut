@@ -1,0 +1,44 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Associer un PDF — {{ publication }}{% endblock %}
+{% block content_title %}Associer un PDF à {{ publication }}{% endblock %}
+
+{% block main %}
+    <div class="card">
+        <div class="card-body">
+            <p>
+                Cette action copie et scelle le fichier PDF (calcul SHA-256) dans le coffre immuable du snapshot de <strong>{{ publication }}</strong>, puis régénère le manifeste et l'archive ZIP.
+            </p>
+
+            {% if publication.pdfRelativePath %}
+                <div class="alert alert-info">
+                    Un PDF est déjà associé (statut : <strong>{{ publication.pdfOfficialStatus.value }}</strong>, SHA-256 : <code>{{ publication.pdfSha256 }}</code>). L'envoi d'un nouveau fichier le remplacera dans le coffre.
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ form_action }}" enctype="multipart/form-data">
+                <input type="hidden" name="_token" value="{{ csrf_token('publication_attach_pdf_' ~ publication.id) }}">
+
+                <div class="mb-3">
+                    <label for="pdf_file" class="form-label fw-bold">Fichier PDF (.pdf)</label>
+                    <input type="file" id="pdf_file" name="pdf_file" class="form-control" accept="application/pdf,.pdf" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="official_status" class="form-label fw-bold">Statut officiel du document</label>
+                    <select id="official_status" name="official_status" class="form-select" required>
+                        <option value="regulatory_validated">Validé réglementairement (conforme à l'arrêté / BOESR)</option>
+                        <option value="generated_informative">Informatif ORéBUT (ne fait pas foi juridiquement)</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-file-pdf me-1"></i> Sceller et associer le PDF
+                    </button>
+                    <a href="{{ back_url }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

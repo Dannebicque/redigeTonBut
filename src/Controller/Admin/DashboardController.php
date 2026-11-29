@@ -60,6 +60,13 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Exports');
         yield MenuItem::linkToRoute('Choix des exports', 'fa fa-file', 'admin_apc_referentiel_export');
 
+        if ($this->isGranted('ROLE_GT')) {
+            yield MenuItem::section('Publication ouverte');
+            yield MenuItem::linkTo(PublicationCrudController::class, 'Publications nationales', 'fas fa-globe');
+            yield MenuItem::linkTo(PublicationEventCrudController::class, 'Journal d\'audit', 'fas fa-history');
+            yield MenuItem::linkTo(PublicationTransitionPolicyCrudController::class, 'Transition 2021 / 2027', 'fas fa-calendar-alt');
+        }
+
         yield MenuItem::section('Gestion des utilisateurs');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fas fa-list');
         if ($this->isGranted('ROLE_GT')) {

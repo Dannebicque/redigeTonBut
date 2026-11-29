@@ -11,6 +11,15 @@ parameters:
     pdf.remote.api_token: '%env(PDF_REMOTE_API_TOKEN)%'
     pdf.remote.hmac_secret: '%env(PDF_REMOTE_HMAC_SECRET)%'
     pdf.callback.bearer: '%env(PDF_CALLBACK_BEARER)%'
+    publication.default_base_url: 'https://programmes.iut.fr'
+    publication.public_base_url: '%env(default:publication.default_base_url:PUBLICATION_PUBLIC_BASE_URL)%'
+    publication.storage_dir: '%kernel.project_dir%/var/publications'
+    publication.default_public_dir: '%kernel.project_dir%/var/publications/public_site'
+    publication.public_dir: '%env(default:publication.default_public_dir:PUBLICATION_PUBLIC_DIR)%'
+    publication.default_allow_ai: true
+    publication.robots.allow_ai_training: '%env(bool:default:publication.default_allow_ai:PUBLICATION_ROBOTS_ALLOW_AI_TRAINING)%'
+    publication.robots.allow_ai_retrieval: '%env(bool:default:publication.default_allow_ai:PUBLICATION_ROBOTS_ALLOW_AI_RETRIEVAL)%'
+    publication.schema_dir: '%kernel.project_dir%/config/publication/schemas'
 
 services:
     # default configuration for services in *this* file

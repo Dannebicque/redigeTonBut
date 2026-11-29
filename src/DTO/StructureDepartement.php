@@ -115,10 +115,10 @@ class StructureDepartement
         $this->nbSemainesConges += $semestre->nbSemainesConges;
         $this->nbSemainesStageMin += $semestre->nbSemainesStageMin;
         $this->nbSemainesStageMax += $semestre->nbSemainesStageMax;
-        $this->nbSemainesCoursProjet += $this->nbSemainesCoursProjet;
+        $this->nbSemainesCoursProjet += $semestre->nbSemainesCoursProjet;
         $this->nbHeuresProjet += $semestre->nbHeuresProjet;
         $this->nbHeuresCoursProjet += $semestre->nbHeuresCoursProjet;
-        $this->nbDemiJournees += 9;
+        $this->nbDemiJournees += (int) round($semestre->nbDemiJournees);
         $this->dureeHebdo += $semestre->dureeHebdo;
         $this->nbMoyenneHeuresDemiJournee += $semestre->nbMoyenneHeuresDemiJournee;
         $this->nbHeuresCoursHebdo += $semestre->nbHeuresCoursHebdo;

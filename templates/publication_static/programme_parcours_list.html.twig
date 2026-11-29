@@ -1,0 +1,32 @@
+{% extends 'publication_static/base.html.twig' %}
+
+{% block body %}
+<h1>Parcours — B.U.T. {{ dto.specialite.sigle }} (PN {{ dto.specialite.version_annee }})</h1>
+
+{% include 'publication_static/_programme_header.html.twig' with {active_section: 'parcours'} %}
+
+{% if dto.parcours|length == 0 %}
+    <p class="notice">Aucun parcours spécifique déclaré pour cette version.</p>
+{% else %}
+    <div class="grid">
+        {% for parcours in dto.parcours %}
+        <article class="card">
+            <h2>
+                <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours/{{ parcours.slug }}.html">
+                    {{ parcours.code }} — {{ parcours.libelle }}
+                </a>
+            </h2>
+            <p><small>Identifiant : <code>{{ parcours.id }}</code></small></p>
+            {% if parcours.presentation_excerpt %}
+                <p>{{ parcours.presentation_excerpt }}</p>
+            {% endif %}
+            <p>
+                <a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/parcours/{{ parcours.slug }}.html">
+                    Voir la fiche détaillée du parcours
+                </a>
+            </p>
+        </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

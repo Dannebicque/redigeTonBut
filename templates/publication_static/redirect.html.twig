@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <meta name="description" content="{{ page_description }}">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta http-equiv="refresh" content="0;url={{ target_relative_url }}">
+    <link rel="stylesheet" href="{{ url_prefix }}/assets/publication.css">
+</head>
+<body>
+<main id="contenu-principal" class="container">
+    <h1>Redirection vers la page canonique</h1>
+    <p>{{ message }}</p>
+    <p><a href="{{ url_prefix }}{{ target_relative_url }}">Accéder à {{ canonical_url }}</a></p>
+</main>
+</body>
+</html>

@@ -1,4 +1,9 @@
 api_platform:
+    title: 'API ORéBUT (Accès de test / rédaction)'
+    description: |
+        AVERTISSEMENT : cette API expose directement les données en cours de rédaction dans ORéBUT (y compris les versions 2027 en cours d'élaboration et non validées).
+        Elle reste temporairement ouverte à des fins de test et pourra être restreinte ultérieurement.
+        Pour les données publiques validées des programmes nationaux, utilisez le référentiel statique officiel (https://programmes.iut.fr).
     mapping:
         paths: ['%kernel.project_dir%/src/Entity', '%kernel.project_dir%/src/DTO']
     patch_formats:
