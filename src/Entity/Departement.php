@@ -9,10 +9,12 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Bridge\Doctrine\Orm\Filter\SearchFilter;
-use ApiPlatform\Core\Annotation\ApiFilter;
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Traits\LifeCycleTrait;
 use App\Repository\DepartementRepository;
 use DateTime;
@@ -26,11 +28,16 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
 
 #[ORM\Entity(repositoryClass: DepartementRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ApiFilter(SearchFilter::class, properties: ["sigle" => "exact"])]
 #[ApiResource(
-    collectionOperations: ["get"],
-    itemOperations: ["get"],
-    normalizationContext: ["groups" => ["read:departement"]]
+    operations: [
+        new Get(),
+        new GetCollection(
+            parameters: [
+                'sigle' => new QueryParameter(filter: new ExactFilter(), property: 'sigle'),
+            ],
+        ),
+    ],
+    normalizationContext: ['groups' => ['read:departement']],
 )]
 class Departement
 {

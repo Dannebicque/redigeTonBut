@@ -2,7 +2,7 @@
 
 namespace App\EventSubscriber;
 
-use ApiPlatform\Core\EventListener\EventPriorities;
+use ApiPlatform\Symfony\EventListener\EventPriorities;
 use App\Entity\Departement;
 use App\Repository\VersionRepository;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

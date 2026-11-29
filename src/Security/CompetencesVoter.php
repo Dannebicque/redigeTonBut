@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Entity\Version;
 use LogicException;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use \Symfony\Bundle\SecurityBundle\Security;
 
@@ -45,7 +46,7 @@ class CompetencesVoter extends Voter
         return $subject instanceof Version || $subject instanceof Departement || $subject instanceof ApcCompetence || $subject instanceof ApcComposanteEssentielle || $subject instanceof ApcParcours || $subject instanceof ApcSituationProfessionnelle || $subject instanceof ApcNiveau || $subject instanceof ApcApprentissageCritique;
     }
 
-    protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token): bool
+    protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $user = $token->getUser();
         // ROLE_GT can do anything! The power!

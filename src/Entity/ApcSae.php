@@ -9,7 +9,11 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Parameter as OpenApiParameter;
 use App\Entity\Traits\LifeCycleTrait;
 use App\Repository\ApcSaeRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -22,39 +26,38 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 use App\Controller\api\GetSaesSpecialite;
 
 #[ApiResource(
-    collectionOperations: [
-        'get',
-        'get_by_specialite' => [
-            'method' => 'GET',
-            'path' => '/specialite/{specialite}/saes',
-            'openapi_context' => [
-                'parameters' => [
-                    [
-                        'name' => 'specialite',
-                        'in' => 'path',
-                        'description' => 'Spécialité (sigle du département)',
-                        'required' => true,
-                        'schema' => [
-                            'type' => 'string',
-                        ],
-                        'style' => 'simple',
-                    ],
-                    [
-                        'name' => 'annee',
-                        'in' => 'query',
-                        'description' => 'Année de la version',
-                        'required' => false,
-                        'schema' => [
-                            'type' => 'integer',
-                        ],
-                    ],
+    operations: [
+        new Get(),
+        new GetCollection(),
+        new GetCollection(
+            uriTemplate: '/specialite/{specialite}/saes',
+            controller: GetSaesSpecialite::class,
+            read: false,
+            write: false,
+            defaults: ['_api_persist' => false],
+            name: 'get_saes_by_specialite',
+            openapi: new OpenApiOperation(
+                parameters: [
+                    new OpenApiParameter(
+                        name: 'specialite',
+                        in: 'path',
+                        description: 'Spécialité (sigle du département)',
+                        required: true,
+                        schema: ['type' => 'string'],
+                        style: 'simple',
+                    ),
+                    new OpenApiParameter(
+                        name: 'annee',
+                        in: 'query',
+                        description: 'Année de la version',
+                        required: false,
+                        schema: ['type' => 'integer'],
+                    ),
                 ],
-            ],
-            'controller' => GetSaesSpecialite::class,
-        ],
+            ),
+        ),
     ],
-    itemOperations: ['get'],
-    normalizationContext: ['groups' => ['read:sae']]
+    normalizationContext: ['groups' => ['read:sae']],
 )]
 #[ORM\Entity(repositoryClass: ApcSaeRepository::class)]
 #[ORM\HasLifecycleCallbacks]

@@ -9,7 +9,6 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiProperty;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
@@ -17,9 +16,6 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\MappedSuperclass]
 abstract class BaseEntity
 {
-    /**
-     * @ApiProperty(identifier=false)
-     */
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: Types::INTEGER)]

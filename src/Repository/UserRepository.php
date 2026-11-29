@@ -23,7 +23,10 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         parent::__construct($registry, User::class);
     }
 
-    public function findAll()
+    /**
+     * @return User[]
+     */
+    public function findAll(): array
     {
         return $this->createQueryBuilder('u')
             ->leftJoin('u.departement', 'd')

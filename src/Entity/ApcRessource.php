@@ -9,7 +9,11 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Parameter as OpenApiParameter;
 use App\Entity\Traits\LifeCycleTrait;
 use App\Repository\ApcRessourceRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -22,39 +26,38 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 use App\Controller\api\GetRessourcesSpecialite;
 
 #[ApiResource(
-    collectionOperations: [
-        'get',
-        'get_by_specialite' => [
-            'method' => 'GET',
-            'path' => '/specialite/{specialite}/ressources',
-            'openapi_context' => [
-                'parameters' => [
-                    [
-                        'name' => 'specialite',
-                        'in' => 'path',
-                        'description' => 'Spécialité (sigle du département)',
-                        'required' => true,
-                        'schema' => [
-                            'type' => 'string',
-                        ],
-                        'style' => 'simple',
-                    ],
-                    [
-                        'name' => 'annee',
-                        'in' => 'query',
-                        'description' => 'Année de la version',
-                        'required' => false,
-                        'schema' => [
-                            'type' => 'integer',
-                        ],
-                    ],
+    operations: [
+        new Get(),
+        new GetCollection(),
+        new GetCollection(
+            uriTemplate: '/specialite/{specialite}/ressources',
+            controller: GetRessourcesSpecialite::class,
+            read: false,
+            write: false,
+            defaults: ['_api_persist' => false],
+            name: 'get_ressources_by_specialite',
+            openapi: new OpenApiOperation(
+                parameters: [
+                    new OpenApiParameter(
+                        name: 'specialite',
+                        in: 'path',
+                        description: 'Spécialité (sigle du département)',
+                        required: true,
+                        schema: ['type' => 'string'],
+                        style: 'simple',
+                    ),
+                    new OpenApiParameter(
+                        name: 'annee',
+                        in: 'query',
+                        description: 'Année de la version',
+                        required: false,
+                        schema: ['type' => 'integer'],
+                    ),
                 ],
-            ],
-            'controller' => GetRessourcesSpecialite::class,
-        ],
+            ),
+        ),
     ],
-    itemOperations: ['get'],
-    normalizationContext: ['groups' => ['read:ressource']]
+    normalizationContext: ['groups' => ['read:ressource']],
 )]
 #[ORM\Entity(repositoryClass: ApcRessourceRepository::class)]
 #[ORM\HasLifecycleCallbacks]

@@ -6,41 +6,45 @@ namespace App\DTO;
 
 use App\Entity\Departement;
 use App\Entity\Version;
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Parameter as OpenApiParameter;
 use App\Controller\api\GetStructureSpecialite;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ApiResource(
-    collectionOperations: [],
-    itemOperations: [
-        'get_by_specialite' => [
-            'method' => 'GET',
-            'path' => '/specialite/{specialite}/structure',
-            'read' => false,
-            'controller' => GetStructureSpecialite::class,
-            'openapi_context' => [
-                'summary' => 'Structure (détail horaire et semestres) d\'une spécialité pour une version',
-                'parameters' => [
-                    [
-                        'name' => 'specialite',
-                        'in' => 'path',
-                        'description' => 'Spécialité (sigle du département)',
-                        'required' => true,
-                        'schema' => ['type' => 'string'],
-                    ],
-                    [
-                        'name' => 'annee',
-                        'in' => 'query',
-                        'description' => 'Année de la version (version active par défaut)',
-                        'required' => false,
-                        'schema' => ['type' => 'integer'],
-                    ],
+    operations: [
+        new Get(
+            uriTemplate: '/specialite/{specialite}/structure',
+            controller: GetStructureSpecialite::class,
+            read: false,
+            write: false,
+            defaults: ['_api_persist' => false],
+            name: 'get_structure_by_specialite',
+            openapi: new OpenApiOperation(
+                summary: 'Structure (détail horaire et semestres) d\'une spécialité pour une version',
+                parameters: [
+                    new OpenApiParameter(
+                        name: 'specialite',
+                        in: 'path',
+                        description: 'Spécialité (sigle du département)',
+                        required: true,
+                        schema: ['type' => 'string'],
+                    ),
+                    new OpenApiParameter(
+                        name: 'annee',
+                        in: 'query',
+                        description: 'Année de la version (version active par défaut)',
+                        required: false,
+                        schema: ['type' => 'integer'],
+                    ),
                 ],
-            ],
-        ],
+            ),
+        ),
     ],
-    normalizationContext: ['groups' => ['read:structure']]
+    normalizationContext: ['groups' => ['read:structure']],
 )]
 class StructureDepartement
 {

@@ -9,7 +9,11 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Parameter as OpenApiParameter;
 use App\Entity\Traits\LifeCycleTrait;
 use App\Repository\ApcComptenceRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -20,39 +24,38 @@ use App\Controller\api\GetCompetenceSpecialite;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ApiResource(
-    collectionOperations: [
-        'get',
-        'get_by_specialite' => [
-            'method' => 'GET',
-            'path' => '/specialite/{specialite}/competences',
-            'openapi_context' => [
-                'parameters' => [
-                    [
-                        'name' => 'specialite',
-                        'in' => 'path',
-                        'description' => 'Spécialité (sigle du département)',
-                        'required' => true,
-                        'schema' => [
-                            'type' => 'string',
-                        ],
-                        'style' => 'simple',
-                    ],
-                    [
-                        'name' => 'annee',
-                        'in' => 'query',
-                        'description' => 'Année de la version',
-                        'required' => false,
-                        'schema' => [
-                            'type' => 'integer',
-                        ],
-                    ],
+    operations: [
+        new Get(),
+        new GetCollection(),
+        new GetCollection(
+            uriTemplate: '/specialite/{specialite}/competences',
+            controller: GetCompetenceSpecialite::class,
+            read: false,
+            write: false,
+            defaults: ['_api_persist' => false],
+            name: 'get_competences_by_specialite',
+            openapi: new OpenApiOperation(
+                parameters: [
+                    new OpenApiParameter(
+                        name: 'specialite',
+                        in: 'path',
+                        description: 'Spécialité (sigle du département)',
+                        required: true,
+                        schema: ['type' => 'string'],
+                        style: 'simple',
+                    ),
+                    new OpenApiParameter(
+                        name: 'annee',
+                        in: 'query',
+                        description: 'Année de la version',
+                        required: false,
+                        schema: ['type' => 'integer'],
+                    ),
                 ],
-            ],
-            'controller' => GetCompetenceSpecialite::class,
-        ],
+            ),
+        ),
     ],
-    itemOperations: ['get'],
-    normalizationContext: ['groups' => ['read:competence']]
+    normalizationContext: ['groups' => ['read:competence']],
 )]
 #[ORM\Entity(repositoryClass: ApcComptenceRepository::class)]
 #[ORM\HasLifecycleCallbacks]

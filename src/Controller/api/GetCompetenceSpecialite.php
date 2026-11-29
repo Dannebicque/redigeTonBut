@@ -27,7 +27,8 @@ class GetCompetenceSpecialite extends AbstractController
 
     public function __invoke(Request $request, $data = null): array
     {
-        $idDepartement = $request->get('specialite');
+        $idDepartement = $request->attributes->get('specialite');
+        $request->attributes->set('_api_uri_variables', ['specialite' => $idDepartement]);
         $anneeParam = $request->query->get('annee');
         $annee = $anneeParam !== null ? (int)$anneeParam : null;
 
