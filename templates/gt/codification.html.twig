@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block header %}Codification des ressources et SAÉ - {{ currentDepartement.sigle }}{% endblock %}
+
+{% block bouton_header %}
+    <a href="{{ path('gt_index') }}" class="btn btn-sm btn-outline-success btn-icon btn-icon-end w-100 w-sm-auto mx-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Retour à l'accueil GT</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+    <div class="container-fluid py-3">
+        <div class="card mb-3">
+            <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <div>
+                    <strong>{{ currentDepartement.libelle }}</strong> &bull; version {{ version.libelle }}
+                    <div class="text-muted small">
+                        Les numéros doivent se suivre (1, 2, 3…) dans chaque colonne de parcours.
+                        <span class="badge bg-danger">trou</span> numéro manquant,
+                        <span class="badge bg-warning text-dark">doublon</span> même numéro d'ordre porté par plusieurs matières dans cette colonne (donc même code),
+                        <span class="badge bg-info text-dark">partagé</span> matière présente sur plusieurs parcours (édition dans la première colonne).
+                    </div>
+                </div>
+                <form method="post" action="{{ path('gt_codification_lock') }}">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    {% if version.codificationFigee %}
+                        <span class="badge bg-success me-2"><i class="bi bi-lock"></i> Codification figée</span>
+                        <button class="btn btn-sm btn-outline-secondary">Libérer</button>
+                    {% else %}
+                        <span class="badge bg-secondary me-2"><i class="bi bi-unlock"></i> Non figée</span>
+                        <button class="btn btn-sm btn-outline-success">Figer (empêche la renumérotation par les commandes)</button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <form method="post" action="{{ path('gt_codification_save') }}">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-top bg-white">
+                    <thead class="table-light">
+                    <tr>
+                        <th style="width: 7rem">Semestre</th>
+                        {% for colonne in colonnes %}
+                            <th>{{ colonne ? colonne.libelle ~ ' (' ~ colonne.code ~ ')' : 'Tous parcours' }}</th>
+                        {% endfor %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for semestre in semestres %}
+                        {% for ligne in semestre.lignes %}
+                            <tr>
+                                {% if loop.first %}
+                                    <th rowspan="{{ semestre.lignes|length }}" class="table-light align-middle text-center">S{{ semestre.ordre }}</th>
+                                {% endif %}
+                                {% for cellule in ligne.cellules %}
+                                    <td class="{{ cellule.manquants or cellule.doublons ? 'table-danger' : '' }}">
+                                        <div class="fw-bold small text-uppercase text-muted mb-1">{{ ligne.libelle }}</div>
+                                        {% for item in cellule.items %}
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                {% if item.editable %}
+                                                    <input type="number" min="1" class="form-control form-control-sm" style="width: 4.5rem"
+                                                           name="ordre[{{ item.type }}][{{ item.id }}]" value="{{ item.ordre }}">
+                                                {% else %}
+                                                    <span class="form-control form-control-sm bg-light text-muted" style="width: 4.5rem">{{ item.ordre }}</span>
+                                                {% endif %}
+                                                <span class="badge bg-dark">{{ item.code }}</span>
+                                                <a href="{{ item.type == 's' ? path('but_fiche_sae', {apcSae: item.id}) : path('but_fiche_ressource', {apcRessource: item.id}) }}"
+                                                   target="_blank" rel="noopener" class="small text-truncate" title="Ouvrir la fiche : {{ item.libelle }}">{{ item.libelle }}</a>
+                                                {% if item.partage %}<span class="badge bg-info text-dark">partagé</span>{% endif %}
+                                                {% if item.doublon %}<span class="badge bg-warning text-dark">doublon</span>{% endif %}
+                                            </div>
+                                        {% endfor %}
+                                        {% if cellule.manquants %}
+                                            <span class="badge bg-danger">trou : {{ cellule.manquants|join(', ') }}</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="position-sticky bottom-0 bg-white border-top py-2 text-end">
+                <button type="submit" class="btn btn-primary">Enregistrer les ordres et recalculer les codes</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

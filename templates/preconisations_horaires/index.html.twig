@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block header %}
+    Préconisations horaires (CM / TD / TP) | {{ user_data.departement.libelle }} - {{ version.libelle }}
+{% endblock %}
+
+{% block content %}
+    <div class="alert alert-info mb-3">
+        Volumes horaires préconisés par ressource pour la version <strong>{{ version.libelle }}</strong>.
+        Les SAÉ n'ont pas de préconisation CM/TD/TP.
+    </div>
+    <form method="post" action="{{ path('preconisations_horaires_index') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('preconisations_horaires') }}">
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+        {% for groupe in groupes %}
+            <div class="card mb-4">
+                <div class="card-header"><strong>{{ groupe.semestre.libelle }}</strong></div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Ressource</th>
+                            <th class="text-end">Total PN</th>
+                            <th style="width:110px">CM</th>
+                            <th style="width:110px">TD</th>
+                            <th style="width:110px">TP</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for ressource in groupe.ressources %}
+                            <tr>
+                                <td>{{ ressource.codeMatiere }}</td>
+                                <td>{{ ressource.libelle }}</td>
+                                <td class="text-end">{{ ressource.heuresTotales }}</td>
+                                {% for type in ['cm', 'td', 'tp'] %}
+                                    <td>
+                                        <input type="number" min="0" step="0.5" class="form-control form-control-sm"
+                                               aria-label="{{ type|upper }} {{ ressource.codeMatiere }}"
+                                               name="preco[{{ ressource.id }}][{{ type }}]"
+                                               value="{{ attribute(ressource, type ~ 'Preco') ?? 0 }}">
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+{% endblock %}

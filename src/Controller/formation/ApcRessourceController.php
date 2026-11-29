@@ -54,7 +54,8 @@ class ApcRessourceController extends BaseController
                 'version' => $this->getVersion(),
                 'editable' => $this->isGranted('ROLE_GT'),
                 'verouille_croise' => $this->getVersion()?->isVerouilleCroise() && !$this->isGranted('ROLE_GT'),
-                'parcours' => $parcours
+                'parcours' => $parcours,
+                'ordre' => $semestre?->getOrdreLmd(),
             ]);
             $form->handleRequest($request);
 
@@ -118,7 +119,7 @@ class ApcRessourceController extends BaseController
                 'editable' => $this->isGranted('ROLE_GT'),
                 'verouille_croise' => $this->getVersion()?->isVerouilleCroise() && !$this->isGranted('ROLE_GT'),
                 'parcours' => $parcours,
-                'ordre' => $apcRessource->getSemestre()->getOrdreLmd()
+                'ordre' => $apcRessource->getSemestre()?->getOrdreLmd()
             ]);
             $form->handleRequest($request);
 

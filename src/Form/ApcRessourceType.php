@@ -132,36 +132,45 @@ class ApcRessourceType extends AbstractType
                 'label_attr' => ['class' => 'text-white'],
                 'help_attr' => ['class' => 'text-white'],
             ]);
-        if ($this->version->getDepartement()->getTypeStructure() === Departement::TYPE3) {
-            $builder->add('semestre', EntityType::class, [
-                'class' => Semestre::class,
-                'data' => $this->parcours->getSemestres()[$options['ordre'] - 1],
-                'required' => true,
-                'disabled' => $this->verouille_croise,
-                'choice_label' => 'display',
-                'attr' => ['x-model' => 'semestre', '@change' => 'changeSemestre'],
-                'query_builder' => function(SemestreRepository $semestreRepository): QueryBuilder {
-                    return $semestreRepository->findByVersionParcoursBuilder($this->version,
-                        $this->parcours);
-                },
-                'label' => 'Semestre',
-                'expanded' => true,
-            ]);
-        } else {
-            $builder->add('semestre', EntityType::class, [
-                'class' => Semestre::class,
-                'required' => true,
-                'disabled' => $this->verouille_croise,
-                'choice_label' => 'display',
-                'attr' => ['x-model' => 'semestre', '@change' => 'changeSemestre'],
-                'query_builder' => function(SemestreRepository $semestreRepository): QueryBuilder {
-                    return $semestreRepository->findByVersionParcoursBuilder($this->version,
-                        $this->parcours);
-                },
-                'label' => 'Semestre',
-                'expanded' => true,
-            ]);
+        $semestreOptions = [
+            'class' => Semestre::class,
+            'required' => true,
+            'disabled' => $this->verouille_croise,
+            'choice_label' => function (Semestre $semestre): string {
+                if ($this->parcours === null && $this->version?->getDepartement()?->getTypeStructure() === Departement::TYPE3 && $semestre->getApcParcours() !== null) {
+                    return $semestre->display() . ' (' . $semestre->getApcParcours()->getLibelle() . ')';
+                }
+
+                return $semestre->display();
+            },
+            'attr' => ['x-model' => 'semestre', '@change' => 'changeSemestre'],
+            'query_builder' => function (SemestreRepository $semestreRepository): QueryBuilder {
+                return $semestreRepository->findByVersionParcoursBuilder($this->version, $this->parcours);
+            },
+            'label' => 'Semestre',
+            'expanded' => true,
+        ];
+
+        if ($this->version?->getDepartement()?->getTypeStructure() === Departement::TYPE3 && $this->parcours instanceof ApcParcours) {
+            $ordre = $options['ordre'] ?? $builder->getData()?->getSemestre()?->getOrdreLmd();
+            $defaultSemestre = null;
+            if ($ordre !== null) {
+                foreach ($this->parcours->getSemestres() as $sem) {
+                    if ($sem->getOrdreLmd() === (int) $ordre) {
+                        $defaultSemestre = $sem;
+                        break;
+                    }
+                }
+                if ($defaultSemestre === null) {
+                    $defaultSemestre = $this->parcours->getSemestres()[(int) $ordre - 1] ?? null;
+                }
+            }
+            if ($defaultSemestre instanceof Semestre) {
+                $semestreOptions['data'] = $defaultSemestre;
+            }
         }
+
+        $builder->add('semestre', EntityType::class, $semestreOptions);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

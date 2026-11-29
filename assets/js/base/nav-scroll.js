@@ -37,6 +37,16 @@ function initNavScroll() {
     }
 
     function updateArrows() {
+      if (
+        window.innerWidth < 992 ||
+        document.documentElement.getAttribute('data-dimension') === 'mobile' ||
+        document.documentElement.getAttribute('data-mobile') === 'true'
+      ) {
+        btnLeft.classList.remove('nav-scroll-arrow--visible');
+        btnRight.classList.remove('nav-scroll-arrow--visible');
+        return;
+      }
+
       if (menuContainer.classList.contains('menu-container--dropdown-open')) {
         btnLeft.classList.remove('nav-scroll-arrow--visible');
         btnRight.classList.remove('nav-scroll-arrow--visible');

@@ -37,7 +37,9 @@ class ApcRessourceParcoursRepository extends ServiceEntityRepository
 
         $t = [];
         foreach ($query as $q) {
-            $t[] = $q->getParcours()->getId();
+            if ($q->getParcours() !== null) {
+                $t[] = $q->getParcours()->getId();
+            }
         }
 
         return $t;

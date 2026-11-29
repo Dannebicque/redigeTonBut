@@ -79,8 +79,49 @@ export default class Nav {
       this._disablePinButton();
     }
 
+    this._initBackdrop();
+    this._initCloseButton();
+
     this._initMenuPlacement();
     this._addListeners();
+  }
+
+  _initBackdrop() {
+    let backdrop = document.querySelector('.nav-mobile-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'nav-mobile-backdrop';
+      document.body.appendChild(backdrop);
+    }
+    backdrop.addEventListener('click', (e) => {
+      e.preventDefault();
+      this._hideMobileMenu();
+    });
+    backdrop.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      this._hideMobileMenu();
+    }, { passive: false });
+    this.backdrop = backdrop;
+  }
+
+  _initCloseButton() {
+    let closeBtn = this.element.querySelector('.btn-nav-mobile-close');
+    if (!closeBtn) {
+      closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-nav-mobile-close';
+      closeBtn.setAttribute('aria-label', 'Fermer le menu');
+      closeBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+      const navContent = this.element.querySelector('.nav-content');
+      if (navContent) {
+        navContent.appendChild(closeBtn);
+      }
+    }
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      this._hideMobileMenu();
+    });
+    this.closeButton = closeBtn;
   }
 
   _initMenuVariables() {
@@ -119,6 +160,11 @@ export default class Nav {
     window.addEventListener('scroll', (event) => {
       this._onWindowScroll(event);
     });
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.element.classList.contains('mobile-side-in')) {
+        this._hideMobileMenu();
+      }
+    });
 
     this.element.addEventListener('mouseenter', (event) => {
       this._onMouseEnter(event);
@@ -151,26 +197,78 @@ export default class Nav {
 
   // Converts menu ul li structure to Bootstrap collapsable and appends it in the #menu
   _addVerticalMenu() {
-    document.querySelector('#menu').remove();
+    const existingMenu = document.querySelector('#menu');
+    if (existingMenu) {
+      existingMenu.remove();
+    }
     this._initMenuVariables();
     const menu = this.menuVertical;
+
+    let subIndex = 0;
     menu.querySelectorAll('a').forEach((element) => {
       if (element.nextElementSibling && element.nextElementSibling.tagName === 'UL') {
+        const subUl = element.nextElementSibling;
+        let targetId = subUl.id;
+        if (!targetId) {
+          const href = element.getAttribute('href');
+          if (href && href.startsWith('#') && href.length > 1) {
+            targetId = href.substring(1);
+          } else {
+            subIndex++;
+            targetId = 'nav-sub-' + subIndex;
+          }
+          subUl.setAttribute('id', targetId);
+        }
+
         element.setAttribute('data-bs-toggle', 'collapse');
-        element.setAttribute('data-role', 'button');
-        element.setAttribute('aria-expanded', false);
-        element.nextElementSibling.classList.add('collapse');
-        new bootstrap.Collapse(element.nextElementSibling, {
-          toggle: false,
-        });
-        if (element.getAttribute('data-bs-target')) {
-          element.nextElementSibling.setAttribute('id', element.getAttribute('data-bs-target').substring(1));
+        element.setAttribute('data-bs-target', '#' + targetId);
+        element.setAttribute('role', 'button');
+        element.setAttribute('aria-expanded', 'false');
+        subUl.classList.add('collapse');
+
+        // Cleanup mega-dropdown classes in vertical mode so it renders as a pure vertical tree
+        if (targetId === 'specialites') {
+          subUl.classList.remove('dropdown-menu', 'row', 'row-cols-2');
+          const parentLi = element.closest('li');
+          if (parentLi) {
+            parentLi.classList.remove('dropdown');
+          }
         }
       }
     });
 
     this.menuContainer.insertAdjacentElement('beforeend', this.menuVertical);
-    document.querySelector('#menu').classList.add('show');
+    const newMenu = document.querySelector('#menu');
+    if (newMenu) {
+      newMenu.classList.add('show');
+
+      // Initialize collapses once elements are attached to DOM
+      newMenu.querySelectorAll('.collapse').forEach((subUl) => {
+        try {
+          new bootstrap.Collapse(subUl, {
+            toggle: false,
+          });
+        } catch (e) {
+          // ignore if already initialized
+        }
+      });
+
+      // Prevent jumping to # anchor on click
+      newMenu.querySelectorAll('a[data-bs-toggle="collapse"]').forEach((toggleAnchor) => {
+        toggleAnchor.addEventListener('click', (e) => {
+          e.preventDefault();
+        });
+      });
+
+      // Auto close mobile drawer on actual page navigation link click
+      newMenu.querySelectorAll('a:not([data-bs-toggle="collapse"])').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (this.html.getAttribute('data-dimension') === 'mobile') {
+            this._hideMobileMenu();
+          }
+        });
+      });
+    }
 
     this._matchUrl();
     this._initVerticalMenu();
@@ -196,32 +294,29 @@ export default class Nav {
 
   // Using popperjs to align user,language and notification dropdowns in the menu
   _initOtherDropdownsVertical() {
-    this.userDropdown && this.userDropdown.dispose();
     this.languageDropdown && this.languageDropdown.dispose();
     this.notificationDropdown && this.notificationDropdown.dispose();
 
-    if (document.querySelector('.user-container .user')) {
-      this.userDropdown = new bootstrap.Dropdown(document.querySelector('.user-container .user'), {
-        popperConfig: function (defaultBsPopperConfig) {
-          var newPopperConfig = {placement: 'bottom'};
-          return newPopperConfig;
+    document.querySelectorAll('.user-container .user').forEach((el) => {
+      new bootstrap.Dropdown(el, {
+        popperConfig: function () {
+          return { placement: 'bottom' };
         },
       });
-    }
+    });
+
     if (document.querySelector('.language-switch-container .language-button')) {
       this.languageDropdown = new bootstrap.Dropdown(document.querySelector('.language-switch-container .language-button'), {
-        popperConfig: function (defaultBsPopperConfig) {
-          var newPopperConfig = {placement: 'bottom'};
-          return newPopperConfig;
+        popperConfig: function () {
+          return { placement: 'bottom' };
         },
       });
     }
     if (document.querySelector('.menu-icons .notification-button')) {
       this.notificationDropdown = new bootstrap.Dropdown(document.querySelector('.menu-icons .notification-button'), {
         reference: document.querySelector('.menu-icons'),
-        popperConfig: function (defaultBsPopperConfig) {
-          var newPopperConfig = {placement: 'bottom'};
-          return newPopperConfig;
+        popperConfig: function () {
+          return { placement: 'bottom' };
         },
       });
     }
@@ -357,24 +452,21 @@ export default class Nav {
 
   // Using popperjs to align user,language and notification dropdowns in the menu
   _initOtherDropdownsHorizontal() {
-    this.userDropdown && this.userDropdown.dispose();
     this.languageDropdown && this.languageDropdown.dispose();
     this.notificationDropdown && this.notificationDropdown.dispose();
 
-    if (document.querySelector('.user-container .user')) {
-      this.userDropdown = new bootstrap.Dropdown(document.querySelector('.user-container .user'), {
-        popperConfig: function (defaultBsPopperConfig) {
-          var newPopperConfig = {placement: 'bottom-end'};
-          return newPopperConfig;
+    document.querySelectorAll('.user-container .user').forEach((el) => {
+      new bootstrap.Dropdown(el, {
+        popperConfig: function () {
+          return { placement: 'bottom-end' };
         },
       });
-    }
+    });
 
     if (document.querySelector('.language-switch-container .language-button')) {
       this.languageDropdown = new bootstrap.Dropdown(document.querySelector('.language-switch-container .language-button'), {
-        popperConfig: function (defaultBsPopperConfig) {
-          var newPopperConfig = {placement: 'bottom-end'};
-          return newPopperConfig;
+        popperConfig: function () {
+          return { placement: 'bottom-end' };
         },
       });
     }
@@ -859,43 +951,56 @@ export default class Nav {
 
   // Starts mobile menu opening sequence
   _showMobileMenu(event) {
-    event.preventDefault();
+    if (event) {
+      event.preventDefault();
+    }
+    if (this.element.classList.contains('mobile-side-in')) {
+      this._hideMobileMenu();
+      return;
+    }
     this.html.setAttribute('data-mobile', 'true');
-    this.element.classList.add('mobile-top-out');
-    this.element.classList.remove('mobile-top-in');
-    this.element.classList.remove('mobile-top-ready');
-    setTimeout(() => {
-      this.element.classList.remove('mobile-top-out');
-      this.element.classList.add('mobile-side-ready');
-    }, 200);
-    setTimeout(() => {
-      this.element.classList.add('mobile-side-in');
-    }, 230);
+    document.body.classList.add('nav-mobile-open');
+
+    if (!this.backdrop) {
+      this._initBackdrop();
+    }
+    if (this.backdrop) {
+      this.backdrop.classList.add('show');
+    }
+
+    if (!this.closeButton) {
+      this._initCloseButton();
+    }
+
+    this.element.classList.remove('mobile-top-out', 'mobile-top-in', 'mobile-side-out');
+    this.element.classList.add('mobile-side-ready');
+    void this.element.offsetWidth; // Force browser reflow so transition triggers cleanly
+    this.element.classList.add('mobile-side-in');
   }
 
   // Starts mobile menu closing sequence
   _hideMobileMenu() {
-    this.element.classList.add('mobile-side-out');
+    if (this.backdrop) {
+      this.backdrop.classList.remove('show');
+    }
+    document.body.classList.remove('nav-mobile-open');
+
     this.element.classList.remove('mobile-side-in');
+    this.element.classList.add('mobile-side-out');
     setTimeout(() => {
-      this.element.classList.remove('mobile-side-ready');
-      this.element.classList.remove('mobile-side-out');
-      this.element.classList.add('mobile-top-ready');
-    }, 200);
-    setTimeout(() => {
+      this.element.classList.remove('mobile-side-ready', 'mobile-side-out');
       this.element.classList.add('mobile-top-in');
       this.html.removeAttribute('data-mobile');
-    }, 230);
+    }, 200);
   }
 
   // Switching back from the mobile menu layout fast
   _hideMobileMenuQuick() {
-    this.element.classList.remove('mobile-top-out');
-    this.element.classList.remove('mobile-top-in');
-    this.element.classList.remove('mobile-top-ready');
-    this.element.classList.remove('mobile-side-in');
-    this.element.classList.remove('mobile-side-ready');
-    this.element.classList.remove('mobile-side-out');
+    if (this.backdrop) {
+      this.backdrop.classList.remove('show');
+    }
+    document.body.classList.remove('nav-mobile-open');
+    this.element.classList.remove('mobile-top-out', 'mobile-top-in', 'mobile-top-ready', 'mobile-side-in', 'mobile-side-ready', 'mobile-side-out');
     this.html.removeAttribute('data-mobile');
   }
 

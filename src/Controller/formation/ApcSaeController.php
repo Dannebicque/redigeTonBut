@@ -51,7 +51,8 @@ class ApcSaeController extends BaseController
                 'version' => $this->getVersion(),
                 'editable' => $this->isGranted('ROLE_GT'),
                 'verouille_croise' => $this->getVersion()?->isVerouilleCroise() && !$this->isGranted('ROLE_GT'),
-                'parcours' => $parcours
+                'parcours' => $parcours,
+                'ordre' => $semestre?->getOrdreLmd(),
             ]);
             $form->handleRequest($request);
 
@@ -113,7 +114,7 @@ class ApcSaeController extends BaseController
                 'editable' => $this->isGranted('ROLE_GT'),
                 'verouille_croise' => $this->getVersion()?->isVerouilleCroise() && !$this->isGranted('ROLE_GT'),
                 'parcours' => $parcours,
-                'ordre' => $apcSae->getSemestre()->getOrdreLmd()
+                'ordre' => $apcSae->getSemestre()?->getOrdreLmd()
             ]);
             $form->handleRequest($request);
 

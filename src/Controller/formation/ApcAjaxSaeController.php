@@ -151,11 +151,14 @@ class ApcAjaxSaeController extends BaseController
             $parametersAsArray = json_decode($content, true);
         }
 
-        $semestre = $semestreRepository->find($parametersAsArray['semestre']);
-        if (null !== $semestre && (($semestre->getOrdreLmd() > 2 && $this->getTypeStructure() !== Departement::TYPE3) || $this->getTypeStructure() === Departement::TYPE3)) {
-            $datas = $this->getVersion()->getApcParcours();
+        $semestre = isset($parametersAsArray['semestre']) ? $semestreRepository->find($parametersAsArray['semestre']) : null;
+        $version = $this->getVersion() ?? $semestre?->getVersion();
+        $typeStructure = $version?->getDepartement()?->getTypeStructure();
+
+        if (null !== $semestre && (($semestre->getOrdreLmd() > 2 && $typeStructure !== Departement::TYPE3) || $typeStructure === Departement::TYPE3)) {
+            $datas = $version?->getApcParcours() ?? [];
             if (count($datas) > 0) {
-                if (null !== $parametersAsArray['sae']) {
+                if (!empty($parametersAsArray['sae'])) {
                     $tabSaeParcours = $apcSaeParcoursRepository->findArrayIdSae($parametersAsArray['sae']);
                 } else {
                     $tabSaeParcours = [];

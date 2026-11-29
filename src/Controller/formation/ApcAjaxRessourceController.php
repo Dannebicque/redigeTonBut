@@ -167,10 +167,12 @@ class ApcAjaxRessourceController extends BaseController
                 }
             }
 
-            $semestres = $this->getVersion()?->getSemestres()?->toArray() ?? [];
+            $version = $this->getVersion() ?? $semestre->getVersion();
+            $semestres = $version?->getSemestres() ?? [];
+            $typeStructure = $version?->getDepartement()?->getTypeStructure();
             $datas = [];
 
-            if ($this->getTypeStructure() === Departement::TYPE3) {
+            if ($typeStructure === Departement::TYPE3) {
                 $parcours = $semestre->getApcParcours();
                 if ($parcours !== null) {
                     $datas = $apcRessourceParcoursRepository->findBySemestreEtPrecedent($semestre, $parcours, $semestres);
@@ -184,7 +186,7 @@ class ApcAjaxRessourceController extends BaseController
             $t = [];
             $seenIds = [];
             foreach ($datas as $d) {
-                if ($this->getTypeStructure() === Departement::TYPE3 && $d instanceof ApcRessourceParcours && $d->getRessource() !== null) {
+                if ($typeStructure === Departement::TYPE3 && $d instanceof ApcRessourceParcours && $d->getRessource() !== null) {
                     $targetRes = $d->getRessource();
                 } elseif ($d instanceof ApcRessource) {
                     $targetRes = $d;
@@ -227,11 +229,14 @@ class ApcAjaxRessourceController extends BaseController
             $parametersAsArray = json_decode($content, true);
         }
 
-        $semestre = $semestreRepository->find($parametersAsArray['semestre']);
-        if (null !== $semestre && (($semestre->getOrdreLmd() > 2 && $this->getTypeStructure() !== Departement::TYPE3) || $this->getTypeStructure() === Departement::TYPE3)) {
-            $datas = $this->getVersion()->getApcParcours();
+        $semestre = isset($parametersAsArray['semestre']) ? $semestreRepository->find($parametersAsArray['semestre']) : null;
+        $version = $this->getVersion() ?? $semestre?->getVersion();
+        $typeStructure = $version?->getDepartement()?->getTypeStructure();
+
+        if (null !== $semestre && (($semestre->getOrdreLmd() > 2 && $typeStructure !== Departement::TYPE3) || $typeStructure === Departement::TYPE3)) {
+            $datas = $version?->getApcParcours() ?? [];
             if (count($datas) > 0) {
-                if (null !== $parametersAsArray['ressource']) {
+                if (!empty($parametersAsArray['ressource'])) {
                     $tabRessourceParcours = $apcRessourceParcoursRepository->findArrayIdRessource($parametersAsArray['ressource']);
                 } else {
                     $tabRessourceParcours = [];

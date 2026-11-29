@@ -51,7 +51,7 @@ class ApcSaeAddEdit
         $tabAcComp = [];
         if ($verouille === false) {
             //sauvegarde des AC
-            $acs = $request->request->all()['ac'];
+            $acs = $request->request->all()['ac'] ?? [];
             if (is_array($acs)) {
                 foreach ($acs as $idAc) {
                     $ac = $this->apcApprentissageCritiqueRepository->find($idAc);

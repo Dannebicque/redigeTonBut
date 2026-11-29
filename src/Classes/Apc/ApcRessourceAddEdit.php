@@ -59,7 +59,7 @@ class ApcRessourceAddEdit
         if ($verouillee === false) {
             $tabAcComp = [];
 
-            $acs = $request->request->all()['ac'];
+            $acs = $request->request->all()['ac'] ?? [];
             if (is_array($acs)) {
                 foreach ($acs as $idAc) {
                     $ac = $this->apcApprentissageCritiqueRepository->find($idAc);
