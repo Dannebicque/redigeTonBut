@@ -100,7 +100,7 @@
     "snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "formats_disponibles": {
       "type": "array",
-      "items": { "type": "string", "enum": ["json", "html", "markdown", "pdf"] }
+      "items": { "type": "string", "enum": ["json", "schemaorg", "markdown", "pdf", "html"] }
     },
     "artefacts": {
       "type": "array",
@@ -121,12 +121,12 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["revision", "statut", "snapshot_sha256", "url_html"],
+        "required": ["revision", "statut", "snapshot_sha256"],
         "properties": {
           "revision": { "type": "integer" },
           "statut": { "type": "string" },
           "snapshot_sha256": { "type": "string" },
-          "url_html": { "type": "string" }
+          "url_html": { "type": ["string", "null"] }
         }
       }
     }

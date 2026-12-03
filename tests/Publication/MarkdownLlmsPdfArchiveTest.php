@@ -23,11 +23,13 @@ use App\Publication\Generator\JsonPublicationGenerator;
 use App\Publication\Generator\LlmsTxtGenerator;
 use App\Publication\Generator\MarkdownPublicationGenerator;
 use App\Publication\Generator\PublicationArchiveBuilder;
+use App\Publication\Generator\SchemaOrgJsonLdGenerator;
 use App\Publication\Normalizer\ProgrammeSnapshotNormalizer;
 use App\Publication\Normalizer\SnapshotHydrator;
 use App\Publication\Normalizer\SpecialiteSlugResolver;
 use App\Publication\Normalizer\StableIdentifierFactory;
 use App\Publication\Service\PdfPublicationAssociator;
+use App\Publication\Service\SafeContentRenderer;
 use App\Publication\Service\TransitionPolicyResolver;
 use App\Publication\Validator\JsonSchemaValidator;
 use App\Repository\PdfDocumentRepository;
@@ -63,6 +65,7 @@ final class MarkdownLlmsPdfArchiveTest extends TestCase
         $twig = new Environment(new FilesystemLoader($projectDir . '/templates'), ['strict_variables' => true]);
         $schemaValidator = new JsonSchemaValidator($projectDir . '/config/publication/schemas');
         $jsonGen = new JsonPublicationGenerator($hydrator, $slugResolver, $schemaValidator, $baseUrl);
+        $schemaOrgGen = new SchemaOrgJsonLdGenerator($hydrator, $slugResolver, new SafeContentRenderer(), $baseUrl);
         $mdGen = new MarkdownPublicationGenerator($twig, $hydrator, $baseUrl);
         $llmsGen = new LlmsTxtGenerator($slugResolver, $baseUrl);
         $zipBuilder = new PublicationArchiveBuilder();
@@ -70,10 +73,12 @@ final class MarkdownLlmsPdfArchiveTest extends TestCase
         $pub = $this->createSamplePublication($normalizer, $slugResolver, $transitionResolver);
         $versionDir = $this->tempDir . '/mmi/2027';
 
-        // 1. Génération JSON + Markdown
+        // 1. Génération JSON + Schema.org + Markdown
         $jsonRes = $jsonGen->generateProgrammeJsonFiles($pub, $versionDir);
+        $schemaOrgRes = $schemaOrgGen->generateProgramme($pub, $versionDir);
         $mdRes = $mdGen->generate($pub, $versionDir);
         self::assertFileExists($versionDir . '/programme.md');
+        self::assertFileExists($versionDir . '/programme.schemaorg.jsonld');
         $mdContent = (string) file_get_contents($versionDir . '/programme.md');
 
         // Cohérence front-matter & contenu Markdown sans encodage HTML
@@ -108,8 +113,8 @@ final class MarkdownLlmsPdfArchiveTest extends TestCase
         self::assertSame(PdfOfficialStatus::GENERATED_INFORMATIVE, $pub->getPdfOfficialStatus());
         self::assertFileExists($versionDir . '/programme.pdf');
 
-        // Réécriture du manifeste avec tous les artefacts (JSON + MD + PDF)
-        $allArtefacts = [...$jsonRes['artefacts'], $mdRes, $pdfArtefact];
+        // Réécriture du manifeste avec tous les artefacts (JSON + Schema.org + MD + PDF)
+        $allArtefacts = [...$jsonRes['artefacts'], $schemaOrgRes, $mdRes, $pdfArtefact];
         $jsonGen->writeManifest($pub, $versionDir, $allArtefacts);
 
         // 3. Archive ZIP autonome
@@ -121,6 +126,7 @@ final class MarkdownLlmsPdfArchiveTest extends TestCase
         self::assertTrue($zip->open($zipRes['path']) === true);
         self::assertNotFalse($zip->locateName('mmi-2027/manifest.json'));
         self::assertNotFalse($zip->locateName('mmi-2027/programme.json'));
+        self::assertNotFalse($zip->locateName('mmi-2027/programme.schemaorg.jsonld'));
         self::assertNotFalse($zip->locateName('mmi-2027/programme.md'));
         self::assertNotFalse($zip->locateName('mmi-2027/programme.pdf'));
         $zip->close();
@@ -129,8 +135,13 @@ final class MarkdownLlmsPdfArchiveTest extends TestCase
         $llmsGen->write($this->tempDir, [$pub]);
         $llmsTxt = (string) file_get_contents($this->tempDir . '/llms.txt');
         self::assertStringContainsString('### B.U.T. MMI', $llmsTxt);
+        self::assertStringContainsString('https://programmes.iut.fr/catalogue.schemaorg.jsonld', $llmsTxt);
+        self::assertStringContainsString('https://programmes.iut.fr/orebut-publications-bundle.zip', $llmsTxt);
         self::assertStringContainsString('https://programmes.iut.fr/mmi/2027/programme.md', $llmsTxt);
         self::assertStringContainsString('https://programmes.iut.fr/mmi/2027/programme.json', $llmsTxt);
+        self::assertStringContainsString('https://programmes.iut.fr/mmi/2027/programme.schemaorg.jsonld', $llmsTxt);
+        self::assertStringContainsString('https://programmes.iut.fr/mmi/2027/programme-mmi-2027.zip', $llmsTxt);
+        self::assertStringNotContainsString('/specialites/', $llmsTxt);
     }
 
     public function testAssociateFromFileValidatesPdfHeaderAndCopiesToTarget(): void
@@ -249,7 +260,7 @@ final class MarkdownLlmsPdfArchiveTest extends TestCase
             transitionRules: $transition['regles_transitoires'],
             availableFormats: [
                 PublicationFormat::JSON->value,
-                PublicationFormat::HTML->value,
+                PublicationFormat::SCHEMAORG->value,
                 PublicationFormat::MARKDOWN->value,
                 PublicationFormat::PDF->value,
             ],

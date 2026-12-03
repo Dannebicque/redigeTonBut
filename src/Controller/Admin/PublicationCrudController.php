@@ -10,8 +10,7 @@ use App\Entity\Version;
 use App\Publication\Enum\PdfOfficialStatus;
 use App\Publication\Enum\PublicationFormat;
 use App\Publication\Enum\PublicationStatus;
-use App\Publication\Publisher\LocalAtomicFilesystemPublisher;
-use App\Publication\Publisher\StaticBuildCoordinator;
+use App\Publication\Publisher\ExportBundleCoordinator;
 use App\Publication\Service\PublicationWorkflowManager;
 use App\Repository\VersionRepository;
 use App\Security\PublicationVoter;
@@ -36,9 +35,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\NumericFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
 /**
  * @extends AbstractCrudController<ProgrammePublication>
@@ -47,12 +48,11 @@ final class PublicationCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly PublicationWorkflowManager $workflowManager,
-        private readonly StaticBuildCoordinator $buildCoordinator,
-        private readonly LocalAtomicFilesystemPublisher $atomicPublisher,
+        private readonly ExportBundleCoordinator $bundleCoordinator,
         private readonly AdminUrlGenerator $adminUrlGenerator,
         private readonly VersionRepository $versionRepository,
-        #[Autowire('%publication.public_dir%')]
-        private readonly string $publicDir,
+        #[Autowire('%publication.export_dir%')]
+        private readonly string $exportDir,
     ) {
     }
 
@@ -95,11 +95,14 @@ final class PublicationCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $previewAction = Action::new('preview', 'Aperçu privé', 'fas fa-eye')
+        $previewAction = Action::new('preview', 'Aperçu / contrôle', 'fas fa-eye')
             ->linkToRoute('admin_publication_preview', static fn (ProgrammePublication $pub): array => [
                 'id' => (string) $pub->getId(),
             ])
             ->setHtmlAttributes(['target' => '_blank']);
+
+        $downloadZipAction = Action::new('downloadZip', 'ZIP', 'fas fa-file-archive')
+            ->linkToCrudAction('downloadZipAction');
 
         $validateAction = Action::new('validatePublication', 'Valider', 'fas fa-check')
             ->linkToCrudAction('validateAction')
@@ -132,20 +135,16 @@ final class PublicationCrudController extends AbstractCrudController
             ->createAsGlobalAction()
             ->setCssClass('btn btn-primary');
 
-        $deployGlobalAction = Action::new('deployStaticSite', 'Déployer le site statique', 'fas fa-rocket')
-            ->linkToCrudAction('deploySiteAction')
+        $exportBundleGlobalAction = Action::new('exportAllZip', 'Exporter le bundle ZIP complet', 'fas fa-download')
+            ->linkToCrudAction('exportAllZipAction')
             ->createAsGlobalAction()
             ->setCssClass('btn btn-success');
-
-        $rollbackGlobalAction = Action::new('rollbackStaticSite', 'Rollback site statique', 'fas fa-history')
-            ->linkToCrudAction('rollbackSiteAction')
-            ->createAsGlobalAction()
-            ->setCssClass('btn btn-warning');
 
         return $actions
             ->disable(Action::NEW, Action::DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $previewAction)
+            ->add(Crud::PAGE_INDEX, $downloadZipAction)
             ->add(Crud::PAGE_INDEX, $validateAction)
             ->add(Crud::PAGE_INDEX, $publishAction)
             ->add(Crud::PAGE_INDEX, $attachPdfAction)
@@ -153,9 +152,9 @@ final class PublicationCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $restoreAction)
             ->add(Crud::PAGE_INDEX, $rebuildAction)
             ->add(Crud::PAGE_INDEX, $generateGlobalAction)
-            ->add(Crud::PAGE_INDEX, $deployGlobalAction)
-            ->add(Crud::PAGE_INDEX, $rollbackGlobalAction)
+            ->add(Crud::PAGE_INDEX, $exportBundleGlobalAction)
             ->add(Crud::PAGE_DETAIL, $previewAction)
+            ->add(Crud::PAGE_DETAIL, $downloadZipAction)
             ->add(Crud::PAGE_DETAIL, $validateAction)
             ->add(Crud::PAGE_DETAIL, $publishAction)
             ->add(Crud::PAGE_DETAIL, $attachPdfAction)
@@ -330,7 +329,7 @@ final class PublicationCrudController extends AbstractCrudController
                 $moved = $uploadedFile->move($tmpDir, 'upload.pdf');
                 $actor = $this->getUser() instanceof User ? $this->getUser() : null;
                 $this->workflowManager->attachOfficialPdf($pub, $moved->getPathname(), $officialStatus, $actor);
-                $this->addFlash('success', sprintf('PDF associé à %s (statut : %s). Pensez à redéployer le site statique.', (string) $pub, $officialStatus->value));
+                $this->addFlash('success', sprintf('PDF associé à %s (statut : %s). Pensez à réexporter le bundle ZIP officiel.', (string) $pub, $officialStatus->value));
             } catch (\Throwable $e) {
                 $this->addFlash('danger', 'Impossible d\'associer le PDF : ' . $e->getMessage());
             } finally {
@@ -378,7 +377,7 @@ final class PublicationCrudController extends AbstractCrudController
 
         $actor = $this->getUser() instanceof User ? $this->getUser() : null;
         $this->workflowManager->publish($pub, $actor);
-        $this->addFlash('success', sprintf('Publication %s marquée comme publiée. Pensez à déployer le site statique.', (string) $pub));
+        $this->addFlash('success', sprintf('Publication %s marquée comme publiée. Pensez à exporter le bundle ZIP officiel.', (string) $pub));
 
         return $this->redirectToIndex();
     }
@@ -407,7 +406,7 @@ final class PublicationCrudController extends AbstractCrudController
 
             $actor = $this->getUser() instanceof User ? $this->getUser() : null;
             $this->workflowManager->withdraw($pub, $reason, $actor);
-            $this->addFlash('warning', sprintf('Publication %s retirée. Pensez à redéployer le site statique.', (string) $pub));
+            $this->addFlash('warning', sprintf('Publication %s retirée. Pensez à réexporter le bundle ZIP officiel.', (string) $pub));
 
             return $this->redirectToIndex();
         }
@@ -455,50 +454,59 @@ final class PublicationCrudController extends AbstractCrudController
         return $this->redirectToIndex();
     }
 
-    public function deploySiteAction(): RedirectResponse
+    /**
+     * @param AdminContext<ProgrammePublication> $context
+     */
+    public function downloadZipAction(AdminContext $context): Response
     {
-        $this->denyAccessUnlessGranted(PublicationVoter::PUBLISH, null);
+        $pub = $this->resolvePublicationFromContext($context);
+        $this->denyAccessUnlessGranted(PublicationVoter::VIEW, $pub);
 
-        $stagingDir = null;
-        try {
-            $buildReport = $this->buildCoordinator->buildToStaging();
-            $stagingDir = $buildReport['staging_dir'];
-
-            $deployReport = $this->atomicPublisher->deploy(
-                stagingDir: $stagingDir,
-                targetRootDir: $this->publicDir,
-                aliasRedirects: $buildReport['alias_redirects'],
-            );
-
-            $this->addFlash('success', sprintf(
-                'Site statique déployé atomiquement (%s) : %d publications actives, %d pages HTML.',
-                $deployReport['release_name'],
-                $buildReport['active_count'],
-                $buildReport['html_files_count']
-            ));
-        } catch (\Throwable $e) {
-            $this->addFlash('danger', 'Échec du déploiement statique (production intacte) : ' . $e->getMessage());
-        } finally {
-            if ($stagingDir !== null && is_dir($stagingDir)) {
-                (new Filesystem())->remove($stagingDir);
-            }
+        $zipPath = $this->workflowManager->getVersionArchivePath($pub);
+        if (!is_file($zipPath)) {
+            $actor = $this->getUser() instanceof User ? $this->getUser() : null;
+            $this->workflowManager->rebuild($pub, null, $actor);
+            $zipPath = $this->workflowManager->getVersionArchivePath($pub);
         }
 
-        return $this->redirectToIndex();
+        if (!is_file($zipPath)) {
+            $this->addFlash('danger', sprintf('Archive ZIP introuvable pour %s.', (string) $pub));
+
+            return $this->redirectToIndex();
+        }
+
+        $response = new BinaryFileResponse($zipPath);
+        $response->headers->set('Content-Type', 'application/zip');
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, basename($zipPath));
+
+        return $response;
     }
 
-    public function rollbackSiteAction(): RedirectResponse
+    public function exportAllZipAction(): Response
     {
         $this->denyAccessUnlessGranted(PublicationVoter::PUBLISH, null);
 
         try {
-            $restored = $this->atomicPublisher->rollback($this->publicDir);
-            $this->addFlash('warning', sprintf('Rollback atomique effectué vers la release %s.', $restored));
-        } catch (\Throwable $e) {
-            $this->addFlash('danger', 'Rollback impossible : ' . $e->getMessage());
-        }
+            $exportRoot = rtrim($this->exportDir, '/');
+            $zipPath = $exportRoot . '/orebut-publications-bundle.zip';
+            $report = $this->bundleCoordinator->buildBundle($exportRoot . '/latest', $zipPath);
 
-        return $this->redirectToIndex();
+            if ($report['archive'] === null || !is_file($zipPath)) {
+                throw new \RuntimeException('Archive ZIP globale non générée.');
+            }
+
+            $response = new BinaryFileResponse($zipPath);
+            $response->headers->set('Content-Type', 'application/zip');
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'orebut-publications-bundle.zip');
+
+            return $response;
+        } catch (\Throwable $e) {
+            $this->addFlash('danger', 'Échec de l\'export du bundle ZIP : ' . $e->getMessage());
+
+            return $this->redirectToIndex();
+        }
     }
 
     /**

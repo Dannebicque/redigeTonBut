@@ -7,16 +7,17 @@ namespace App\Publication\Enum;
 enum PublicationFormat: string
 {
     case JSON = 'json';
-    case HTML = 'html';
+    case SCHEMAORG = 'schemaorg';
     case MARKDOWN = 'markdown';
     case PDF = 'pdf';
+    case HTML = 'html';
 
     /**
      * @return list<self>
      */
     public static function defaultAll(): array
     {
-        return [self::JSON, self::HTML, self::MARKDOWN, self::PDF];
+        return [self::JSON, self::SCHEMAORG, self::MARKDOWN, self::PDF];
     }
 
     /**

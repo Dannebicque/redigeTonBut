@@ -153,7 +153,6 @@ final class JsonPublicationGenerator
                 'revision' => $prev->getRevision(),
                 'statut' => $prev->getStatus()->value,
                 'snapshot_sha256' => $prev->getSnapshotSha256(),
-                'url_html' => sprintf('/%s/%d/revisions/r%d/', $versionSlug, $versionAnnee, $prev->getRevision()),
             ];
         }
 

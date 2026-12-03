@@ -16,28 +16,23 @@ use App\Entity\User;
 use App\Entity\Version;
 use App\Publication\Dto\PublishedProgrammeDto;
 use App\Publication\Enum\PublicationFormat;
-use App\Publication\Enum\PublicationStatus;
 use App\Publication\Generator\CatalogueJsonGenerator;
-use App\Publication\Generator\HtmlStaticGenerator;
 use App\Publication\Generator\JsonPublicationGenerator;
 use App\Publication\Generator\LlmsTxtGenerator;
 use App\Publication\Generator\MarkdownPublicationGenerator;
 use App\Publication\Generator\PublicationArchiveBuilder;
-use App\Publication\Generator\RobotsTxtGenerator;
-use App\Publication\Generator\SeoMetadataGenerator;
-use App\Publication\Generator\SitemapXmlGenerator;
+use App\Publication\Generator\SchemaOrgJsonLdGenerator;
 use App\Publication\Normalizer\ProgrammeSnapshotNormalizer;
 use App\Publication\Normalizer\SnapshotHydrator;
 use App\Publication\Normalizer\SpecialiteSlugResolver;
 use App\Publication\Normalizer\StableIdentifierFactory;
 use App\Publication\Publisher\ArchiveExportPublisher;
-use App\Publication\Publisher\LocalAtomicFilesystemPublisher;
-use App\Publication\Publisher\StaticBuildCoordinator;
+use App\Publication\Publisher\ExportBundleCoordinator;
 use App\Publication\Service\PublicationWorkflowManager;
 use App\Publication\Service\SafeContentRenderer;
 use App\Publication\Service\TransitionPolicyResolver;
+use App\Publication\Validator\ExportBundleValidator;
 use App\Publication\Validator\JsonSchemaValidator;
-use App\Publication\Validator\StaticSiteIntegrityValidator;
 use App\Repository\Publication\ProgrammePublicationRepository;
 use App\Security\PublicationVoter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -106,45 +101,7 @@ final class GovernanceAndAtomicDeploymentTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($gtToken, new \stdClass(), [PublicationVoter::VIEW]));
     }
 
-    public function testLocalAtomicFilesystemPublisherDeployAliasesAndRollback(): void
-    {
-        $fs = new Filesystem();
-        $publisher = new LocalAtomicFilesystemPublisher();
-
-        $staging1 = $this->tempDir . '/staging1';
-        $staging2 = $this->tempDir . '/staging2';
-        $targetDir = $this->tempDir . '/public_site';
-
-        $fs->dumpFile($staging1 . '/index.html', '<html><body>Release 1</body></html>');
-        $fs->dumpFile($staging2 . '/index.html', '<html><body>Release 2</body></html>');
-
-        $aliases = [
-            '/glt/' => '/mlt/',
-            '/mlt/2021/' => '/glt/2021/',
-        ];
-
-        $deploy1 = $publisher->deploy($staging1, $targetDir, $aliases);
-        self::assertTrue(is_link($targetDir . '/current'));
-        self::assertStringContainsString('Release 1', (string) file_get_contents($targetDir . '/current/index.html'));
-        self::assertFileExists($targetDir . '/_nginx_aliases.conf');
-
-        $nginxConf = (string) file_get_contents($targetDir . '/_nginx_aliases.conf');
-        self::assertStringContainsString('rewrite ^/glt/?$ /mlt/ permanent;', $nginxConf);
-        self::assertStringContainsString('rewrite ^/mlt/2021/?$ /glt/2021/ permanent;', $nginxConf);
-
-        // Pause de 1 seconde pour garantir un ordre lexicographique déterministe des horodatages de release
-        sleep(1);
-
-        $deploy2 = $publisher->deploy($staging2, $targetDir, $aliases);
-        self::assertNotSame($deploy1['release_name'], $deploy2['release_name']);
-        self::assertStringContainsString('Release 2', (string) file_get_contents($targetDir . '/current/index.html'));
-
-        $restoredRelease = $publisher->rollback($targetDir);
-        self::assertSame($deploy1['release_name'], $restoredRelease);
-        self::assertStringContainsString('Release 1', (string) file_get_contents($targetDir . '/current/index.html'));
-    }
-
-    public function testStaticBuildCoordinatorWithWithdrawalAndNonDestructiveGuarantee(): void
+    public function testExportBundleCoordinatorBuildsValidatedFilesAndGlobalZipExcludingWithdrawn(): void
     {
         $projectDir = dirname(__DIR__, 2);
         $schemaDir = $projectDir . '/config/publication/schemas';
@@ -159,28 +116,13 @@ final class GovernanceAndAtomicDeploymentTest extends TestCase
         $jsonGen = new JsonPublicationGenerator($hydrator, $slugResolver, $schemaValidator, $baseUrl);
         $catalogueGen = new CatalogueJsonGenerator($slugResolver, $idFactory, $transitionResolver, $schemaValidator, $baseUrl);
         $renderer = new SafeContentRenderer();
-        $seoGen = new SeoMetadataGenerator($renderer, $baseUrl);
-        $sitemapGen = new SitemapXmlGenerator($baseUrl);
-        $robotsGen = new RobotsTxtGenerator($baseUrl, true, true);
+        $schemaOrgGen = new SchemaOrgJsonLdGenerator($hydrator, $slugResolver, $renderer, $baseUrl);
         $twig = new Environment(new FilesystemLoader($projectDir . '/templates'), ['strict_variables' => true]);
         $mdGen = new MarkdownPublicationGenerator($twig, $hydrator, $baseUrl);
         $llmsGen = new LlmsTxtGenerator($slugResolver, $baseUrl);
         $zipBuilder = new PublicationArchiveBuilder();
-        $integrityValidator = new StaticSiteIntegrityValidator();
-
-        $htmlGen = new HtmlStaticGenerator(
-            twig: $twig,
-            snapshotHydrator: $hydrator,
-            slugResolver: $slugResolver,
-            transitionPolicyResolver: $transitionResolver,
-            contentRenderer: $renderer,
-            seoGenerator: $seoGen,
-            sitemapGenerator: $sitemapGen,
-            robotsGenerator: $robotsGen,
-            publicBaseUrl: $baseUrl,
-            schemaDir: $schemaDir,
-            projectDir: $projectDir,
-        );
+        $bundleValidator = new ExportBundleValidator($schemaValidator);
+        $archivePublisher = new ArchiveExportPublisher();
 
         $pubActive = $this->createSamplePublication('MLT', 'Management de la Logistique et des Transports', 2027, $normalizer, $slugResolver, $transitionResolver);
         $pubActive->markGenerated([], null);
@@ -195,11 +137,7 @@ final class GovernanceAndAtomicDeploymentTest extends TestCase
 
         $pubRepo = $this->createMock(ProgrammePublicationRepository::class);
         $pubRepo->method('findAllCurrentPublished')->willReturn([$pubActive]);
-        $pubRepo->method('findBy')->willReturnCallback(static function (array $criteria) use ($pubActive, $pubWithdrawn): array {
-            if (($criteria['status'] ?? null) === PublicationStatus::WITHDRAWN) {
-                return [$pubWithdrawn];
-            }
-
+        $pubRepo->method('findBy')->willReturnCallback(static function (array $criteria) use ($pubActive): array {
             if (($criteria['versionAnnee'] ?? null) === 2027) {
                 return [$pubActive];
             }
@@ -222,70 +160,67 @@ final class GovernanceAndAtomicDeploymentTest extends TestCase
             markdownGenerator: $mdGen,
             pdfAssociator: null,
             archiveBuilder: $zipBuilder,
+            schemaOrgGenerator: $schemaOrgGen,
         );
 
-        $coordinator = new StaticBuildCoordinator(
+        $coordinator = new ExportBundleCoordinator(
             publicationRepository: $pubRepo,
             workflowManager: $workflowManager,
             catalogueGenerator: $catalogueGen,
+            schemaOrgGenerator: $schemaOrgGen,
             llmsTxtGenerator: $llmsGen,
-            htmlStaticGenerator: $htmlGen,
-            integrityValidator: $integrityValidator,
+            bundleValidator: $bundleValidator,
+            archivePublisher: $archivePublisher,
+            schemaDir: $schemaDir,
         );
 
-        $stagingDir = $this->tempDir . '/staging_full';
-        $report = $coordinator->buildToStaging($stagingDir);
+        $stagingDir = $this->tempDir . '/export_latest';
+        $zipPath = $this->tempDir . '/orebut-publications-bundle.zip';
+        $report = $coordinator->buildBundle($stagingDir, $zipPath);
 
         self::assertSame(1, $report['active_count']);
-        self::assertSame(1, $report['withdrawn_count']);
-        self::assertGreaterThan(10, $report['html_files_count']);
-        self::assertFileExists($stagingDir . '/mlt/2027/index.html');
-        self::assertFileExists($stagingDir . '/mlt/2027/programme.json');
-        self::assertFileExists($stagingDir . '/mlt/2027/programme.md');
-        self::assertFileExists($stagingDir . '/mlt/2027/programme-mlt-2027.zip');
-        self::assertFileExists($stagingDir . '/llms.txt');
-        self::assertFileExists($stagingDir . '/catalogue.json');
-        self::assertFileExists($stagingDir . '/tc/2021/index.html');
-
-        $withdrawnHtml = (string) file_get_contents($stagingDir . '/tc/2021/index.html');
-        self::assertStringContainsString('noindex', $withdrawnHtml);
-        self::assertStringContainsString('Erratum réglementaire en attente de correction', $withdrawnHtml);
-
-        // Déploiement atomique initial
-        $publisher = new LocalAtomicFilesystemPublisher();
-        $targetDir = $this->tempDir . '/prod_site';
-        $deploy = $publisher->deploy($stagingDir, $targetDir, $report['alias_redirects']);
-        self::assertFileExists($targetDir . '/current/mlt/2027/index.html');
-
-        // Export ZIP global du site
-        $archivePublisher = new ArchiveExportPublisher();
-        $zipPath = $this->tempDir . '/exports/site-complet.zip';
-        $zipInfo = $archivePublisher->exportZip($deploy['release_dir'], $zipPath);
+        self::assertNotSame('', $report['catalogue_sha256']);
+        self::assertNotSame('', $report['catalogue_schemaorg_sha256']);
+        self::assertNotNull($report['archive']);
         self::assertFileExists($zipPath);
-        self::assertSame(hash_file('sha256', $zipPath), $zipInfo['sha256']);
-        self::assertGreaterThan(10, $zipInfo['files_count']);
+        self::assertSame(hash_file('sha256', $zipPath), $report['archive']['sha256']);
 
+        // Fichiers attendus présents, aucune page HTML publique, aucune publication retirée
+        self::assertFileExists($stagingDir . '/catalogue.json');
+        self::assertFileExists($stagingDir . '/catalogue.schemaorg.jsonld');
+        self::assertFileExists($stagingDir . '/llms.txt');
+        self::assertFileExists($stagingDir . '/schemas/programme.schema.json');
+        self::assertFileExists($stagingDir . '/mlt/2027/programme.json');
+        self::assertFileExists($stagingDir . '/mlt/2027/programme.schemaorg.jsonld');
+        self::assertFileExists($stagingDir . '/mlt/2027/programme.md');
+        self::assertFileExists($stagingDir . '/mlt/2027/manifest.json');
+        self::assertFileExists($stagingDir . '/mlt/2027/programme-mlt-2027.zip');
+        self::assertFileDoesNotExist($stagingDir . '/index.html');
+        self::assertFileDoesNotExist($stagingDir . '/robots.txt');
+        self::assertFileDoesNotExist($stagingDir . '/sitemap.xml');
+        self::assertDirectoryDoesNotExist($stagingDir . '/tc');
+
+        // Contenu de l'archive ZIP globale
         $zip = new \ZipArchive();
-        self::assertTrue($zip->open($zipPath));
+        self::assertTrue($zip->open($zipPath) === true);
+        self::assertNotFalse($zip->locateName('catalogue.json'));
+        self::assertNotFalse($zip->locateName('catalogue.schemaorg.jsonld'));
+        self::assertNotFalse($zip->locateName('llms.txt'));
+        self::assertNotFalse($zip->locateName('schemas/programme.schema.json'));
         self::assertNotFalse($zip->locateName('mlt/2027/programme.json'));
-        self::assertNotFalse($zip->locateName('_nginx_aliases.conf'));
+        self::assertNotFalse($zip->locateName('mlt/2027/programme.schemaorg.jsonld'));
+        self::assertNotFalse($zip->locateName('mlt/2027/programme.md'));
+        self::assertNotFalse($zip->locateName('mlt/2027/programme-mlt-2027.zip'));
+        self::assertFalse($zip->locateName('tc/2021/programme.json'));
         $zip->close();
 
-        // Garantie non-destructive : un build corrompu échoue à la validation sans toucher à `current`
-        $brokenDir = $this->tempDir . '/broken_staging';
+        // Garantie de détection : un bundle amputé de catalogue.schemaorg.jsonld échoue à la validation
+        $brokenDir = $this->tempDir . '/broken_bundle';
         (new Filesystem())->mirror($stagingDir, $brokenDir);
-        unlink($brokenDir . '/sitemap.xml');
+        unlink($brokenDir . '/catalogue.schemaorg.jsonld');
 
-        $currentBefore = readlink($targetDir . '/current');
-        $failed = false;
-        try {
-            $integrityValidator->assertValid($brokenDir, requireLlmsTxt: true);
-            $publisher->deploy($brokenDir, $targetDir);
-        } catch (\RuntimeException) {
-            $failed = true;
-        }
-        self::assertTrue($failed);
-        self::assertSame($currentBefore, readlink($targetDir . '/current'));
+        $this->expectException(\RuntimeException::class);
+        $bundleValidator->assertValid($brokenDir, requireLlmsTxt: true);
     }
 
     private function createSamplePublication(

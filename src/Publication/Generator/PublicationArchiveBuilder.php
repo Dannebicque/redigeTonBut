@@ -24,6 +24,7 @@ final class PublicationArchiveBuilder
         'structure.json',
         'ressources.json',
         'saes.json',
+        'programme.schemaorg.jsonld',
         'programme.md',
         'programme.pdf',
     ];

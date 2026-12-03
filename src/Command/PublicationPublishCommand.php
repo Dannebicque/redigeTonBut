@@ -8,9 +8,7 @@ use App\Entity\Publication\ProgrammePublication;
 use App\Entity\Publication\PublicationEvent;
 use App\Publication\Enum\PublicationStatus;
 use App\Publication\Normalizer\SpecialiteSlugResolver;
-use App\Publication\Publisher\ArchiveExportPublisher;
-use App\Publication\Publisher\LocalAtomicFilesystemPublisher;
-use App\Publication\Publisher\StaticBuildCoordinator;
+use App\Publication\Publisher\ExportBundleCoordinator;
 use App\Publication\Service\PublicationWorkflowManager;
 use App\Repository\DepartementRepository;
 use App\Repository\Publication\ProgrammePublicationRepository;
@@ -22,11 +20,10 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Filesystem\Filesystem;
 
 #[AsCommand(
     name: 'orebut:publication:publish',
-    description: 'Publie une révision validée, déploie le site statique atomiquement ou effectue un rollback.',
+    description: 'Publie une révision validée et génère le bundle officiel des fichiers + archive ZIP portable.',
 )]
 final class PublicationPublishCommand extends Command
 {
@@ -35,12 +32,10 @@ final class PublicationPublishCommand extends Command
         private readonly ProgrammePublicationRepository $publicationRepository,
         private readonly SpecialiteSlugResolver $slugResolver,
         private readonly PublicationWorkflowManager $workflowManager,
-        private readonly StaticBuildCoordinator $buildCoordinator,
-        private readonly LocalAtomicFilesystemPublisher $atomicPublisher,
-        private readonly ArchiveExportPublisher $archivePublisher,
+        private readonly ExportBundleCoordinator $bundleCoordinator,
         private readonly EntityManagerInterface $entityManager,
-        #[Autowire('%publication.public_dir%')]
-        private readonly string $defaultPublicDir,
+        #[Autowire('%publication.export_dir%')]
+        private readonly string $defaultExportDir,
     ) {
         parent::__construct();
     }
@@ -51,37 +46,24 @@ final class PublicationPublishCommand extends Command
             ->addOption('specialite', 's', InputOption::VALUE_OPTIONAL, 'Sigle ou slug de spécialité')
             ->addOption('annee', null, InputOption::VALUE_OPTIONAL, 'Année de version (2021, 2027...)')
             ->addOption('revision', 'r', InputOption::VALUE_OPTIONAL, 'Numéro de révision à publier')
-            ->addOption('deploy-only', null, InputOption::VALUE_NONE, 'Déploie toutes les publications déjà au statut published sans modifier la base')
-            ->addOption('rollback', null, InputOption::VALUE_NONE, 'Restaure atomiquement la release statique précédente')
-            ->addOption('target-dir', null, InputOption::VALUE_OPTIONAL, 'Répertoire cible de déploiement atomique')
-            ->addOption('archive-out', null, InputOption::VALUE_OPTIONAL, 'Chemin optionnel d\'une archive ZIP complète du site statique');
+            ->addOption('export-only', null, InputOption::VALUE_NONE, 'Exporte toutes les publications déjà au statut published sans modifier la base')
+            ->addOption('target-dir', null, InputOption::VALUE_OPTIONAL, 'Répertoire cible du bundle décompressé')
+            ->addOption('archive-out', null, InputOption::VALUE_OPTIONAL, 'Chemin de l\'archive ZIP globale (par défaut <export_dir>/orebut-publications-bundle.zip)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $targetDir = (string) ($input->getOption('target-dir') ?: $this->defaultPublicDir);
+        $exportRoot = rtrim((string) ($input->getOption('target-dir') ?: ($this->defaultExportDir . '/latest')), '/');
+        $archiveOut = (string) ($input->getOption('archive-out') ?: (rtrim($this->defaultExportDir, '/') . '/orebut-publications-bundle.zip'));
 
-        if ((bool) $input->getOption('rollback')) {
-            try {
-                $restored = $this->atomicPublisher->rollback($targetDir);
-                $io->success(sprintf('Rollback atomique effectué vers la release "%s" dans %s.', $restored, $targetDir));
-
-                return Command::SUCCESS;
-            } catch (\Throwable $e) {
-                $io->error($e->getMessage());
-
-                return Command::FAILURE;
-            }
-        }
-
-        $deployOnly = (bool) $input->getOption('deploy-only');
+        $exportOnly = (bool) $input->getOption('export-only');
         $specialite = (string) ($input->getOption('specialite') ?? '');
         $versionAnnee = (int) ($input->getOption('annee') ?? 0);
 
-        if (!$deployOnly) {
+        if (!$exportOnly) {
             if ($specialite === '' || $versionAnnee <= 0) {
-                $io->error('Indiquez --specialite et --annee, ou utilisez --deploy-only / --rollback.');
+                $io->error('Indiquez --specialite et --annee, ou utilisez --export-only.');
 
                 return Command::INVALID;
             }
@@ -112,65 +94,44 @@ final class PublicationPublishCommand extends Command
             $io->writeln(sprintf('Publication <info>%s</info> marquée comme publiée en base.', (string) $publication));
         }
 
-        $stagingDir = null;
         try {
-            $buildReport = $this->buildCoordinator->buildToStaging();
-            $stagingDir = $buildReport['staging_dir'];
-
-            $deployReport = $this->atomicPublisher->deploy(
-                stagingDir: $stagingDir,
-                targetRootDir: $targetDir,
-                aliasRedirects: $buildReport['alias_redirects'],
-            );
-
-            $archiveOut = $input->getOption('archive-out');
-            if (is_string($archiveOut) && $archiveOut !== '') {
-                $zipReport = $this->archivePublisher->exportZip($deployReport['release_dir'], $archiveOut);
-                $io->writeln(sprintf(
-                    'Archive portable générée : %s (%d fichiers, sha256=%s)',
-                    $zipReport['path'],
-                    $zipReport['files_count'],
-                    substr($zipReport['sha256'], 0, 12)
-                ));
-            }
+            $report = $this->bundleCoordinator->buildBundle($exportRoot, $archiveOut);
 
             $this->ensureDatabaseConnectionAlive();
 
-            // Trace l'événement de déploiement sur les publications actives
             foreach ($this->publicationRepository->findAllCurrentPublished() as $activePub) {
                 $this->entityManager->persist(new PublicationEvent(
                     publication: $activePub,
-                    action: 'deploy',
+                    action: 'export_bundle',
                     previousStatus: PublicationStatus::PUBLISHED->value,
                     newStatus: PublicationStatus::PUBLISHED->value,
                     actorUserId: null,
                     actorEmailSnapshot: 'cli',
                     context: [
-                        'release' => $deployReport['release_name'],
-                        'target_dir' => $targetDir,
-                        'catalogue_sha256' => $buildReport['catalogue_sha256'],
+                        'target_dir' => $exportRoot,
+                        'archive_zip' => $archiveOut,
+                        'catalogue_sha256' => $report['catalogue_sha256'],
+                        'catalogue_schemaorg_sha256' => $report['catalogue_schemaorg_sha256'],
                     ],
                 ));
             }
             $this->entityManager->flush();
 
+            $archiveInfo = $report['archive'];
             $io->success(sprintf(
-                'Site statique déployé atomiquement : release=%s, publications=%d, pages HTML=%d, current=%s',
-                $deployReport['release_name'],
-                $buildReport['active_count'],
-                $buildReport['html_files_count'],
-                $deployReport['current_link']
+                'Bundle officiel exporté (%d publication(s) active(s)) : dir=%s, zip=%s (%d fichiers, sha256=%s)',
+                $report['active_count'],
+                $exportRoot,
+                $archiveOut,
+                $archiveInfo['files_count'] ?? 0,
+                substr((string) ($archiveInfo['sha256'] ?? ''), 0, 12)
             ));
 
             return Command::SUCCESS;
         } catch (\Throwable $e) {
-            $io->error('Échec du build ou déploiement (la version en production reste intacte) : ' . $e->getMessage());
+            $io->error('Échec de génération du bundle officiel : ' . $e->getMessage());
 
             return Command::FAILURE;
-        } finally {
-            if ($stagingDir !== null && is_dir($stagingDir)) {
-                (new Filesystem())->remove($stagingDir);
-            }
         }
     }
 

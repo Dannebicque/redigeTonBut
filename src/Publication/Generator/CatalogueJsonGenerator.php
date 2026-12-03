@@ -101,9 +101,9 @@ final class CatalogueJsonGenerator
 
                 $basePath = sprintf('/%s/%d', $versionSlug, $annee);
                 $urls = [
-                    'html' => in_array(PublicationFormat::HTML->value, $formats, true) ? $basePath . '/' : null,
                     'manifest' => $basePath . '/manifest.json',
                     'programme_json' => $basePath . '/programme.json',
+                    'programme_schemaorg' => in_array(PublicationFormat::SCHEMAORG->value, $formats, true) ? $basePath . '/programme.schemaorg.jsonld' : null,
                     'programme_markdown' => in_array(PublicationFormat::MARKDOWN->value, $formats, true) ? $basePath . '/programme.md' : null,
                     'programme_pdf' => ($pub->getPdfRelativePath() !== null && in_array(PublicationFormat::PDF->value, $formats, true))
                         ? $basePath . '/programme.pdf'
@@ -137,7 +137,6 @@ final class CatalogueJsonGenerator
                 'numero_annexe' => (int) ($dept->getNumeroAnnexe() ?? 0),
                 'type_departement' => (string) $dept->getTypeDepartement(),
                 'type_structure' => (string) $dept->getTypeStructure(),
-                'url_html' => '/' . $primarySlug . '/',
                 'versions' => $versionsList,
             ];
         }
@@ -150,6 +149,11 @@ final class CatalogueJsonGenerator
                 'name' => 'ORéBUT — Assemblée des Directeurs d\'IUT / Ministère chargé de l\'Enseignement supérieur',
                 'source_application' => 'ORéBUT',
                 'public_base_url' => rtrim($this->publicBaseUrl, '/'),
+            ],
+            'urls' => [
+                'catalogue_json' => '/catalogue.json',
+                'catalogue_schemaorg' => '/catalogue.schemaorg.jsonld',
+                'archive_zip' => '/orebut-publications-bundle.zip',
             ],
             'transition_policy' => [
                 'description' => 'Déploiement progressif du programme national 2027 par cohorte',

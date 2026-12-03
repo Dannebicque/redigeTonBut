@@ -18,6 +18,7 @@ use App\Publication\Generator\CatalogueJsonGenerator;
 use App\Publication\Generator\JsonPublicationGenerator;
 use App\Publication\Generator\MarkdownPublicationGenerator;
 use App\Publication\Generator\PublicationArchiveBuilder;
+use App\Publication\Generator\SchemaOrgJsonLdGenerator;
 use App\Publication\Normalizer\ProgrammeSnapshotNormalizer;
 use App\Publication\Normalizer\SnapshotHydrator;
 use App\Publication\Normalizer\SpecialiteSlugResolver;
@@ -50,6 +51,7 @@ final class PublicationWorkflowManager
         private readonly ?MarkdownPublicationGenerator $markdownGenerator = null,
         private readonly ?PdfPublicationAssociator $pdfAssociator = null,
         private readonly ?PublicationArchiveBuilder $archiveBuilder = null,
+        private readonly ?SchemaOrgJsonLdGenerator $schemaOrgGenerator = null,
     ) {
         $this->filesystem = new Filesystem();
     }
@@ -122,6 +124,7 @@ final class PublicationWorkflowManager
                 $publication->setFilesChecksums($result['checksums']);
                 $publication->setManifestSha256($result['manifest_sha256']);
                 $this->catalogueGenerator->generate([$publication], $tempDir);
+                $this->schemaOrgGenerator?->generateCatalogue([$publication], $tempDir);
             } finally {
                 if ($customOutputDir === null && $this->filesystem->exists($tempDir)) {
                     $this->filesystem->remove($tempDir);
@@ -427,6 +430,12 @@ final class PublicationWorkflowManager
         $checksums = $jsonResult['checksums'];
         $formats = $publication->getAvailableFormats();
 
+        if ($this->schemaOrgGenerator !== null && in_array(PublicationFormat::SCHEMAORG->value, $formats, true)) {
+            $schemaOrgArtefact = $this->schemaOrgGenerator->generateProgramme($publication, $outputDir);
+            $artefacts[] = $schemaOrgArtefact;
+            $checksums[$schemaOrgArtefact['path']] = $schemaOrgArtefact['sha256'];
+        }
+
         if ($this->markdownGenerator !== null && in_array(PublicationFormat::MARKDOWN->value, $formats, true)) {
             $mdArtefact = $this->markdownGenerator->generate($publication, $outputDir);
             $artefacts[] = $mdArtefact;
@@ -461,7 +470,7 @@ final class PublicationWorkflowManager
             $checksums[$pdfArtefact['path']] = $pdfArtefact['sha256'];
         }
 
-        // Réécriture du manifeste avec tous les artefacts (JSON, MD, PDF)
+        // Réécriture du manifeste avec tous les artefacts (JSON, Schema.org, MD, PDF)
         $manifestSha = $this->jsonGenerator->writeManifest($publication, $outputDir, $artefacts, $previousRevs);
         $checksums['manifest.json'] = $manifestSha;
 
@@ -474,6 +483,14 @@ final class PublicationWorkflowManager
             'checksums' => $checksums,
             'manifest_sha256' => $manifestSha,
         ];
+    }
+
+    public function getVersionArchivePath(ProgrammePublication $publication): string
+    {
+        $filename = $this->archiveBuilder?->getArchiveFilename($publication)
+            ?? sprintf('programme-%s-%d.zip', $publication->getSpecialiteSlug(), $publication->getVersionAnnee());
+
+        return $this->getSnapshotDir($publication) . '/' . $filename;
     }
 
     public function getSnapshotDir(ProgrammePublication $publication): string

@@ -22,18 +22,10 @@
 
 <header class="site-header" role="banner">
     <div class="container site-header-inner">
-        <a class="site-brand" href="{{ url_prefix }}/">
-            <span class="site-brand-title">Programmes nationaux du B.U.T.</span>
-            <span class="site-brand-subtitle">Référentiel public ouvert — Données structurées ORéBUT</span>
+        <a class="site-brand" href="{{ url_prefix }}{% if dto is defined %}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/{% else %}/{% endif %}">
+            <span class="site-brand-title">ORéBUT — Aperçu et contrôle des exports</span>
+            <span class="site-brand-subtitle">Espace privé ADMIN / GT — Données normalisées hors adaptations locales</span>
         </a>
-        <nav id="navigation-principale" class="site-nav" aria-label="Navigation principale">
-            <ul>
-                <li><a href="{{ url_prefix }}/" {% if active_nav|default('') == 'home' %}aria-current="page"{% endif %}>Accueil</a></li>
-                <li><a href="{{ url_prefix }}/specialites/" {% if active_nav|default('') == 'specialites' %}aria-current="page"{% endif %}>Spécialités</a></li>
-                <li><a href="{{ url_prefix }}/documentation/" {% if active_nav|default('') == 'documentation' %}aria-current="page"{% endif %}>Documentation</a></li>
-                <li><a href="{{ url_prefix }}/schemas/" {% if active_nav|default('') == 'schemas' %}aria-current="page"{% endif %}>Schémas JSON</a></li>
-            </ul>
-        </nav>
     </div>
 </header>
 
@@ -64,19 +56,16 @@
 <footer class="site-footer" role="contentinfo">
     <div class="container">
         <p>
-            <strong>Référentiel ouvert des programmes nationaux du Bachelor Universitaire de Technologie (B.U.T.)</strong> —
-            Données institutionnelles exportées depuis ORéBUT (hors adaptations locales).
+            <strong>ORéBUT — Contrôle interne des exports officiels B.U.T.</strong> —
+            Données institutionnelles normalisées (hors adaptations locales).
         </p>
+        {% if dto is defined %}
         <ul>
-            <li><a href="{{ url_prefix }}/catalogue.json">Catalogue JSON</a></li>
-            <li><a href="{{ url_prefix }}/schemas/">Schémas JSON</a></li>
-            <li><a href="{{ url_prefix }}/documentation/">Documentation des formats</a></li>
-            <li><a href="{{ url_prefix }}/sitemap.xml">Plan du site XML</a></li>
-            <li><a href="{{ url_prefix }}/robots.txt">robots.txt</a></li>
-            {% if has_llms_txt|default(false) %}
-                <li><a href="{{ url_prefix }}/llms.txt">llms.txt</a></li>
-            {% endif %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.json">programme.json</a></li>
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.schemaorg.jsonld">programme.schemaorg.jsonld</a></li>
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/manifest.json">manifest.json</a></li>
         </ul>
+        {% endif %}
     </div>
 </footer>
 </body>

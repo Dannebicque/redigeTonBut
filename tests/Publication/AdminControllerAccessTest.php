@@ -23,20 +23,21 @@ use App\Publication\Enum\PublicationFormat;
 use App\Publication\Generator\CatalogueJsonGenerator;
 use App\Publication\Generator\HtmlStaticGenerator;
 use App\Publication\Generator\JsonPublicationGenerator;
-use App\Publication\Generator\RobotsTxtGenerator;
+use App\Publication\Generator\LlmsTxtGenerator;
+use App\Publication\Generator\PublicationArchiveBuilder;
+use App\Publication\Generator\SchemaOrgJsonLdGenerator;
 use App\Publication\Generator\SeoMetadataGenerator;
-use App\Publication\Generator\SitemapXmlGenerator;
 use App\Publication\Normalizer\ProgrammeSnapshotNormalizer;
 use App\Publication\Normalizer\SnapshotHydrator;
 use App\Publication\Normalizer\SpecialiteSlugResolver;
 use App\Publication\Normalizer\StableIdentifierFactory;
-use App\Publication\Publisher\LocalAtomicFilesystemPublisher;
-use App\Publication\Publisher\StaticBuildCoordinator;
+use App\Publication\Publisher\ArchiveExportPublisher;
+use App\Publication\Publisher\ExportBundleCoordinator;
 use App\Publication\Service\PublicationWorkflowManager;
 use App\Publication\Service\SafeContentRenderer;
 use App\Publication\Service\TransitionPolicyResolver;
+use App\Publication\Validator\ExportBundleValidator;
 use App\Publication\Validator\JsonSchemaValidator;
-use App\Publication\Validator\StaticSiteIntegrityValidator;
 use App\Repository\Publication\ProgrammePublicationRepository;
 use App\Repository\VersionRepository;
 use App\Security\PublicationVoter;
@@ -95,7 +96,7 @@ final class AdminControllerAccessTest extends TestCase
         self::assertContains('ROLE_GT', (array) ($adminRule['roles'] ?? []));
     }
 
-    public function testEasyAdminCrudControllersEnforceRoleGtAndReadOnlyAudit(): void
+    public function testEasyAdminCrudControllersEnforceRoleGtReadOnlyAuditAndZipActions(): void
     {
         $adminUrlGenerator = new AdminUrlGenerator(
             $this->createMock(AdminContextProviderInterface::class),
@@ -107,15 +108,25 @@ final class AdminControllerAccessTest extends TestCase
 
         $crudController = new PublicationCrudController(
             workflowManager: $this->createWorkflowManager(),
-            buildCoordinator: $this->createBuildCoordinator(),
-            atomicPublisher: new LocalAtomicFilesystemPublisher(),
+            bundleCoordinator: $this->createBundleCoordinator(),
             adminUrlGenerator: $adminUrlGenerator,
             versionRepository: $this->createMock(VersionRepository::class),
-            publicDir: $this->tempDir . '/public_site',
+            exportDir: $this->tempDir . '/exports',
         );
 
         $pubCrud = $crudController->configureCrud(Crud::new());
         self::assertSame('ROLE_GT', $pubCrud->getAsDto()->getEntityPermission());
+
+        $pubActions = $crudController->configureActions(Actions::new());
+        $indexActions = $pubActions->getAsDto(Crud::PAGE_INDEX)->getActions();
+        $actionNames = [];
+        foreach ($indexActions as $actionDto) {
+            $actionNames[] = $actionDto->getName();
+        }
+        self::assertContains('downloadZip', $actionNames);
+        self::assertContains('exportAllZip', $actionNames);
+        self::assertNotContains('deploySite', $actionNames);
+        self::assertNotContains('rollbackSite', $actionNames);
 
         $eventController = new PublicationEventCrudController();
         $eventCrud = $eventController->configureCrud(Crud::new());
@@ -194,7 +205,7 @@ final class AdminControllerAccessTest extends TestCase
         $controller->preview((string) $pub->getId());
     }
 
-    public function testPreviewControllerBlocksPathTraversalAndServesNoIndexResponse(): void
+    public function testPreviewControllerBlocksPathTraversalAndServesNoIndexResponses(): void
     {
         $pub = $this->createSamplePublication();
         $pubRepo = $this->createMock(ProgrammePublicationRepository::class);
@@ -216,6 +227,11 @@ final class AdminControllerAccessTest extends TestCase
         self::assertSame('noindex, nofollow', $jsonResponse->headers->get('X-Robots-Tag'));
         self::assertSame('application/json; charset=utf-8', $jsonResponse->headers->get('Content-Type'));
 
+        $jsonLdResponse = $controller->preview((string) $pub->getId(), 'mmi/2027/programme.schemaorg.jsonld');
+        self::assertSame(200, $jsonLdResponse->getStatusCode());
+        self::assertSame('noindex, nofollow', $jsonLdResponse->headers->get('X-Robots-Tag'));
+        self::assertSame('application/ld+json; charset=utf-8', $jsonLdResponse->headers->get('Content-Type'));
+
         $this->expectException(NotFoundHttpException::class);
         $controller->preview((string) $pub->getId(), '../../etc/passwd');
     }
@@ -226,20 +242,14 @@ final class AdminControllerAccessTest extends TestCase
         $schemaDir = $projectDir . '/config/publication/schemas';
         $baseUrl = 'https://programmes.iut.fr';
         $hydrator = new SnapshotHydrator();
-        $slugResolver = new SpecialiteSlugResolver();
-        $transitionResolver = new TransitionPolicyResolver();
         $renderer = new SafeContentRenderer();
         $twig = new Environment(new FilesystemLoader($projectDir . '/templates'), ['strict_variables' => true]);
 
         $htmlGen = new HtmlStaticGenerator(
             twig: $twig,
             snapshotHydrator: $hydrator,
-            slugResolver: $slugResolver,
-            transitionPolicyResolver: $transitionResolver,
             contentRenderer: $renderer,
             seoGenerator: new SeoMetadataGenerator($renderer, $baseUrl),
-            sitemapGenerator: new SitemapXmlGenerator($baseUrl),
-            robotsGenerator: new RobotsTxtGenerator($baseUrl, true, true),
             publicBaseUrl: $baseUrl,
             schemaDir: $schemaDir,
             projectDir: $projectDir,
@@ -282,6 +292,7 @@ final class AdminControllerAccessTest extends TestCase
         $schemaValidator = new JsonSchemaValidator($schemaDir);
         $jsonGen = new JsonPublicationGenerator($hydrator, $slugResolver, $schemaValidator, $baseUrl);
         $catalogueGen = new CatalogueJsonGenerator($slugResolver, $idFactory, $transitionResolver, $schemaValidator, $baseUrl);
+        $schemaOrgGen = new SchemaOrgJsonLdGenerator($hydrator, $slugResolver, new SafeContentRenderer(), $baseUrl);
 
         $pubRepo = $this->createMock(ProgrammePublicationRepository::class);
         $pubRepo->method('findBy')->willReturn([]);
@@ -297,10 +308,12 @@ final class AdminControllerAccessTest extends TestCase
             catalogueGenerator: $catalogueGen,
             schemaValidator: $schemaValidator,
             storageDir: $this->tempDir . '/storage',
+            archiveBuilder: new PublicationArchiveBuilder(),
+            schemaOrgGenerator: $schemaOrgGen,
         );
     }
 
-    private function createBuildCoordinator(): StaticBuildCoordinator
+    private function createBundleCoordinator(): ExportBundleCoordinator
     {
         $projectDir = dirname(__DIR__, 2);
         $schemaDir = $projectDir . '/config/publication/schemas';
@@ -311,28 +324,17 @@ final class AdminControllerAccessTest extends TestCase
         $transitionResolver = new TransitionPolicyResolver();
         $schemaValidator = new JsonSchemaValidator($schemaDir);
         $catalogueGen = new CatalogueJsonGenerator($slugResolver, $idFactory, $transitionResolver, $schemaValidator, $baseUrl);
-        $renderer = new SafeContentRenderer();
-        $twig = new Environment(new FilesystemLoader($projectDir . '/templates'), ['strict_variables' => true]);
+        $schemaOrgGen = new SchemaOrgJsonLdGenerator($hydrator, $slugResolver, new SafeContentRenderer(), $baseUrl);
 
-        return new StaticBuildCoordinator(
+        return new ExportBundleCoordinator(
             publicationRepository: $this->createMock(ProgrammePublicationRepository::class),
             workflowManager: $this->createWorkflowManager(),
             catalogueGenerator: $catalogueGen,
-            llmsTxtGenerator: new \App\Publication\Generator\LlmsTxtGenerator($slugResolver, $baseUrl),
-            htmlStaticGenerator: new HtmlStaticGenerator(
-                twig: $twig,
-                snapshotHydrator: $hydrator,
-                slugResolver: $slugResolver,
-                transitionPolicyResolver: $transitionResolver,
-                contentRenderer: $renderer,
-                seoGenerator: new SeoMetadataGenerator($renderer, $baseUrl),
-                sitemapGenerator: new SitemapXmlGenerator($baseUrl),
-                robotsGenerator: new RobotsTxtGenerator($baseUrl, true, true),
-                publicBaseUrl: $baseUrl,
-                schemaDir: $schemaDir,
-                projectDir: $projectDir,
-            ),
-            integrityValidator: new StaticSiteIntegrityValidator(),
+            schemaOrgGenerator: $schemaOrgGen,
+            llmsTxtGenerator: new LlmsTxtGenerator($slugResolver, $baseUrl),
+            bundleValidator: new ExportBundleValidator($schemaValidator),
+            archivePublisher: new ArchiveExportPublisher(),
+            schemaDir: $schemaDir,
         );
     }
 
@@ -385,7 +387,7 @@ final class AdminControllerAccessTest extends TestCase
             firstAcademicYear: 2027,
             lastAcademicYear: null,
             transitionRules: [],
-            availableFormats: [PublicationFormat::JSON->value, PublicationFormat::HTML->value],
+            availableFormats: [PublicationFormat::JSON->value, PublicationFormat::SCHEMAORG->value],
             snapshot: $snapshot,
         );
         $pub->markGenerated([], null);

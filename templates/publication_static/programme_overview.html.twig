@@ -28,6 +28,9 @@
         {% if available_files['programme.json']|default(false) %}
             <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.json">programme.json</a></li>
         {% endif %}
+        {% if available_files['programme.schemaorg.jsonld']|default(false) %}
+            <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/programme.schemaorg.jsonld">programme.schemaorg.jsonld (Schema.org JSON-LD)</a></li>
+        {% endif %}
         {% if available_files['manifest.json']|default(false) %}
             <li><a href="{{ url_prefix }}/{{ dto.specialite.slug }}/{{ dto.specialite.version_annee }}/manifest.json">manifest.json</a></li>
         {% endif %}

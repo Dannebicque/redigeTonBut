@@ -71,7 +71,7 @@ final class JsonPublicationAndImmutabilityTest extends TestCase
             firstAcademicYear: $transition['first_academic_year'],
             lastAcademicYear: $transition['last_academic_year'],
             transitionRules: $transition['regles_transitoires'],
-            availableFormats: [PublicationFormat::JSON->value, PublicationFormat::HTML->value],
+            availableFormats: [PublicationFormat::JSON->value, PublicationFormat::SCHEMAORG->value],
             snapshot: $snapshot,
         );
 
@@ -102,8 +102,17 @@ final class JsonPublicationAndImmutabilityTest extends TestCase
         $catalogueGen->generate([$publication], $this->tempDir);
         self::assertFileExists($this->tempDir . '/catalogue.json');
 
-        $catalogueErrors = $validator->validateJsonString((string) file_get_contents($this->tempDir . '/catalogue.json'), 'catalogue.schema.json');
+        $catalogueRaw = (string) file_get_contents($this->tempDir . '/catalogue.json');
+        $catalogueErrors = $validator->validateJsonString($catalogueRaw, 'catalogue.schema.json');
         self::assertSame([], $catalogueErrors);
+
+        /** @var array<string, mixed> $catalogue */
+        $catalogue = json_decode($catalogueRaw, true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('/catalogue.schemaorg.jsonld', $catalogue['urls']['catalogue_schemaorg'] ?? null);
+        self::assertSame('/orebut-publications-bundle.zip', $catalogue['urls']['archive_zip'] ?? null);
+        self::assertArrayNotHasKey('url_html', $catalogue['specialites'][0]);
+        self::assertSame('/mmi/2021/programme.schemaorg.jsonld', $catalogue['specialites'][0]['versions'][0]['urls']['programme_schemaorg'] ?? null);
+        self::assertArrayNotHasKey('html', $catalogue['specialites'][0]['versions'][0]['urls']);
     }
 
     public function testCorruptedSnapshotThrowsOnDecodeAndListenerRefusesMutations(): void

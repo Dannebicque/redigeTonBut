@@ -6,18 +6,15 @@ namespace App\Publication\Generator;
 
 use App\Entity\Publication\ProgrammePublication;
 use App\Publication\Dto\PublishedProgrammeDto;
-use App\Publication\Enum\PublicationStatus;
 use App\Publication\Normalizer\SnapshotHydrator;
-use App\Publication\Normalizer\SpecialiteSlugResolver;
 use App\Publication\Service\SafeContentRenderer;
-use App\Publication\Service\TransitionPolicyResolver;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
 
 /**
- * Génère le site HTML5 statique, accessible (RGAA/AA), sans JavaScript requis,
- * avec maillage interne complet, données structurées JSON-LD et redirections d'alias.
+ * Génère les pages HTML5 d'aperçu et d'analyse privée (espace ADMIN/GT uniquement)
+ * à partir d'un snapshot immuable de publication.
  */
 final class HtmlStaticGenerator
 {
@@ -26,12 +23,8 @@ final class HtmlStaticGenerator
     public function __construct(
         private readonly Environment $twig,
         private readonly SnapshotHydrator $snapshotHydrator,
-        private readonly SpecialiteSlugResolver $slugResolver,
-        private readonly TransitionPolicyResolver $transitionPolicyResolver,
         private readonly SafeContentRenderer $contentRenderer,
         private readonly SeoMetadataGenerator $seoGenerator,
-        private readonly SitemapXmlGenerator $sitemapGenerator,
-        private readonly RobotsTxtGenerator $robotsGenerator,
         #[Autowire('%publication.public_base_url%')]
         private readonly string $publicBaseUrl,
         #[Autowire('%publication.schema_dir%')]
@@ -40,349 +33,6 @@ final class HtmlStaticGenerator
         private readonly string $projectDir,
     ) {
         $this->filesystem = new Filesystem();
-    }
-
-    /**
-     * Génère l'arborescence HTML complète du référentiel public statique.
-     *
-     * @param list<ProgrammePublication>                  $activePublications
-     * @param array<string, list<ProgrammePublication>>   $revisionsByVersionKey Clé "{departementId}:{annee}"
-     * @param list<ProgrammePublication>                  $withdrawnOnlyPublications Publications retirées sans révision active
-     *
-     * @return array{
-     *     html_files_count: int,
-     *     sitemap_entries: list<array{path: string, lastmod?: string, changefreq?: string, priority?: string}>,
-     *     alias_redirects: array<string, string>
-     * }
-     */
-    public function generateFullSite(
-        array $activePublications,
-        string $siteDir,
-        array $revisionsByVersionKey = [],
-        array $withdrawnOnlyPublications = [],
-        string $urlPrefix = '',
-        bool $generateGlobalFiles = true,
-        ?bool $hasLlmsTxt = null,
-    ): array {
-        $root = rtrim($siteDir, '/');
-        $this->filesystem->mkdir($root);
-        $this->copyAssetsAndSchemas($root);
-
-        $llmsAvailable = $hasLlmsTxt ?? is_file($root . '/llms.txt');
-        $sitemapEntries = [];
-        $aliasRedirects = [];
-        $htmlCount = 0;
-
-        // Regroupement des spécialités par primarySlug
-        $specialtiesMap = [];
-        $latestVersionByPrimarySlug = [];
-
-        foreach ($activePublications as $pub) {
-            $dept = $pub->getDepartement();
-            $primarySlug = $this->slugResolver->resolvePrimarySlug($dept);
-            $versionAnnee = $pub->getVersionAnnee();
-            $versionSlug = $pub->getSpecialiteSlug();
-
-            if (!isset($specialtiesMap[$primarySlug])) {
-                $specialtiesMap[$primarySlug] = [
-                    'primary_slug' => $primarySlug,
-                    'sigle' => $this->slugResolver->resolveVersionSigle($dept, 2027),
-                    'libelle' => (string) $dept->getLibelle(),
-                    'aliases' => $this->slugResolver->getAliases($dept),
-                    'departement' => $dept,
-                    'versions' => [],
-                    'latest_version' => null,
-                ];
-            }
-
-            $versionDir = $root . '/' . $versionSlug . '/' . $versionAnnee;
-            $versionInfo = [
-                'publication' => $pub,
-                'slug' => $versionSlug,
-                'version_annee' => $versionAnnee,
-                'sigle' => $this->slugResolver->resolveVersionSigle($dept, $versionAnnee),
-                'revision' => $pub->getRevision(),
-                'premiere_rentree' => $pub->getFirstAcademicYear(),
-                'derniere_rentree' => $pub->getLastAcademicYear(),
-                'regulatory_reference' => $pub->getRegulatoryReference(),
-                'has_markdown' => is_file($versionDir . '/programme.md'),
-                'is_latest' => false,
-            ];
-
-            $specialtiesMap[$primarySlug]['versions'][] = $versionInfo;
-            if (($latestVersionByPrimarySlug[$primarySlug]['annee'] ?? 0) < $versionAnnee) {
-                $latestVersionByPrimarySlug[$primarySlug] = [
-                    'annee' => $versionAnnee,
-                    'slug' => $versionSlug,
-                ];
-            }
-        }
-
-        // Tri des spécialités et marquage de la version la plus récente
-        uasort($specialtiesMap, static fn (array $a, array $b): int => strcmp($a['sigle'], $b['sigle']));
-        foreach ($specialtiesMap as $pSlug => &$specData) {
-            usort($specData['versions'], static fn (array $a, array $b): int => $b['version_annee'] <=> $a['version_annee']);
-            $latestAnnee = $latestVersionByPrimarySlug[$pSlug]['annee'] ?? null;
-            foreach ($specData['versions'] as &$ver) {
-                if ($ver['version_annee'] === $latestAnnee) {
-                    $ver['is_latest'] = true;
-                    $specData['latest_version'] = $ver;
-                }
-            }
-            unset($ver);
-        }
-        unset($specData);
-
-        $specialtiesList = array_values($specialtiesMap);
-        $transitionMatrix = array_map(
-            static fn (array $row): array => [
-                'rentree' => $row['academic_year'],
-                'but1' => $row['but1'],
-                'but2' => $row['but2'],
-                'but3' => $row['but3'],
-            ],
-            $this->transitionPolicyResolver->getMatrix()
-        );
-
-        // 1. Page d'accueil /index.html
-        $homeTitle = 'Accueil';
-        $homeDesc = 'Référentiel public ouvert et versionné des programmes nationaux du Bachelor Universitaire de Technologie (B.U.T.).';
-        $homeCrumbs = [['label' => 'Accueil', 'url' => '/']];
-        $this->dumpHtml($root . '/index.html', $this->twig->render('publication_static/home.html.twig', [
-            'page_title' => $homeTitle,
-            'page_description' => $homeDesc,
-            'canonical_url' => $this->canonical('/'),
-            'url_prefix' => $urlPrefix,
-            'active_nav' => 'home',
-            'breadcrumbs' => [],
-            'has_llms_txt' => $llmsAvailable,
-            'specialites' => $specialtiesList,
-            'programmes_count' => count($activePublications),
-            'transition_matrix' => $transitionMatrix,
-            'json_ld' => $this->seoGenerator->encodeJsonLd(
-                $this->seoGenerator->forHubPage('/', $homeTitle, $homeDesc, $homeCrumbs, true)
-            ),
-        ]));
-        ++$htmlCount;
-        $sitemapEntries[] = ['path' => '/', 'changefreq' => 'weekly', 'priority' => '1.0'];
-
-        // 2. Catalogue /specialites/index.html
-        $specTitle = 'Spécialités du B.U.T.';
-        $specDesc = 'Liste complète des spécialités et versions publiées des programmes nationaux du B.U.T.';
-        $specCrumbs = [
-            ['label' => 'Accueil', 'url' => '/'],
-            ['label' => 'Spécialités', 'url' => '/specialites/'],
-        ];
-        $this->dumpHtml($root . '/specialites/index.html', $this->twig->render('publication_static/specialites.html.twig', [
-            'page_title' => $specTitle,
-            'page_description' => $specDesc,
-            'canonical_url' => $this->canonical('/specialites/'),
-            'url_prefix' => $urlPrefix,
-            'active_nav' => 'specialites',
-            'breadcrumbs' => $specCrumbs,
-            'has_llms_txt' => $llmsAvailable,
-            'specialites' => $specialtiesList,
-            'json_ld' => $this->seoGenerator->encodeJsonLd(
-                $this->seoGenerator->forHubPage('/specialites/', $specTitle, $specDesc, $specCrumbs, true)
-            ),
-        ]));
-        ++$htmlCount;
-        $sitemapEntries[] = ['path' => '/specialites/', 'changefreq' => 'weekly', 'priority' => '0.9'];
-
-        // 3. Documentation /documentation/index.html
-        $docTitle = 'Documentation du référentiel';
-        $docDesc = 'Documentation technique, formats ouverts, identifiants URN et gestion de la transition 2021–2027.';
-        $docCrumbs = [
-            ['label' => 'Accueil', 'url' => '/'],
-            ['label' => 'Documentation', 'url' => '/documentation/'],
-        ];
-        $this->dumpHtml($root . '/documentation/index.html', $this->twig->render('publication_static/documentation.html.twig', [
-            'page_title' => $docTitle,
-            'page_description' => $docDesc,
-            'canonical_url' => $this->canonical('/documentation/'),
-            'url_prefix' => $urlPrefix,
-            'active_nav' => 'documentation',
-            'breadcrumbs' => $docCrumbs,
-            'has_llms_txt' => $llmsAvailable,
-            'json_ld' => $this->seoGenerator->encodeJsonLd(
-                $this->seoGenerator->forHubPage('/documentation/', $docTitle, $docDesc, $docCrumbs)
-            ),
-        ]));
-        ++$htmlCount;
-        $sitemapEntries[] = ['path' => '/documentation/', 'changefreq' => 'monthly', 'priority' => '0.7'];
-
-        // 4. Schémas JSON /schemas/index.html
-        $schemasTitle = 'Schémas JSON Schema';
-        $schemasDesc = 'Schémas JSON Schema Draft-07 utilisés pour valider les exports ouverts du référentiel ORéBUT.';
-        $schemasCrumbs = [
-            ['label' => 'Accueil', 'url' => '/'],
-            ['label' => 'Schémas JSON', 'url' => '/schemas/'],
-        ];
-        $schemasMeta = [
-            [
-                'filename' => 'programme.schema.json',
-                'version' => PublishedProgrammeDto::SCHEMA_VERSION,
-                'description' => 'Schéma complet d\'une version de programme national (compétences, parcours, semestres, ressources, SAÉ).',
-            ],
-            [
-                'filename' => 'catalogue.schema.json',
-                'version' => PublishedProgrammeDto::SCHEMA_VERSION,
-                'description' => 'Schéma de l\'index global des spécialités et versions disponibles (/catalogue.json).',
-            ],
-            [
-                'filename' => 'manifest.schema.json',
-                'version' => PublishedProgrammeDto::SCHEMA_VERSION,
-                'description' => 'Schéma du manifeste d\'intégrité SHA-256 et de traçabilité d\'une révision (/slug/annee/manifest.json).',
-            ],
-        ];
-        $this->dumpHtml($root . '/schemas/index.html', $this->twig->render('publication_static/schemas.html.twig', [
-            'page_title' => $schemasTitle,
-            'page_description' => $schemasDesc,
-            'canonical_url' => $this->canonical('/schemas/'),
-            'url_prefix' => $urlPrefix,
-            'active_nav' => 'schemas',
-            'breadcrumbs' => $schemasCrumbs,
-            'has_llms_txt' => $llmsAvailable,
-            'schemas' => $schemasMeta,
-            'json_ld' => $this->seoGenerator->encodeJsonLd(
-                $this->seoGenerator->forHubPage('/schemas/', $schemasTitle, $schemasDesc, $schemasCrumbs)
-            ),
-        ]));
-        ++$htmlCount;
-        $sitemapEntries[] = ['path' => '/schemas/', 'changefreq' => 'monthly', 'priority' => '0.6'];
-
-        // 5. Pages spécialités + alias de spécialités
-        foreach ($specialtiesList as $spec) {
-            $pSlug = $spec['primary_slug'];
-            $hubPath = '/' . $pSlug . '/';
-            $hubTitle = sprintf('B.U.T. %s — %s', $spec['sigle'], $spec['libelle']);
-            $hubDesc = sprintf('Programmes nationaux du B.U.T. %s (%s) et versions disponibles.', $spec['libelle'], $spec['sigle']);
-            $hubCrumbs = [
-                ['label' => 'Accueil', 'url' => '/'],
-                ['label' => 'Spécialités', 'url' => '/specialites/'],
-                ['label' => $spec['sigle'], 'url' => $hubPath],
-            ];
-
-            $this->dumpHtml($root . '/' . $pSlug . '/index.html', $this->twig->render('publication_static/specialite_hub.html.twig', [
-                'page_title' => $hubTitle,
-                'page_description' => $hubDesc,
-                'canonical_url' => $this->canonical($hubPath),
-                'url_prefix' => $urlPrefix,
-                'active_nav' => 'specialites',
-                'breadcrumbs' => $hubCrumbs,
-                'has_llms_txt' => $llmsAvailable,
-                'specialite' => $spec,
-                'json_ld' => $this->seoGenerator->encodeJsonLd(
-                    $this->seoGenerator->forHubPage($hubPath, $hubTitle, $hubDesc, $hubCrumbs)
-                ),
-            ]));
-            ++$htmlCount;
-            $sitemapEntries[] = ['path' => $hubPath, 'changefreq' => 'monthly', 'priority' => '0.85'];
-
-            foreach ($spec['aliases'] as $aliasSlug) {
-                if ($aliasSlug === $pSlug) {
-                    continue;
-                }
-                $aliasPath = '/' . $aliasSlug . '/';
-                $aliasRedirects[$aliasPath] = $hubPath;
-                $this->writeRedirectPage(
-                    filePath: $root . '/' . $aliasSlug . '/index.html',
-                    targetRelativeUrl: $hubPath,
-                    title: sprintf('Redirection — B.U.T. %s', $spec['sigle']),
-                    message: sprintf('Le slug « %s » correspond à la spécialité %s.', $aliasSlug, $hubTitle),
-                    urlPrefix: $urlPrefix
-                );
-                ++$htmlCount;
-            }
-        }
-
-        // 6. Pages détaillées par version active + alias par version + révisions archivées
-        foreach ($activePublications as $pub) {
-            $dept = $pub->getDepartement();
-            $primarySlug = $this->slugResolver->resolvePrimarySlug($dept);
-            $latestInfo = $latestVersionByPrimarySlug[$primarySlug] ?? ['annee' => $pub->getVersionAnnee(), 'slug' => $pub->getSpecialiteSlug()];
-            $isLatest = $pub->getVersionAnnee() === $latestInfo['annee'];
-
-            $versionKey = (int) $dept->getId() . ':' . $pub->getVersionAnnee();
-            $revs = $revisionsByVersionKey[$versionKey] ?? [];
-
-            $res = $this->generateProgrammeHtmlPages(
-                publication: $pub,
-                siteDir: $root,
-                options: [
-                    'url_prefix' => $urlPrefix,
-                    'has_llms_txt' => $llmsAvailable,
-                    'is_preview' => false,
-                    'is_latest_for_specialite' => $isLatest,
-                    'latest_version_annee' => $latestInfo['annee'],
-                    'latest_version_url' => $latestInfo['slug'] . '/' . $latestInfo['annee'] . '/',
-                    'previous_revisions' => $revs,
-                ]
-            );
-            $htmlCount += $res['html_files_count'];
-            $sitemapEntries = [...$sitemapEntries, ...$res['sitemap_entries']];
-
-            // Alias de version (ex: /mlt/2021/ -> /glt/2021/ et /glt/2027/ -> /mlt/2027/)
-            $canonicalVersionPath = sprintf('/%s/%d/', $pub->getSpecialiteSlug(), $pub->getVersionAnnee());
-            foreach ($this->slugResolver->getAliases($dept, $pub->getVersionAnnee()) as $aliasSlug) {
-                if ($aliasSlug === $pub->getSpecialiteSlug()) {
-                    continue;
-                }
-                $aliasVersionPath = sprintf('/%s/%d/', $aliasSlug, $pub->getVersionAnnee());
-                $aliasRedirects[$aliasVersionPath] = $canonicalVersionPath;
-                $this->writeRedirectPage(
-                    filePath: $root . '/' . $aliasSlug . '/' . $pub->getVersionAnnee() . '/index.html',
-                    targetRelativeUrl: $canonicalVersionPath,
-                    title: sprintf('Redirection — %s PN %d', $this->slugResolver->resolveVersionSigle($dept, $pub->getVersionAnnee()), $pub->getVersionAnnee()),
-                    message: sprintf('La version %d de cette spécialité est accessible à l\'adresse canonique ci-dessous.', $pub->getVersionAnnee()),
-                    urlPrefix: $urlPrefix
-                );
-                ++$htmlCount;
-            }
-        }
-
-        // 7. Notices de retrait (pour les versions retirées sans autre révision active)
-        foreach ($withdrawnOnlyPublications as $withdrawn) {
-            $dept = $withdrawn->getDepartement();
-            $primarySlug = $this->slugResolver->resolvePrimarySlug($dept);
-            $versionSlug = $withdrawn->getSpecialiteSlug();
-            $versionAnnee = $withdrawn->getVersionAnnee();
-            $sigle = $this->slugResolver->resolveVersionSigle($dept, $versionAnnee);
-            $pagePath = sprintf('/%s/%d/', $versionSlug, $versionAnnee);
-
-            $this->dumpHtml($root . '/' . $versionSlug . '/' . $versionAnnee . '/index.html', $this->twig->render('publication_static/programme_withdrawn.html.twig', [
-                'page_title' => sprintf('Publication retirée — %s %d', $sigle, $versionAnnee),
-                'page_description' => sprintf('Notice de retrait de la publication %s %d.', $sigle, $versionAnnee),
-                'canonical_url' => $this->canonical($pagePath),
-                'robots_meta' => 'noindex, nofollow',
-                'url_prefix' => $urlPrefix,
-                'active_nav' => 'specialites',
-                'breadcrumbs' => [
-                    ['label' => 'Accueil', 'url' => '/'],
-                    ['label' => 'Spécialités', 'url' => '/specialites/'],
-                    ['label' => $sigle . ' ' . $versionAnnee, 'url' => $pagePath],
-                ],
-                'has_llms_txt' => $llmsAvailable,
-                'specialite_sigle' => $sigle,
-                'version_annee' => $versionAnnee,
-                'revision' => $withdrawn->getRevision(),
-                'withdrawn_at' => $withdrawn->getWithdrawnAt()?->format('d/m/Y H:i'),
-                'withdrawal_reason' => $withdrawn->getWithdrawalReason(),
-                'primary_slug' => isset($specialtiesMap[$primarySlug]) ? $primarySlug : 'specialites',
-            ]));
-            ++$htmlCount;
-        }
-
-        if ($generateGlobalFiles) {
-            $this->sitemapGenerator->write($root, $sitemapEntries);
-            $this->robotsGenerator->write($root);
-        }
-
-        return [
-            'html_files_count' => $htmlCount,
-            'sitemap_entries' => $sitemapEntries,
-            'alias_redirects' => $aliasRedirects,
-        ];
     }
 
     /**
@@ -403,7 +53,7 @@ final class HtmlStaticGenerator
         $root = rtrim($siteDir, '/');
         $urlPrefix = (string) ($options['url_prefix'] ?? '');
         $hasLlmsTxt = (bool) ($options['has_llms_txt'] ?? is_file($root . '/llms.txt'));
-        $isPreview = (bool) ($options['is_preview'] ?? false);
+        $isPreview = (bool) ($options['is_preview'] ?? true);
         $isLatest = (bool) ($options['is_latest_for_specialite'] ?? true);
         $latestAnnee = (int) ($options['latest_version_annee'] ?? $publication->getVersionAnnee());
         $latestUrl = (string) ($options['latest_version_url'] ?? ($publication->getSpecialiteSlug() . '/' . $publication->getVersionAnnee() . '/'));
@@ -426,7 +76,6 @@ final class HtmlStaticGenerator
         };
 
         $slug = (string) ($dto->specialite['slug'] ?? $publication->getSpecialiteSlug());
-        $primarySlug = (string) ($dto->specialite['primary_slug'] ?? $this->slugResolver->resolvePrimarySlug($publication->getDepartement()));
         $annee = (int) ($dto->specialite['version_annee'] ?? $publication->getVersionAnnee());
         $sigle = (string) ($dto->specialite['sigle'] ?? '');
         $libelle = (string) ($dto->specialite['libelle'] ?? '');
@@ -436,7 +85,7 @@ final class HtmlStaticGenerator
         $this->filesystem->mkdir($versionDir);
 
         $lastMod = ($publication->getPublishedAt() ?? $publication->getGeneratedAt())->format('Y-m-d');
-        $robotsMeta = $isPreview ? 'noindex, nofollow' : null;
+        $robotsMeta = 'noindex, nofollow';
         $priorityVersion = $isLatest ? '0.9' : '0.5';
         $priorityChild = $isLatest ? '0.7' : '0.4';
 
@@ -444,6 +93,7 @@ final class HtmlStaticGenerator
         $zipName = sprintf('programme-%s-%d.zip', $slug, $annee);
         $availableFiles = [
             'programme.json' => is_file($versionDir . '/programme.json'),
+            'programme.schemaorg.jsonld' => is_file($versionDir . '/programme.schemaorg.jsonld'),
             'manifest.json' => is_file($versionDir . '/manifest.json'),
             'competences.json' => is_file($versionDir . '/competences.json'),
             'parcours.json' => is_file($versionDir . '/parcours.json'),
@@ -538,12 +188,8 @@ final class HtmlStaticGenerator
             }
         }
 
-        $specHubUrl = is_file($root . '/' . $primarySlug . '/index.html') ? '/' . $primarySlug . '/' : '/specialites/';
         $baseCrumbs = [
-            ['label' => 'Accueil', 'url' => '/'],
-            ['label' => 'Spécialités', 'url' => '/specialites/'],
-            ['label' => $sigle, 'url' => $specHubUrl],
-            ['label' => 'PN ' . $annee, 'url' => $versionBasePath . '/'],
+            ['label' => $sigle . ' — PN ' . $annee, 'url' => $versionBasePath . '/'],
         ];
 
         $htmlCount = 0;
@@ -921,23 +567,6 @@ final class HtmlStaticGenerator
                 $this->filesystem->copy($src, $root . '/schemas/' . $schemaFile, true);
             }
         }
-    }
-
-    private function writeRedirectPage(
-        string $filePath,
-        string $targetRelativeUrl,
-        string $title,
-        string $message,
-        string $urlPrefix,
-    ): void {
-        $this->dumpHtml($filePath, $this->twig->render('publication_static/redirect.html.twig', [
-            'page_title' => $title,
-            'page_description' => $message,
-            'canonical_url' => $this->canonical($targetRelativeUrl),
-            'target_relative_url' => $targetRelativeUrl,
-            'message' => $message,
-            'url_prefix' => $urlPrefix,
-        ]));
     }
 
     private function dumpHtml(string $filePath, string $content): void

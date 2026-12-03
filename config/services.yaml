@@ -14,11 +14,8 @@ parameters:
     publication.default_base_url: 'https://programmes.iut.fr'
     publication.public_base_url: '%env(default:publication.default_base_url:PUBLICATION_PUBLIC_BASE_URL)%'
     publication.storage_dir: '%kernel.project_dir%/var/publications'
-    publication.default_public_dir: '%kernel.project_dir%/var/publications/public_site'
-    publication.public_dir: '%env(default:publication.default_public_dir:PUBLICATION_PUBLIC_DIR)%'
-    publication.default_allow_ai: true
-    publication.robots.allow_ai_training: '%env(bool:default:publication.default_allow_ai:PUBLICATION_ROBOTS_ALLOW_AI_TRAINING)%'
-    publication.robots.allow_ai_retrieval: '%env(bool:default:publication.default_allow_ai:PUBLICATION_ROBOTS_ALLOW_AI_RETRIEVAL)%'
+    publication.default_export_dir: '%kernel.project_dir%/var/publications/exports'
+    publication.export_dir: '%env(default:publication.default_export_dir:PUBLICATION_EXPORT_DIR)%'
     publication.schema_dir: '%kernel.project_dir%/config/publication/schemas'
 
 services:

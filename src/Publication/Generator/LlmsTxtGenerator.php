@@ -48,7 +48,7 @@ final class LlmsTxtGenerator
         $lines = [
             '# Référentiel ouvert des programmes nationaux du B.U.T. (ORéBUT)',
             '',
-            '> Référentiel public statique et versionné des programmes nationaux des spécialités de Bachelor Universitaire de Technologie (B.U.T.), produit à partir des données structurées validées dans ORéBUT (hors adaptations locales des IUT).',
+            '> Export officiel structuré et versionné des programmes nationaux des spécialités de Bachelor Universitaire de Technologie (B.U.T.), produit à partir des données validées dans ORéBUT (hors adaptations locales des IUT).',
             '',
             '## Règles d\'interprétation et transition 2021 / 2027',
             '- À la rentrée de septembre 2027, la 1re année (BUT1) bascule sur le programme national 2027 tandis que BUT2 et BUT3 poursuivent le programme national 2021.',
@@ -57,11 +57,10 @@ final class LlmsTxtGenerator
             '- Seul le texte publié au BOESR / Journal officiel fait foi sur le plan réglementaire.',
             '',
             '## Points d\'entrée globaux',
-            sprintf('- [Accueil du référentiel](%s/) : présentation générale et matrice de transition', $baseUrl),
-            sprintf('- [Catalogue des spécialités HTML](%s/specialites/) : index navigable de toutes les spécialités', $baseUrl),
-            sprintf('- [Catalogue JSON global](%s/catalogue.json) : index machine-readable des spécialités et versions', $baseUrl),
-            sprintf('- [Schémas JSON Schema](%s/schemas/) : validation des exports JSON', $baseUrl),
-            sprintf('- [Documentation](%s/documentation/) : formats, URN et politique d\'archivage', $baseUrl),
+            sprintf('- [Catalogue JSON global](%s/catalogue.json) : index machine-readable des spécialités, versions et URLs d\'exports', $baseUrl),
+            sprintf('- [Catalogue Schema.org JSON-LD](%s/catalogue.schemaorg.jsonld) : graphe sémantique DataCatalog / Dataset / EducationalOccupationalProgram', $baseUrl),
+            sprintf('- [Archive ZIP complète](%s/orebut-publications-bundle.zip) : bundle complet des fichiers officiels publiés', $baseUrl),
+            sprintf('- [Schémas JSON Schema](%s/schemas/programme.schema.json) : validation des exports JSON (programme, catalogue, manifest)', $baseUrl),
             '',
             '## Programmes nationaux par spécialité',
         ];
@@ -74,7 +73,6 @@ final class LlmsTxtGenerator
             $aliasNote = $spec['aliases'] !== [] ? sprintf(' (alias : %s)', implode(', ', $spec['aliases'])) : '';
             $lines[] = '';
             $lines[] = sprintf('### B.U.T. %s — %s%s', $spec['sigle'], $spec['libelle'], $aliasNote);
-            $lines[] = sprintf('- Hub spécialité : %s/%s/', $baseUrl, $primarySlug);
 
             foreach ($versions as $pub) {
                 $vSlug = $pub->getSpecialiteSlug();
@@ -86,13 +84,20 @@ final class LlmsTxtGenerator
                     ? sprintf('rentrées %d à %d', $pub->getFirstAcademicYear(), $pub->getLastAcademicYear())
                     : sprintf('à partir de la rentrée %d', $pub->getFirstAcademicYear());
 
+                $formats = $pub->getAvailableFormats();
                 $links = [
-                    sprintf('[HTML](%s/%s/%d/)', $baseUrl, $vSlug, $vAnnee),
                     sprintf('[JSON](%s/%s/%d/programme.json)', $baseUrl, $vSlug, $vAnnee),
                 ];
-                if (in_array(PublicationFormat::MARKDOWN->value, $pub->getAvailableFormats(), true)) {
+                if (in_array(PublicationFormat::SCHEMAORG->value, $formats, true)) {
+                    $links[] = sprintf('[Schema.org JSON-LD](%s/%s/%d/programme.schemaorg.jsonld)', $baseUrl, $vSlug, $vAnnee);
+                }
+                if (in_array(PublicationFormat::MARKDOWN->value, $formats, true)) {
                     $links[] = sprintf('[Markdown](%s/%s/%d/programme.md)', $baseUrl, $vSlug, $vAnnee);
                 }
+                if ($pub->getPdfRelativePath() !== null && in_array(PublicationFormat::PDF->value, $formats, true)) {
+                    $links[] = sprintf('[PDF](%s/%s/%d/programme.pdf)', $baseUrl, $vSlug, $vAnnee);
+                }
+                $links[] = sprintf('[ZIP](%s/%s/%d/programme-%s-%d.zip)', $baseUrl, $vSlug, $vAnnee, $vSlug, $vAnnee);
 
                 $lines[] = sprintf(
                     '- **PN %d (%s, r%d)** — %s, %s : %s',

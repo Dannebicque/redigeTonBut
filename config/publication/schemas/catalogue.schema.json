@@ -26,6 +26,15 @@
         "public_base_url": { "type": "string" }
       }
     },
+    "urls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "catalogue_json": { "type": "string" },
+        "catalogue_schemaorg": { "type": "string" },
+        "archive_zip": { "type": ["string", "null"] }
+      }
+    },
     "transition_policy": {
       "type": "object",
       "additionalProperties": false,
@@ -62,7 +71,6 @@
           "numero_annexe",
           "type_departement",
           "type_structure",
-          "url_html",
           "versions"
         ],
         "properties": {
@@ -77,7 +85,7 @@
           "numero_annexe": { "type": "integer" },
           "type_departement": { "type": "string", "enum": ["secondaire", "tertiaire"] },
           "type_structure": { "type": "string", "enum": ["type1", "type2", "type3"] },
-          "url_html": { "type": "string" },
+          "url_html": { "type": ["string", "null"] },
           "versions": {
             "type": "array",
             "items": {
@@ -118,7 +126,7 @@
                 "published_at": { "type": ["string", "null"] },
                 "formats": {
                   "type": "array",
-                  "items": { "type": "string", "enum": ["json", "html", "markdown", "pdf"] }
+                  "items": { "type": "string", "enum": ["json", "schemaorg", "markdown", "pdf", "html"] }
                 },
                 "urls": {
                   "type": "object",
@@ -128,6 +136,7 @@
                     "html": { "type": ["string", "null"] },
                     "manifest": { "type": "string" },
                     "programme_json": { "type": "string" },
+                    "programme_schemaorg": { "type": ["string", "null"] },
                     "programme_markdown": { "type": ["string", "null"] },
                     "programme_pdf": { "type": ["string", "null"] },
                     "archive_zip": { "type": ["string", "null"] }

@@ -27,17 +27,16 @@ use App\Publication\Enum\PublicationFormat;
 use App\Publication\Generator\CatalogueJsonGenerator;
 use App\Publication\Generator\HtmlStaticGenerator;
 use App\Publication\Generator\JsonPublicationGenerator;
-use App\Publication\Generator\RobotsTxtGenerator;
+use App\Publication\Generator\SchemaOrgJsonLdGenerator;
 use App\Publication\Generator\SeoMetadataGenerator;
-use App\Publication\Generator\SitemapXmlGenerator;
 use App\Publication\Normalizer\ProgrammeSnapshotNormalizer;
 use App\Publication\Normalizer\SnapshotHydrator;
 use App\Publication\Normalizer\SpecialiteSlugResolver;
 use App\Publication\Normalizer\StableIdentifierFactory;
 use App\Publication\Service\SafeContentRenderer;
 use App\Publication\Service\TransitionPolicyResolver;
+use App\Publication\Validator\ExportBundleValidator;
 use App\Publication\Validator\JsonSchemaValidator;
-use App\Publication\Validator\StaticSiteIntegrityValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
@@ -72,20 +71,7 @@ final class HtmlStaticSiteGeneratorTest extends TestCase
         self::assertStringNotContainsString('javascript:', $rendered);
     }
 
-    public function testRobotsTxtReflectsConfigurableAiPolicies(): void
-    {
-        $permissive = (new RobotsTxtGenerator('https://programmes.iut.fr', true, true))->buildContent();
-        self::assertStringContainsString("User-agent: GPTBot\nAllow: /", $permissive);
-        self::assertStringContainsString("User-agent: OAI-SearchBot\nAllow: /", $permissive);
-        self::assertStringContainsString('Sitemap: https://programmes.iut.fr/sitemap.xml', $permissive);
-
-        $noTraining = (new RobotsTxtGenerator('https://programmes.iut.fr', true, false))->buildContent();
-        self::assertStringContainsString("User-agent: OAI-SearchBot\nAllow: /", $noTraining);
-        self::assertStringContainsString("User-agent: GPTBot\nDisallow: /", $noTraining);
-        self::assertStringContainsString("User-agent: ClaudeBot\nDisallow: /", $noTraining);
-    }
-
-    public function testFullStaticHtmlBuildPassesIntegrityValidatorWithAliasesAndJsonLd(): void
+    public function testPrivateAdminPreviewHtmlBuildPassesExportBundleValidator(): void
     {
         $projectDir = dirname(__DIR__, 2);
         $schemaDir = $projectDir . '/config/publication/schemas';
@@ -100,56 +86,51 @@ final class HtmlStaticSiteGeneratorTest extends TestCase
         $jsonGen = new JsonPublicationGenerator($hydrator, $slugResolver, $schemaValidator, $baseUrl);
         $catalogueGen = new CatalogueJsonGenerator($slugResolver, $idFactory, $transitionResolver, $schemaValidator, $baseUrl);
         $renderer = new SafeContentRenderer();
+        $schemaOrgGen = new SchemaOrgJsonLdGenerator($hydrator, $slugResolver, $renderer, $baseUrl);
         $seoGen = new SeoMetadataGenerator($renderer, $baseUrl);
-        $sitemapGen = new SitemapXmlGenerator($baseUrl);
-        $robotsGen = new RobotsTxtGenerator($baseUrl, true, true);
         $twig = new Environment(new FilesystemLoader($projectDir . '/templates'), ['strict_variables' => true]);
 
         $htmlGen = new HtmlStaticGenerator(
             twig: $twig,
             snapshotHydrator: $hydrator,
-            slugResolver: $slugResolver,
-            transitionPolicyResolver: $transitionResolver,
             contentRenderer: $renderer,
             seoGenerator: $seoGen,
-            sitemapGenerator: $sitemapGen,
-            robotsGenerator: $robotsGen,
             publicBaseUrl: $baseUrl,
             schemaDir: $schemaDir,
             projectDir: $projectDir,
         );
 
-        $pub2021 = $this->createPublication('MLT', 'Management de la Logistique et des Transports', 2021, $normalizer, $slugResolver, $transitionResolver);
         $pub2027 = $this->createPublication('MLT', 'Management de la Logistique et des Transports', 2027, $normalizer, $slugResolver, $transitionResolver);
+        $versionDir = sprintf('%s/%s/%d', $this->tempDir, $pub2027->getSpecialiteSlug(), $pub2027->getVersionAnnee());
 
-        // JSON d'abord (comme dans le pipeline de build complet) pour que les liens de téléchargement soient détectés
-        foreach ([$pub2021, $pub2027] as $pub) {
-            $versionDir = sprintf('%s/%s/%d', $this->tempDir, $pub->getSpecialiteSlug(), $pub->getVersionAnnee());
-            $res = $jsonGen->generateProgrammeJsonFiles($pub, $versionDir);
-            $pub->setFilesChecksums($res['checksums']);
-            $pub->setManifestSha256($res['manifest_sha256']);
-        }
-        $catalogueGen->generate([$pub2021, $pub2027], $this->tempDir);
+        $jsonRes = $jsonGen->generateProgrammeJsonFiles($pub2027, $versionDir);
+        $schemaOrgArtefact = $schemaOrgGen->generateProgramme($pub2027, $versionDir);
+        $manifestSha = $jsonGen->writeManifest($pub2027, $versionDir, [...$jsonRes['artefacts'], $schemaOrgArtefact]);
+        $checksums = $jsonRes['checksums'];
+        $checksums[$schemaOrgArtefact['path']] = $schemaOrgArtefact['sha256'];
+        $checksums['manifest.json'] = $manifestSha;
+        $pub2027->setFilesChecksums($checksums);
+        $pub2027->setManifestSha256($manifestSha);
 
-        $result = $htmlGen->generateFullSite([$pub2021, $pub2027], $this->tempDir);
+        $catalogueGen->generate([$pub2027], $this->tempDir);
+        $schemaOrgGen->generateCatalogue([$pub2027], $this->tempDir);
 
-        self::assertGreaterThan(15, $result['html_files_count']);
-        self::assertSame('/mlt/', $result['alias_redirects']['/glt/']);
-        self::assertSame('/glt/2021/', $result['alias_redirects']['/mlt/2021/']);
-        self::assertSame('/mlt/2027/', $result['alias_redirects']['/glt/2027/']);
+        $result = $htmlGen->generateProgrammeHtmlPages($pub2027, $this->tempDir, [
+            'url_prefix' => '/administration/publication/uuid/preview',
+            'is_preview' => true,
+        ]);
 
-        // Validation d'intégrité complète (DOM, JSON-LD, liens cassés, marqueurs privés)
-        $integrityValidator = new StaticSiteIntegrityValidator();
-        $errors = $integrityValidator->validate($this->tempDir);
-        self::assertSame([], $errors);
+        self::assertGreaterThan(5, $result['html_files_count']);
 
-        // Vérification spécifique du contenu HTML généré
-        $overview2021 = (string) file_get_contents($this->tempDir . '/glt/2021/index.html');
-        self::assertStringContainsString('EducationalOccupationalProgram', $overview2021);
-        self::assertStringContainsString('Version antérieure / en extinction', $overview2021);
-        self::assertStringContainsString('/mlt/2027/', $overview2021);
-        self::assertStringNotContainsString('alert(', $overview2021);
-        self::assertStringNotContainsString('SECRET_COMMENTAIRE_PRIVE', $overview2021);
+        $bundleValidator = new ExportBundleValidator($schemaValidator);
+        self::assertSame([], $bundleValidator->validate($this->tempDir));
+
+        $overview2027 = (string) file_get_contents($this->tempDir . '/mlt/2027/index.html');
+        self::assertStringContainsString('noindex, nofollow', $overview2027);
+        self::assertStringContainsString('programme.schemaorg.jsonld', $overview2027);
+        self::assertStringContainsString('EducationalOccupationalProgram', $overview2027);
+        self::assertStringNotContainsString('alert(', $overview2027);
+        self::assertStringNotContainsString('SECRET_COMMENTAIRE_PRIVE', $overview2027);
 
         $ressourceHtml = (string) file_get_contents($this->tempDir . '/mlt/2027/ressources/s1-r1.01.html');
         self::assertStringContainsString('"@type":"Course"', $ressourceHtml);
@@ -157,38 +138,32 @@ final class HtmlStaticSiteGeneratorTest extends TestCase
         self::assertStringNotContainsString('R1.99', $ressourceHtml);
     }
 
-    public function testStaticSiteIntegrityValidatorDetectsRgaaViolations(): void
+    public function testExportBundleValidatorDetectsMissingFilesInvalidJsonLdAndLeaks(): void
     {
-        $badSiteDir = $this->tempDir . '/bad_site';
+        $projectDir = dirname(__DIR__, 2);
+        $schemaValidator = new JsonSchemaValidator($projectDir . '/config/publication/schemas');
+        $validator = new ExportBundleValidator($schemaValidator);
+
+        $badDir = $this->tempDir . '/bad_bundle';
         $fs = new Filesystem();
-        $fs->mkdir([$badSiteDir . '/specialites', $badSiteDir . '/documentation', $badSiteDir . '/schemas', $badSiteDir . '/assets']);
+        $fs->mkdir([$badDir . '/schemas', $badDir . '/mmi/2027']);
 
-        foreach (['specialites/index.html', 'documentation/index.html', 'schemas/index.html'] as $stub) {
-            file_put_contents(
-                $badSiteDir . '/' . $stub,
-                '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Stub</title><meta name="description" content="Stub"><link rel="canonical" href="https://programmes.iut.fr/' . $stub . '"></head><body><nav><a href="/">Accueil</a></nav><main><h1>Stub</h1></main></body></html>'
-            );
+        file_put_contents($badDir . '/catalogue.json', '{}');
+        file_put_contents($badDir . '/catalogue.schemaorg.jsonld', '{"@context":"https://example.org","@graph":[]}');
+        file_put_contents($badDir . '/mmi/2027/programme.md', "Contenu avec SECRET_COMMENTAIRE_PRIVE\n");
+
+        foreach (['programme.schema.json', 'catalogue.schema.json', 'manifest.schema.json'] as $schemaFile) {
+            $fs->copy($projectDir . '/config/publication/schemas/' . $schemaFile, $badDir . '/schemas/' . $schemaFile);
         }
-        file_put_contents($badSiteDir . '/robots.txt', "User-agent: *\nAllow: /\n");
-        file_put_contents($badSiteDir . '/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
-        file_put_contents($badSiteDir . '/catalogue.json', '{}');
-        file_put_contents($badSiteDir . '/assets/publication.css', 'body{}');
 
-        // Page d'accueil intentionnellement non conforme RGAA
-        file_put_contents(
-            $badSiteDir . '/index.html',
-            '<!DOCTYPE html><html><head><title>Accueil</title><meta name="description" content="Desc"><link rel="canonical" href="https://programmes.iut.fr/"></head><body><nav><a href="/">Accueil</a></nav><main><h1>Un</h1><h3>Saut</h3><img src="/assets/publication.css"><table><thead><tr><th>Col</th></tr></thead></table></main></body></html>'
-        );
-
-        $errors = (new StaticSiteIntegrityValidator())->validate($badSiteDir);
+        $errors = $validator->validate($badDir, requireLlmsTxt: true);
         $joined = implode("\n", $errors);
 
-        self::assertStringContainsString('attribut <html lang="fr">', $joined);
-        self::assertStringContainsString('<meta name="viewport">', $joined);
-        self::assertStringContainsString('saut de niveau de titre (<h1', $joined);
-        self::assertStringContainsString('image(s) sans attribut alt', $joined);
-        self::assertStringContainsString('sans <caption> non vide', $joined);
-        self::assertStringContainsString('sans attribut scope valide', $joined);
+        self::assertStringContainsString('llms.txt', $joined);
+        self::assertStringContainsString('catalogue.json', $joined);
+        self::assertStringContainsString('@context doit valoir "https://schema.org"', $joined);
+        self::assertStringContainsString('@graph doit être une liste non vide', $joined);
+        self::assertStringContainsString('SECRET_COMMENTAIRE_PRIVE', $joined);
     }
 
     private function createPublication(
@@ -314,7 +289,7 @@ final class HtmlStaticSiteGeneratorTest extends TestCase
             firstAcademicYear: $transition['first_academic_year'],
             lastAcademicYear: $transition['last_academic_year'],
             transitionRules: $transition['regles_transitoires'],
-            availableFormats: [PublicationFormat::JSON->value, PublicationFormat::HTML->value],
+            availableFormats: array_map(static fn (PublicationFormat $f): string => $f->value, PublicationFormat::defaultAll()),
             snapshot: $snapshot,
         );
         $pub->markGenerated([], null);

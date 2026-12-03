@@ -37,7 +37,7 @@ final class PublicationGenerateCommand extends Command
             ->addOption('specialite', 's', InputOption::VALUE_OPTIONAL, 'Sigle ou slug de spécialité (ex. MMI, MLT, glt, info-com)')
             ->addOption('annee', null, InputOption::VALUE_OPTIONAL, 'Année de version du programme (ex. 2021, 2027)')
             ->addOption('all', null, InputOption::VALUE_NONE, 'Générer pour toutes les spécialités (filtrable par --annee)')
-            ->addOption('format', 'f', InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Formats souhaités (json, html, markdown, pdf)', [])
+            ->addOption('format', 'f', InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Formats souhaités (json, schemaorg, markdown, pdf)', [])
             ->addOption('reference', null, InputOption::VALUE_OPTIONAL, 'Référence réglementaire')
             ->addOption('source-url', null, InputOption::VALUE_OPTIONAL, 'URL de la source officielle')
             ->addOption('output-dir', 'o', InputOption::VALUE_OPTIONAL, 'Répertoire cible personnalisé (utile avec --dry-run)')
