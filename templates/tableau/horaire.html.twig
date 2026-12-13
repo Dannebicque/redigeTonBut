@@ -1,62 +1,66 @@
 {% extends 'base.html.twig' %}
 
 {% block header %}
-    Tableau Volume horaires pour la LP-BUT {{ annee.ordre }} {% if parcours != null %} | {{ parcours.libelle }}{% endif %}
-
+    Tableau Volumes horaires pour la LP-BUT {{ annee.ordre }}{% if parcours != null %} | {{ parcours.libelle }}{% endif %}
 {% endblock %}
 
 {% block bouton_header %}
-    {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
-    <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id, parcours: parcours.id}) }}" class="btn btn-sm
-    btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-download"></i>
-        <span>Export Ecel</span>
-    </a>
-    {% else %}
-    <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id}) }}" class="btn btn-sm
-    btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-download"></i>
-        <span>Export Ecel</span>
-    </a>
-    {% endif %}
+    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+        {% if (user_data.departement != null and user_data.departement.typeStructure == 'type3' or annee.ordre >= 2) and parcours != null %}
+            <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id, parcours: parcours.id}) }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-download"></i>
+                <span>Export Excel</span>
+            </a>
+        {% else %}
+            <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id}) }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-download"></i>
+                <span>Export Excel</span>
+            </a>
+        {% endif %}
+    </div>
 {% endblock %}
 
 {% block content %}
-    <div class="alert alert-info mb-3">
-        Ce tableau sauvegarde automatiquement vos modifications
-        <strong>dès que vous quittez une zone de  saisie</strong>. Les fiches ressources et SAÉ sont mises à jour en
-        conséquence (volumes horaires, apprentissages critiques)
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+        <span>
+            Ce tableau sauvegarde automatiquement vos modifications
+            <strong>dès que vous quittez une zone de saisie</strong>. Les fiches ressources et SAÉ sont mises à jour en conséquence.
+        </span>
     </div>
+
     <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
         {% for semestre in semestres %}
             <li class="nav-item" role="presentation">
-                <a class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" href="#semestre_{{ semestre.id }}" role="tab"
-                   aria-selected="true">{{ semestre.libelle }}</a>
+                <a class="nav-link {% if loop.first %}active{% endif %}"
+                   data-bs-toggle="tab"
+                   href="#semestre_{{ semestre.id }}"
+                   role="tab"
+                   aria-selected="{{ loop.first ? 'true' : 'false' }}">
+                    {{ semestre.libelle }}
+                </a>
             </li>
         {% endfor %}
     </ul>
-    <div class="tab-content" >
+
+    <div class="tab-content pt-3">
         {% for semestre in semestres %}
-        <div class="tab-pane {% if loop.first %}active{% endif %}" id="semestre_{{ semestre.id }}" role="tabpanel">
-            <div class="card">
-                <div class="card-body">
-                    {{ render(controller(
-                        'App\\Controller\\TableauController::tableauHoraire',
-                        { 'semestre': semestre.id, parcours: parcours != null ? parcours.id : null }
-                    )) }}
+            <div class="tab-pane {% if loop.first %}active{% endif %}" id="semestre_{{ semestre.id }}" role="tabpanel">
+                <div class="fiche-section-card">
+                    <div class="fiche-section-card__body">
+                        {{ render(controller(
+                            'App\\Controller\\TableauController::tableauHoraire',
+                            { 'semestre': semestre.id, parcours: parcours != null ? parcours.id : null }
+                        )) }}
+                    </div>
                 </div>
             </div>
-        </div>
         {% endfor %}
     </div>
 {% endblock %}
 
-{# todo: bouton export, refresh du tableau, possibilité ed masquer des données (menu en modal?), affichage code
-et/ou libellé. #}
 {% block javascripts %}
     {{ parent() }}
 {% endblock %}

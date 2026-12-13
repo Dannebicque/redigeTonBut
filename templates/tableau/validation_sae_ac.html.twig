@@ -1,46 +1,71 @@
 {% extends 'base.html.twig' %}
 
 {% block header %}
-    Tableau Validation SAÉ/AC pour la LP-BUT {{ annee.ordre }} {% if parcours != null %} | {{ parcours.libelle }}{% endif %}
+    Tableau Validation SAÉ/AC pour la LP-BUT {{ annee.ordre }}{% if parcours != null %} | {{ parcours.libelle }}{% endif %}
 {% endblock %}
 
 {% block content %}
-    <div class="card">
-        <div class="card-body">
+    <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+            <span>Cochez ou décochez une case pour enregistrer automatiquement la validation des AC par les SAÉ.</span>
+        </div>
+        <span id="validationSaveStatus" class="badge bg-light text-muted border d-none"></span>
+    </div>
+
+    <div class="fiche-section-card">
+        <div class="fiche-section-card__body">
             {{ render(controller(
                 'App\\Controller\\TableauController::tableauValidationAnneeSae',
-                { 'annee': annee.id, 'parcours' : parcours != null ? parcours.id : null }
+                { 'annee': annee.id, 'parcours': parcours != null ? parcours.id : null }
             )) }}
         </div>
     </div>
 {% endblock %}
 
-{# todo: bouton export, refresh du tableau, possibilité ed masquer des données (menu en modal?), affichage code
-et/ou libellé. Bouton pour ajouter ressource ou SAE rapidement ?
-Si croix possibilité d'indiquer un commentaire ? ECTS ? Heures préconisés ? #}
 {% block javascripts %}
     {{ parent() }}
     <script>
       document.addEventListener('DOMContentLoaded', function () {
+        const saveBadge = document.getElementById('validationSaveStatus');
+        let saveTimer = null;
 
-        document.querySelectorAll('.changeAcSae').forEach((elem) => {
-          elem.addEventListener('change', changeAcSae)
-        })
-
-        function changeAcSae (e) {
-          updateSae(e.target.checked, e.target.dataset.sae, e.target.dataset.ac)
+        function notifySave(ok) {
+          if (!saveBadge) {
+            return;
+          }
+          clearTimeout(saveTimer);
+          saveBadge.classList.remove('d-none', 'bg-light', 'text-muted', 'bg-success', 'bg-danger', 'text-white');
+          if (ok) {
+            saveBadge.classList.add('bg-success', 'text-white');
+            saveBadge.innerHTML = '<i class="bi bi-check-circle me-1"></i>Enregistré';
+          } else {
+            saveBadge.classList.add('bg-danger', 'text-white');
+            saveBadge.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>Erreur de sauvegarde';
+          }
+          saveTimer = setTimeout(() => {
+            saveBadge.classList.add('d-none');
+          }, 2500);
         }
 
+        document.querySelectorAll('.changeAcSae').forEach((elem) => {
+          elem.addEventListener('change', changeAcSae);
+        });
 
+        function changeAcSae(e) {
+          updateSae(e.target.checked, e.target.dataset.sae, e.target.dataset.ac);
+        }
 
-        function updateSae (value, sae, ac) {
+        function updateSae(value, sae, ac) {
           fetch(Routing.generate('formation_apc_sae_ac_update_ajax', {sae: sae, ac: ac}), {
             method: 'POST',
             body: JSON.stringify({
               value: value
             })
           })
+            .then((response) => notifySave(response.ok))
+            .catch(() => notifySave(false));
         }
-      })
+      });
     </script>
 {% endblock %}

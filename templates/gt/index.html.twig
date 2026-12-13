@@ -3,173 +3,296 @@
 {% block header %}Interface GT - Accès aux exports{% endblock %}
 
 {% block content %}
-    <div class="container-fluid">
-        <div class="row mb-5">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body">
-                        <h2 class="h4 mb-4">Sélection de la spécialité</h2>
-                        <div class="row">
-                            {% for type, dpts in {'Tertiaires': departements|filter(d => d.typeDepartement == 'tertiaire'), 'Secondaires': departements|filter(d => d.typeDepartement == 'secondaire')} %}
-                                <div class="col-md-6">
-                                    <h3 class="h5">{{ type }}</h3>
-                                    <div class="d-flex flex-wrap gap-2 mb-3">
-                                        {% for dpt in dpts %}
-                                            <a href="{{ path('change_specialite', {departement: dpt.id, redirect: 'gt_index'}) }}"
-                                               class="btn {{ currentDepartement and currentDepartement.id == dpt.id ? 'btn-primary' : 'btn-outline-primary' }} btn-sm">
-                                                {{ dpt.sigle }}
-                                            </a>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
+    <section class="orebut-hero">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div>
+                <div class="orebut-hero__eyebrow">
+                    <i class="bi bi-shield-check"></i>
+                    <span>ORéBUT &bull; Espace GT &bull; PN {{ user_data.versionPn }}</span>
+                </div>
+                <h2 class="orebut-hero__title">
+                    {% if currentDepartement %}
+                        {{ currentDepartement.sigle }} &mdash; {{ currentDepartement.libelle }}
+                    {% else %}
+                        Interface Groupe de Travail
+                    {% endif %}
+                </h2>
+                <p class="orebut-hero__subtitle">
+                    Sélectionnez une spécialité pour consulter les pré-versions PDF, les exports structurés et les synthèses horaires.
+                </p>
+            </div>
+            {% if currentDepartement %}
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('gt_codification_index') }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-list-ol me-1"></i> Codification
+                        {% if user_data.version != null and user_data.version.codificationFigee %}
+                            <span class="badge bg-light text-success ms-1"><i class="bi bi-lock"></i> Figée</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ path('gt_synthese_heures') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-clock me-1"></i> Synthèse horaires
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="scroll-section mb-5" x-data="{ search: '' }">
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header flex-wrap">
+                <h2 class="fiche-section-card__title">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                    <span>Sélection de la spécialité</span>
+                </h2>
+                <div class="input-group input-group-sm" style="max-width: 280px;">
+                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                    <input type="search"
+                           class="form-control"
+                           placeholder="Filtrer par sigle ou libellé..."
+                           x-model="search"
+                           aria-label="Filtrer les spécialités">
                 </div>
             </div>
-        </div>
-
-        {% if currentDepartement %}
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="h4 mb-3">Exports pour la spécialité : {{ currentDepartement.libelle }}
-                        ({{ user_data.versionPn }})</h2>
-
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">Pré-version du programme</h5>
-                            {% set completeStatus = pdfReferentielStatuses.complete|default({'status': 'absent', 'errorMessage': null}) %}
-                            <div class="d-flex flex-wrap gap-2 align-items-center">
-                                <a href="{{ path('export_pdf') }}" target="_blank"
-                                   class="btn btn-outline-primary btn-icon btn-icon-start">
-                                    <i class="bi-print"></i>
-                                    <span>
-                            Afficher / generer la pre-version PDF
-                            {% if completeStatus.lastGeneratedAt is defined and completeStatus.lastGeneratedAt is not null %}
-                                ({{ completeStatus.lastGeneratedAt|date('d/m/Y H:i') }})
-                            {% endif %}
-                        </span>
-                                </a>
-                                <a href="{{ path('export_pdf', {force: 1}) }}" target="_blank"
-                                   class="btn btn-outline-warning btn-icon btn-icon-start">
-                                    <i class="bi-arrow-repeat"></i>
-                                    <span>Forcer la mise a jour du PDF</span>
-                                </a>
-                            </div>
-                            {{ include('pdf/_generation_status_badge.html.twig', {statusData: completeStatus}) }}
-                        </div>
-                    </div>
-
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">Exports globaux</h5>
-                            <div class="d-flex flex-wrap gap-3">
-                                <a href="{{ path('export_referentiel_competences', {version: user_data.version.id}) }}"
-                                   target="_blank"
-                                   class="btn btn-info btn-sm">Référentiel compétences (PDF)</a>
-                                <a href="{{ path('administration_apc_referentiel_competence_export', {version: user_data.version.id}) }}"
-                                   class="btn btn-info btn-sm">Référentiel compétences (XML)</a>
-                                <a href="{{ path('administration_apc_referentiel_formation_export', {version: user_data.version.id}) }}"
-                                   class="btn btn-info btn-sm">Référentiel formation (XML)</a>
-                                <a href="{{ path('export_referentiel_format_excel', {version: user_data.version.id}) }}"
-                                   class="btn btn-success btn-sm">Référentiel formation (Excel)</a>
-                                <a href="{{ path('export_referentiel_format_word', {version: user_data.version.id}) }}"
-                                   class="btn btn-primary btn-sm">Fiches Ressources/SAE (Word)</a>
-                                <a href="{{ path('export_referentiel_synthese_format_excel', {version: user_data.version.id}) }}"
-                                   class="btn btn-success btn-sm">Synthèse VH (Excel)</a>
-                                <a href="{{ path('export_tableau_croise_et_volume_horaire', {version: user_data.version.id}) }}"
-                                   class="btn btn-warning btn-sm">Tableau croisé + VH</a>
-                                <a href="{{ path('gt_codification_index') }}"
-                                   class="btn btn-primary btn-sm">
-                                    <i class="bi bi-list-ol"></i> Codification ressources/SAÉ
-                                    {% if user_data.version.codificationFigee %}
-                                        <span class="badge bg-success ms-1"><i class="bi bi-lock"></i> Figée</span>
-                                    {% endif %}
-                                </a>
-                                <a href="{{ path('gt_synthese_heures') }}"
-                                   class="btn btn-primary btn-sm"><i class="bi bi-clock"></i> Synthèse des volumes horaires</a>
-                                <a href="{{ path('argumentaire_index', {version: user_data.version.id}) }}"
-                                   class="btn btn-info btn-sm">Argumentaire GT</a>
-                                <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: user_data.version.id, documentKey: 'fiche'}) }}"
-                                   target="_blank"
-                                   class="btn btn-outline-info btn-sm">Argumentaire GT (PDF)</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    {% for annee in user_data.annees %}
-                        <h3 class="h5 mt-4 mb-3">LP-BUT {{ annee.ordre }}</h3>
-                        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-                            {% if currentDepartement.typeStructure == 'type3' or annee.ordre >= 2 %}
-                                {% for p in parcours %}
-                                    <div class="col">
-                                        <div class="card h-100 border-{{ p.couleur }}">
-                                            <div class="card-body">
-                                                <h5 class="card-title">{{ p.libelle }} ({{ p.code }})</h5>
-                                                <ul class="list-unstyled">
-                                                    <li class="mb-2">
-                                                        <a href="{{ path('export_ressources_annee', {annee: annee.id, parcours: p.id, _format:'docx'}) }}"
-                                                           class="text-decoration-none">
-                                                            <i class="bi bi-file-earmark-word"></i> Ressources
-                                                        </a>
-                                                    </li>
-                                                    <li class="mb-2">
-                                                        <a href="{{ path('export_saes_annee', {annee: annee.id, parcours: p.id, _format:'docx'}) }}"
-                                                           class="text-decoration-none">
-                                                            <i class="bi bi-file-earmark-word"></i> SAÉ
-                                                        </a>
-                                                    </li>
-                                                    <li class="mb-2">
-                                                        <a href="{{ path('export_tableau_croise_annee', {annee: annee.id, parcours: p.id}) }}"
-                                                           class="text-decoration-none">
-                                                            <i class="bi bi-table"></i> Tableau croisé
-                                                        </a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id, parcours: p.id}) }}"
-                                                           class="text-decoration-none">
-                                                            <i class="bi bi-clock"></i> Volumes horaires
-                                                        </a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
+            <div class="fiche-section-card__body">
+                <div class="row g-4">
+                    {% for type, dpts in {'Tertiaires': departements|filter(d => d.typeDepartement == 'tertiaire'), 'Secondaires': departements|filter(d => d.typeDepartement == 'secondaire')} %}
+                        <div class="col-12 col-lg-6">
+                            <h3 class="h6 fw-bold text-uppercase text-muted mb-2">{{ type }}</h3>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for dpt in dpts %}
+                                    {% set dptSearch = (dpt.sigle ~ ' ' ~ dpt.libelle)|lower %}
+                                    <a href="{{ path('change_specialite', {departement: dpt.id, redirect: 'gt_index'}) }}"
+                                       class="btn {{ currentDepartement and currentDepartement.id == dpt.id ? 'btn-primary' : 'btn-outline-primary' }} btn-sm"
+                                       title="{{ dpt.libelle }}"
+                                       data-search="{{ dptSearch|e('html_attr') }}"
+                                       x-show="search.trim() === '' || ($el.dataset.search || '').includes(search.trim().toLowerCase())">
+                                        {{ dpt.sigle }}
+                                    </a>
                                 {% endfor %}
-                            {% else %}
-                                <div class="col-12">
-                                    <div class="card">
-                                        <div class="card-body">
-                                            <div class="d-flex flex-wrap gap-4">
-                                                <a href="{{ path('export_ressources_annee', {annee: annee.id, _format:'docx'}) }}"
-                                                   class="text-decoration-none">
-                                                    <i class="bi bi-file-earmark-word"></i> Ressources
-                                                </a>
-                                                <a href="{{ path('export_saes_annee', {annee: annee.id, _format:'docx'}) }}"
-                                                   class="text-decoration-none">
-                                                    <i class="bi bi-file-earmark-word"></i> SAÉ
-                                                </a>
-                                                <a href="{{ path('export_tableau_croise_annee', {annee: annee.id}) }}"
-                                                   class="text-decoration-none">
-                                                    <i class="bi bi-table"></i> Tableau croisé
-                                                </a>
-                                                <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id}) }}"
-                                                   class="text-decoration-none">
-                                                    <i class="bi bi-clock"></i> Volumes horaires
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endif %}
+                            </div>
                         </div>
                     {% endfor %}
                 </div>
             </div>
-        {% else %}
-            <div class="alert alert-info">
-                Veuillez sélectionner une spécialité pour afficher les exports disponibles.
+        </div>
+    </section>
+
+    {% if currentDepartement and user_data.version == null %}
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill fs-5"></i>
+                <span>
+                    <strong>Version PN {{ user_data.versionPn }} indisponible</strong> pour {{ currentDepartement.sigle }}.
+                </span>
             </div>
-        {% endif %}
-    </div>
+            <a href="{{ path('change_version', {annee: user_data.versionPn == 2027 ? 2021 : 2027}) }}" class="btn btn-sm btn-warning">
+                Basculer sur PN {{ user_data.versionPn == 2027 ? 2021 : 2027 }}
+            </a>
+        </div>
+    {% elseif currentDepartement and user_data.version != null %}
+        <section class="scroll-section mb-5">
+            <div class="orebut-section-header">
+                <h2 class="orebut-section-header__title">
+                    <i class="bi bi-file-earmark-arrow-down text-primary"></i>
+                    <span>Exports {{ currentDepartement.sigle }}</span>
+                </h2>
+                <span class="orebut-section-header__badge">PN {{ user_data.versionPn }}</span>
+            </div>
+
+            {% set completeStatus = pdfReferentielStatuses.complete|default({'status': 'absent', 'errorMessage': null}) %}
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-5">
+                    <div class="card h-100 orebut-export-card">
+                        <div class="card-body d-flex flex-column gap-3">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <h3 class="h6 fw-bold mb-0">Pré-version du programme (PDF)</h3>
+                                <span class="badge bg-danger">PDF complet</span>
+                            </div>
+                            <div>
+                                {{ include('pdf/_generation_status_badge.html.twig', {statusData: completeStatus}) }}
+                            </div>
+                            <div class="mt-auto d-flex flex-wrap gap-2">
+                                <a href="{{ path('export_pdf') }}" target="_blank"
+                                   class="btn btn-outline-primary btn-sm btn-icon btn-icon-start">
+                                    <i class="bi-printer"></i>
+                                    <span>
+                                        Afficher / générer la pré-version
+                                        {% if completeStatus.lastGeneratedAt is defined and completeStatus.lastGeneratedAt is not null %}
+                                            ({{ completeStatus.lastGeneratedAt|date('d/m/Y H:i') }})
+                                        {% endif %}
+                                    </span>
+                                </a>
+                                <a href="{{ path('export_pdf', {force: 1}) }}" target="_blank"
+                                   class="btn btn-outline-warning btn-sm btn-icon btn-icon-start">
+                                    <i class="bi-arrow-repeat"></i>
+                                    <span>Forcer la mise à jour</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="card h-100 orebut-export-card">
+                        <div class="card-body d-flex flex-column gap-3">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <h3 class="h6 fw-bold mb-0">Exports globaux &amp; Outils GT</h3>
+                                <span class="badge bg-light text-dark border">XML / Excel / Word / PDF</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ path('export_referentiel_competences', {version: user_data.version.id}) }}"
+                                   target="_blank"
+                                   class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>Compétences (PDF)
+                                </a>
+                                <a href="{{ path('administration_apc_referentiel_competence_export', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="bi bi-filetype-xml me-1"></i>Compétences (XML)
+                                </a>
+                                <a href="{{ path('administration_apc_referentiel_formation_export', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="bi bi-filetype-xml me-1"></i>Formation (XML)
+                                </a>
+                                <a href="{{ path('export_referentiel_format_excel', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-file-earmark-excel me-1"></i>Formation (Excel)
+                                </a>
+                                <a href="{{ path('export_referentiel_format_word', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-file-earmark-word me-1"></i>Fiches Ressources/SAÉ (Word)
+                                </a>
+                                <a href="{{ path('export_referentiel_synthese_format_excel', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-table me-1"></i>Synthèse VH (Excel)
+                                </a>
+                                <a href="{{ path('export_tableau_croise_et_volume_horaire', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-warning btn-sm">
+                                    <i class="bi bi-grid-3x3 me-1"></i>Tableau croisé + VH
+                                </a>
+                                <a href="{{ path('argumentaire_index', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-chat-square-text me-1"></i>Argumentaire GT
+                                </a>
+                                <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: user_data.version.id, documentKey: 'fiche'}) }}"
+                                   target="_blank"
+                                   class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>Argumentaire GT (PDF)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% for annee in user_data.annees %}
+                <div class="orebut-section-header mt-4">
+                    <h3 class="orebut-section-header__title">
+                        <i class="bi bi-mortarboard text-primary"></i>
+                        <span>LP-BUT {{ annee.ordre }}</span>
+                    </h3>
+                    <span class="orebut-section-header__badge">
+                        Semestres S{{ annee.ordre * 2 - 1 }} &amp; S{{ annee.ordre * 2 }}
+                    </span>
+                </div>
+
+                {% if currentDepartement.typeStructure == 'type3' or annee.ordre >= 2 %}
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4">
+                        {% for p in parcours %}
+                            <div class="col">
+                                <div class="card h-100 parcours-action-card parcours-accent-{{ p.couleur }}">
+                                    <div class="parcours-action-card__header">
+                                        <div>
+                                            <span class="badge badge-parcours-{{ p.couleur }} mb-1">{{ p.code }}</span>
+                                            <h4 class="h6 fw-bold mb-0">{{ p.libelle }}</h4>
+                                        </div>
+                                    </div>
+                                    <div class="parcours-action-card__links">
+                                        <a href="{{ path('export_ressources_annee', {annee: annee.id, parcours: p.id, _format:'docx'}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                                <span>Ressources (Word)</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('export_saes_annee', {annee: annee.id, parcours: p.id, _format:'docx'}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                                <span>SAÉ (Word)</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('export_tableau_croise_annee', {annee: annee.id, parcours: p.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                                <span>Tableau croisé</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id, parcours: p.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-clock parcours-link-row__icon"></i>
+                                                <span>Volumes horaires</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="card parcours-action-card border-top border-4 border-primary mb-4">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <span class="badge bg-success mb-1">Tronc commun</span>
+                                <h4 class="h6 fw-bold mb-0">Tous les parcours &mdash; Année {{ annee.ordre }}</h4>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('export_ressources_annee', {annee: annee.id, _format:'docx'}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                            <span>Ressources (Word)</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('export_saes_annee', {annee: annee.id, _format:'docx'}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                            <span>SAÉ (Word)</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('export_tableau_croise_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                            <span>Tableau croisé</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-clock parcours-link-row__icon"></i>
+                                            <span>Volumes horaires</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </section>
+    {% else %}
+        <div class="alert alert-info">
+            Veuillez sélectionner une spécialité pour afficher les exports disponibles.
+        </div>
+    {% endif %}
 {% endblock %}

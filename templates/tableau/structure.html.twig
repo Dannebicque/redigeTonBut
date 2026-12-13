@@ -1,34 +1,37 @@
 {% extends 'base.html.twig' %}
 
 {% block content %}
-    {% if user_data.departement.typeStructure == 'type3' %}
+    {% if user_data.departement != null and user_data.departement.typeStructure == 'type3' %}
         <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
             {% for parcour in parcours %}
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" href="#parcour_{{ parcour.id }}" role="tab"
-                       aria-selected="true">{{ parcour.libelle }}</a>
+                    <a class="nav-link {% if loop.first %}active{% endif %}"
+                       data-bs-toggle="tab"
+                       href="#parcour_{{ parcour.id }}"
+                       role="tab"
+                       aria-selected="{{ loop.first ? 'true' : 'false' }}">
+                        {{ parcour.libelle }}
+                    </a>
                 </li>
             {% endfor %}
         </ul>
 
-        <div class="tab-content">
+        <div class="tab-content pt-3">
             {% for parcour in parcours %}
-                <div class="tab-pane {% if loop.first %}active{% endif %}" id="parcour_{{ parcour.id }}"
-                     role="tabpanel">
-                    <div class="card">
-                        <div class="card-header">
-                            <h2>{{ parcour.libelle }}</h2>
-                            {% if user_data.departement.typeStructure == 'type3' %}
-                                <a href="{{ path('export_excel_structure', {parcours: parcour.id}) }}" class="btn
-                                btn-sm btn-outline-success
-btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-                                >
-                                    <i class="bi-download"></i>
-                                    <span>Export Excel du parcours</span>
-                                </a>
-                            {% endif %}
+                <div class="tab-pane {% if loop.first %}active{% endif %}" id="parcour_{{ parcour.id }}" role="tabpanel">
+                    <div class="fiche-section-card">
+                        <div class="fiche-section-card__header flex-wrap">
+                            <h2 class="fiche-section-card__title">
+                                <span class="badge badge-parcours-{{ parcour.couleur }}">{{ parcour.code }}</span>
+                                <span>{{ parcour.libelle }}</span>
+                            </h2>
+                            <a href="{{ path('export_excel_structure', {parcours: parcour.id}) }}"
+                               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                                <i class="bi-download"></i>
+                                <span>Export Excel du parcours</span>
+                            </a>
                         </div>
-                        <div class="card-body">
+                        <div class="fiche-section-card__body">
                             {{ include('tableau/_structure.html.twig', {codeParcours: parcour.id}) }}
                         </div>
                     </div>
@@ -45,21 +48,20 @@ btn-icon btn-icon-end w-100 w-sm-auto mx-2"
 {% endblock %}
 
 {% block bouton_header %}
-    {% if user_data.departement.typeStructure != 'type3' %}
+    {% if user_data.departement != null and user_data.departement.typeStructure != 'type3' %}
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+            <a href="{{ path('comparaison_tableau_structure') }}"
+               class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+                <i class="bi-file-diff"></i>
+                <span>Comparaison version</span>
+            </a>
 
-        <a href="{{ path('comparaison_tableau_structure') }}" class="btn btn-sm btn-outline-success
-    btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-        >
-            <i class="bi-file-diff"></i>
-            <span>Comparaison version</span>
-        </a>
-
-        <a href="{{ path('export_excel_structure') }}" class="btn btn-sm btn-outline-success
-    btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-        >
-            <i class="bi-download"></i>
-            <span>Export Excel</span>
-        </a>
+            <a href="{{ path('export_excel_structure') }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-download"></i>
+                <span>Export Excel</span>
+            </a>
+        </div>
     {% endif %}
 {% endblock %}
 
@@ -75,4 +77,3 @@ btn-icon btn-icon-end w-100 w-sm-auto mx-2"
 {% block javascripts %}
     {{ parent() }}
 {% endblock %}
-

@@ -1,66 +1,72 @@
 {% extends 'base.html.twig' %}
 
 {% block header %}
-    Tableau croisé pour la LP-BUT {{ annee.ordre }} {% if parcours != null %} | {{ parcours.libelle }}{% endif %}
+    Tableau croisé pour la LP-BUT {{ annee.ordre }}{% if parcours != null %} | {{ parcours.libelle }}{% endif %}
 {% endblock %}
 
 {% block bouton_header %}
-    {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
-        <button class="btn btn-outline-info" id="showAdaptationLocale">Afficher Adaptation Locale</button>
-    {% endif %}
-    {% if user_data.version.previousVersion is not null %}
-        {% if parcours is not null %}
-            <a href="{{ path('tableau_croise_comparaison_annee', {annee: annee.id, parcours: parcours.id}) }}" class="btn btn-sm btn-outline-primary btn-icon btn-icon-end w-100 w-sm-auto mx-2">
-                <i class="bi-file-diff"></i>
-                <span>Comparaison version</span>
-            </a>
-        {% else %}
-            <a href="{{ path('tableau_croise_comparaison_annee', {annee: annee.id}) }}" class="btn btn-sm btn-outline-primary btn-icon btn-icon-end w-100 w-sm-auto mx-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+        {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
+            <button type="button" class="btn btn-sm btn-outline-info" id="showAdaptationLocale">
+                <i class="bi bi-eye me-1"></i>Afficher Adaptation Locale
+            </button>
+        {% endif %}
+        {% if user_data.version != null and user_data.version.previousVersion is not null %}
+            <a href="{{ path('tableau_croise_comparaison_annee', {annee: annee.id, parcours: parcours != null ? parcours.id : null}) }}"
+               class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
                 <i class="bi-file-diff"></i>
                 <span>Comparaison version</span>
             </a>
         {% endif %}
-    {% endif %}
-    {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
-        <a href="{{ path('export_tableau_croise_annee', {annee: annee.id, parcours: parcours.id}) }}" class="btn btn-sm
-    btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-        >
-            <i class="bi-download"></i>
-            <span>Export Excel</span>
-        </a>
-    {% else %}
-        <a href="{{ path('export_tableau_croise_annee', {annee: annee.id}) }}" class="btn btn-sm
-    btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-        >
-            <i class="bi-download"></i>
-            <span>Export Excel</span>
-        </a>
-    {% endif %}
+        {% if (user_data.departement != null and user_data.departement.typeStructure == 'type3' or annee.ordre >= 2) and parcours != null %}
+            <a href="{{ path('export_tableau_croise_annee', {annee: annee.id, parcours: parcours.id}) }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-download"></i>
+                <span>Export Excel</span>
+            </a>
+        {% else %}
+            <a href="{{ path('export_tableau_croise_annee', {annee: annee.id}) }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-download"></i>
+                <span>Export Excel</span>
+            </a>
+        {% endif %}
+    </div>
 {% endblock %}
 
 {% block content %}
     {% if not is_granted('ROLE_IUT') %}
-    <div class="alert alert-info mb-3">
-        Ce tableau sauvegarde automatiquement vos modifications
-        <strong>dès que vous quittez une zone de saisie</strong>. Les fiches ressources et SAÉ sont mises à jour en
-        conséquence (volumes horaires, apprentissages critiques)
-    </div>
+        <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+                <span>
+                    Ce tableau sauvegarde automatiquement vos modifications
+                    <strong>dès que vous quittez une zone de saisie</strong>. Les fiches ressources et SAÉ sont mises à jour en conséquence.
+                </span>
+            </div>
+            <span id="croiseSaveStatus" class="badge bg-light text-muted border d-none"></span>
+        </div>
     {% endif %}
+
     <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
         {% for semestre in semestres %}
             <li class="nav-item" role="presentation">
-                <a class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" href="#semestre_{{ semestre.id }}" role="tab"
-                   aria-selected="true">{{ semestre.libelle }}</a>
+                <a class="nav-link {% if loop.first %}active{% endif %}"
+                   data-bs-toggle="tab"
+                   href="#semestre_{{ semestre.id }}"
+                   role="tab"
+                   aria-selected="{{ loop.first ? 'true' : 'false' }}">
+                    {{ semestre.libelle }}
+                </a>
             </li>
         {% endfor %}
     </ul>
-    <div class="tab-content">
+
+    <div class="tab-content pt-3">
         {% for semestre in semestres %}
             <div class="tab-pane {% if loop.first %}active{% endif %}" id="semestre_{{ semestre.id }}" role="tabpanel">
-                <div class="card">
-                    <div class="card-body">
+                <div class="fiche-section-card">
+                    <div class="fiche-section-card__body">
                         {{ render(controller(
                             'App\\Controller\\TableauController::tableauSemestre',
                             { 'semestre': semestre.id, parcours: parcours != null ? parcours.id : null }
@@ -72,100 +78,111 @@
     </div>
 {% endblock %}
 
-{# todo: bouton export, refresh du tableau, possibilité ed masquer des données (menu en modal?), affichage code
-et/ou libellé. #}
 {% block javascripts %}
     {{ parent() }}
     <script>
       document.addEventListener('DOMContentLoaded', function () {
+        const saveBadge = document.getElementById('croiseSaveStatus');
+        let saveTimer = null;
+
+        function notifySave(ok) {
+          if (!saveBadge) {
+            return;
+          }
+          clearTimeout(saveTimer);
+          saveBadge.classList.remove('d-none', 'bg-light', 'text-muted', 'bg-success', 'bg-danger', 'text-white');
+          if (ok) {
+            saveBadge.classList.add('bg-success', 'text-white');
+            saveBadge.innerHTML = '<i class="bi bi-check-circle me-1"></i>Enregistré';
+          } else {
+            saveBadge.classList.add('bg-danger', 'text-white');
+            saveBadge.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>Erreur de sauvegarde';
+          }
+          saveTimer = setTimeout(() => {
+            saveBadge.classList.add('d-none');
+          }, 2500);
+        }
+
+        const btnShowAdaptation = document.getElementById('showAdaptationLocale');
+        if (btnShowAdaptation) {
+          btnShowAdaptation.addEventListener('click', (btn) => {
+            const isShow = btn.currentTarget.innerText.includes('Afficher');
+            btn.currentTarget.innerHTML = isShow
+              ? '<i class="bi bi-eye-slash me-1"></i>Masquer Adaptation Locale'
+              : '<i class="bi bi-eye me-1"></i>Afficher Adaptation Locale';
+            document.querySelectorAll('.adaptationLocale').forEach((elem) => {
+              elem.classList.toggle('d-none');
+            });
+          });
+        }
 
         document.querySelectorAll('.changeAcSae').forEach((elem) => {
-          elem.addEventListener('change', changeAcSae)
-        })
-
-        {% if not is_granted('ROLE_GT') %}
-        document.getElementById('showAdaptationLocale').addEventListener('click', (btn) => {
-          if (btn.currentTarget.innerText === 'Afficher Adaptation Locale') {
-            btn.currentTarget.innerText = 'Masquer Adaptation Locale'
-          } else {
-            btn.currentTarget.innerText = 'Afficher Adaptation Locale'
-          }
-          document.querySelectorAll('.adaptationLocale').forEach((elem) => {
-            elem.classList.toggle('d-none')
-          })
-        })
-        {% endif %}
+          elem.addEventListener('change', changeAcSae);
+        });
 
         document.querySelectorAll('.changeAcRessource').forEach((elem) => {
-          elem.addEventListener('change', changeAcRessource)
-        })
+          elem.addEventListener('change', changeAcRessource);
+        });
 
         document.querySelectorAll('.changeCoeffSae').forEach((elem) => {
-          elem.addEventListener('blur', changeCoeffSae)
-        })
+          elem.addEventListener('blur', changeCoeffSae);
+        });
 
         document.querySelectorAll('.changeCoeffRessource').forEach((elem) => {
-          elem.addEventListener('blur', changeCoeffRessource)
-        })
+          elem.addEventListener('blur', changeCoeffRessource);
+        });
 
-        function changeAcSae (e) {
-          updateSae(e.target.checked, e.target.dataset.sae, e.target.dataset.ac)
+        function changeAcSae(e) {
+          updateSae(e.target.checked, e.target.dataset.sae, e.target.dataset.ac);
         }
 
-        function changeAcRessource (e) {
-          updateRessource(e.target.checked, e.target.dataset.ressource, e.target.dataset.ac)
+        function changeAcRessource(e) {
+          updateRessource(e.target.checked, e.target.dataset.ressource, e.target.dataset.ac);
         }
 
-        function changeCoeffSae (e) {
+        function changeCoeffSae(e) {
           if (e.target.value.trim() !== '') {
-            updateCoeffSae(e.target.value, e.target.dataset.sae, e.target.dataset.competence)
+            updateCoeffSae(e.target.value, e.target.dataset.sae, e.target.dataset.competence);
           }
         }
 
-        function changeCoeffRessource (e) {
+        function changeCoeffRessource(e) {
           if (e.target.value.trim() !== '') {
-            updateCoeffRessource(e.target.value, e.target.dataset.ressource, e.target.dataset.competence)
+            updateCoeffRessource(e.target.value, e.target.dataset.ressource, e.target.dataset.competence);
           }
         }
 
-        function updateSae (value, sae, ac) {
-          fetch(Routing.generate('formation_apc_sae_ac_update_ajax', {sae: sae, ac: ac}), {
+        function postUpdate(url, payload) {
+          fetch(url, {
             method: 'POST',
-            body: JSON.stringify({
-              value: value
-            })
+            body: JSON.stringify(payload)
           })
+            .then((response) => notifySave(response.ok))
+            .catch(() => notifySave(false));
         }
 
-        function updateRessource (value, ressource, ac) {
-          fetch(Routing.generate('formation_apc_ressource_ac_update_ajax', {ressource: ressource, ac: ac}), {
-            method: 'POST',
-            body: JSON.stringify({
-              value: value
-            })
-          })
+        function updateSae(value, sae, ac) {
+          postUpdate(Routing.generate('formation_apc_sae_ac_update_ajax', {sae: sae, ac: ac}), {value: value});
         }
 
-        function updateCoeffSae (value, sae, competence) {
-          fetch(Routing.generate('formation_apc_sae_coeff_update_ajax', {sae: sae, competence: competence}), {
-            method: 'POST',
-            body: JSON.stringify({
-              valeur: value.replace(',', '.')
-            })
-          })
+        function updateRessource(value, ressource, ac) {
+          postUpdate(Routing.generate('formation_apc_ressource_ac_update_ajax', {ressource: ressource, ac: ac}), {value: value});
         }
 
-        function updateCoeffRessource (value, ressource, competence) {
-          fetch(Routing.generate('formation_apc_ressource_coeff_update_ajax', {
+        function updateCoeffSae(value, sae, competence) {
+          postUpdate(Routing.generate('formation_apc_sae_coeff_update_ajax', {sae: sae, competence: competence}), {
+            valeur: value.replace(',', '.')
+          });
+        }
+
+        function updateCoeffRessource(value, ressource, competence) {
+          postUpdate(Routing.generate('formation_apc_ressource_coeff_update_ajax', {
             ressource: ressource,
             competence: competence
           }), {
-            method: 'POST',
-            body: JSON.stringify({
-              valeur: value.replace(',', '.')
-            })
-          })
+            valeur: value.replace(',', '.')
+          });
         }
-      })
+      });
     </script>
 {% endblock %}

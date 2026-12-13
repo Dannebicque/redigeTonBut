@@ -134,66 +134,44 @@
 {% endblock %}
 
 {% block bouton_header %}
-{#    <a href="{{ path('voir_precedent_referentiel_competences', {departement:departement.id, annee:2022}) }}" class="btn btn-sm#}
-{#        btn-outline-info#}
-{#            btn-icon btn-icon-end w-100 w-sm-auto mx-2"#}
-{#    >#}
-{#        <i class="bi-shuffle"></i>#}
-{#        <span>Basculer sur la version 2022</span>#}
-{#    </a>#}
+    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+        {% if is_granted('COMPETENCES_EDIT', departement) and user_data.version != null and user_data.version.verouilleCompetences == false %}
+            <a href="{{ path('administration_apc_parcours_new') }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-plus"></i>
+                <span>Ajouter un parcours</span>
+            </a>
 
-    {% if is_granted('COMPETENCES_EDIT', departement) and user_data.version.verouilleCompetences == false %}
-    <a href="{{ path('administration_apc_parcours_new') }}" class="btn btn-sm
-    btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-plus"></i>
-        <span>Ajouter un parcours</span>
-    </a>
+            <a href="{{ path('administration_apc_competence_new') }}"
+               class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+                <i class="bi-plus"></i>
+                <span>Ajouter une compétence</span>
+            </a>
+        {% endif %}
 
-    <a href="{{ path('administration_apc_competence_new') }}" class="btn btn-sm
-    btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-plus"></i>
-        <span>Ajouter une compétence</span>
-    </a>
-    {% endif %}
-
-        <a href="{{ path('administration_apc_referentiel_comparer') }}" class="btn btn-sm
-        btn-outline-success
-            btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-        >
+        <a href="{{ path('administration_apc_referentiel_comparer') }}"
+           class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
             <i class="bi-eye"></i>
             <span>Voir différences</span>
         </a>
 
-{#    <a href="{{ path('export_versionning_referentiel_competences', {departement:departement.id}) }}" class="btn btn-sm#}
-{#    btn-outline-success#}
-{#        btn-icon btn-icon-end w-100 w-sm-auto mx-2"#}
-{#    >#}
-{#        <i class="bi-download"></i>#}
-{#        <span>Export versionning PDF</span>#}
-{#    </a>#}
-
-    <a href="{{ path('export_referentiel_competences', {version:version.id}) }}" target="_blank" class="btn btn-sm
-    btn-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-download"></i>
-        <span>
-            Export PDF
-            {% if pdfStatusData.lastGeneratedAt is defined and pdfStatusData.lastGeneratedAt is not null %}
-                ({{ pdfStatusData.lastGeneratedAt|date('d/m/Y H:i') }})
-            {% endif %}
-        </span>
-    </a>
-    <a href="{{ path('export_referentiel_competences', {version:version.id, force: 1}) }}" target="_blank" class="btn btn-sm
-    btn-outline-warning
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-arrow-repeat"></i>
-        <span>Forcer la mise à jour du PDF</span>
-    </a>
-    {{ include('pdf/_generation_status_badge.html.twig', {statusData: pdfStatusData}) }}
+        <a href="{{ path('export_referentiel_competences', {version: version.id}) }}"
+           target="_blank"
+           class="btn btn-sm btn-success btn-icon btn-icon-start">
+            <i class="bi-download"></i>
+            <span>
+                Export PDF
+                {% if pdfStatusData.lastGeneratedAt is defined and pdfStatusData.lastGeneratedAt is not null %}
+                    ({{ pdfStatusData.lastGeneratedAt|date('d/m/Y H:i') }})
+                {% endif %}
+            </span>
+        </a>
+        <a href="{{ path('export_referentiel_competences', {version: version.id, force: 1}) }}"
+           target="_blank"
+           class="btn btn-sm btn-outline-warning btn-icon btn-icon-start">
+            <i class="bi-arrow-repeat"></i>
+            <span>Forcer la mise à jour</span>
+        </a>
+        {{ include('pdf/_generation_status_badge.html.twig', {statusData: pdfStatusData}) }}
+    </div>
 {% endblock %}

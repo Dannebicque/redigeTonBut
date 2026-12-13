@@ -1,73 +1,127 @@
 {% extends 'base.html.twig' %}
 
 {% block content %}
-    <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
-        {% for annee in user_data.annees %}
-            <li class="nav-item" role="presentation">
-                <a class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" href="#annee_{{ annee.id }}" role="tab"
-                   aria-selected="true">LP-BUT {{ annee.ordre }}</a>
-            </li>
-        {% endfor %}
-    </ul>
-    <div class="tab-content">
-        {% for annee in user_data.annees %}
-            <div class="tab-pane {% if loop.first %}active{% endif %}" id="annee_{{ annee.id }}" role="tabpanel">
-                <div class="card">
-                    <div class="card-body">
-                        <table class="table table-striped">
-                            <thead>
-                            <tr>
-                                <th>Code AC</th>
-                                <th>Libellé</th>
-                                <th>Compétence</th>
-                                <th>Parcours</th>
-                                {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false) %}
-                                <th>Edition</th>
-                                {% endif %}
-                            </tr>
-                            </thead>
-                            <tbody>
-                                {% for ac in acs|filter(ac => ac.niveau.annee.id == annee.id) %}
-                                    <tr>
-                                        <td>{{ ac.code }}</td>
-                                        <td>{{ac.libelle}}</td>
-                                        <td><span class="badge badge-{{ ac.competence.couleur }}">{{ ac.competence
-                                                .nomCourt}}</span></td>
+    <div x-data="{ search: '' }">
+        <div class="orebut-filter-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+            <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 460px;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                    <input type="search"
+                           class="form-control"
+                           placeholder="Rechercher par code AC, libellé, compétence, parcours..."
+                           x-model="search"
+                           aria-label="Filtrer les apprentissages critiques">
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary flex-shrink-0"
+                        x-show="search.trim() !== ''"
+                        @click="search = ''"
+                        title="Réinitialiser la recherche">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <span class="badge bg-light text-dark border">
+                {{ acs|length }} apprentissage{{ acs|length > 1 ? 's' : '' }} critique{{ acs|length > 1 ? 's' : '' }}
+            </span>
+        </div>
+
+        <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
+            {% for annee in user_data.annees %}
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" href="#annee_{{ annee.id }}" role="tab"
+                       aria-selected="{{ loop.first ? 'true' : 'false' }}">LP-BUT {{ annee.ordre }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="tab-content pt-3">
+            {% for annee in user_data.annees %}
+                {% set acsAnnee = acs|filter(ac => ac.niveau != null and ac.niveau.annee != null and ac.niveau.annee.id == annee.id) %}
+                <div class="tab-pane {% if loop.first %}active{% endif %}" id="annee_{{ annee.id }}" role="tabpanel">
+                    <div class="fiche-section-card">
+                        <div class="fiche-section-card__header">
+                            <h2 class="fiche-section-card__title">
+                                <i class="bi bi-check2-square"></i>
+                                <span>LP-BUT {{ annee.ordre }}</span>
+                            </h2>
+                            <span class="badge bg-primary rounded-pill">{{ acsAnnee|length }} AC</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="width: 12%">Code AC</th>
+                                    <th>Libellé</th>
+                                    <th style="width: 18%">Compétence</th>
+                                    <th style="width: 24%">Parcours</th>
+                                    {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version != null and user_data.version.verouilleCompetences == false) %}
+                                        <th style="width: 12%" class="text-end">Action</th>
+                                    {% endif %}
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for ac in acsAnnee %}
+                                    {% set acSearchText = (
+                                        (ac.code|default('')) ~ ' ' ~
+                                        (ac.libelle|default('')) ~ ' ' ~
+                                        (ac.competence != null ? ac.competence.nomCourt ~ ' ' ~ ac.competence.libelle : '') ~ ' ' ~
+                                        (ac.niveau != null ? ac.niveau.apcParcoursNiveaux|filter(p => p.parcours != null)|map(p => p.parcours.code ~ ' ' ~ p.parcours.libelle)|join(' ') : '')
+                                    )|lower %}
+                                    <tr data-search="{{ acSearchText|e('html_attr') }}"
+                                        x-show="search.trim() === '' || ($el.dataset.search || '').includes(search.trim().toLowerCase())">
+                                        <td class="fw-bold text-nowrap">{{ ac.code }}</td>
+                                        <td>{{ ac.libelle }}</td>
                                         <td>
-                                            {% for parc in ac.niveau.apcParcoursNiveaux %}
-                                                <span class="badge badge-parcours-{{ parc.parcours.couleur }}">
-                                                    {{ parc.parcours.libelle }}
-                                                </span>
-                                            {% endfor %}
+                                            {% if ac.competence != null %}
+                                                <span class="badge badge-{{ ac.competence.couleur }}">{{ ac.competence.nomCourt }}</span>
+                                            {% endif %}
                                         </td>
-                                        {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false) %}
                                         <td>
-                                            <a href="{{ path('administration_apc_apprentissage_critique_edit',
-                                                {id:ac.id}) }}" class="text-black text-small">
-                                                <i class="bi bi-pencil"></i> Modifier
-                                            </a>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% if ac.niveau != null %}
+                                                    {% for parc in ac.niveau.apcParcoursNiveaux|filter(p => p.parcours != null) %}
+                                                        <span class="badge badge-parcours-{{ parc.parcours.couleur }}">
+                                                            {{ parc.parcours.libelle }}
+                                                        </span>
+                                                    {% endfor %}
+                                                {% endif %}
+                                            </div>
                                         </td>
+                                        {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version != null and user_data.version.verouilleCompetences == false) %}
+                                            <td class="text-end text-nowrap">
+                                                <a href="{{ path('administration_apc_apprentissage_critique_edit', {id: ac.id}) }}"
+                                                   class="btn btn-sm btn-outline-warning btn-icon btn-icon-start">
+                                                    <i class="bi bi-pencil"></i>
+                                                    <span>Modifier</span>
+                                                </a>
+                                            </td>
                                         {% endif %}
                                     </tr>
-                            {% endfor %}
-                            </tbody>
-                        </table>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ (is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version != null and user_data.version.verouilleCompetences == false)) ? 5 : 4 }}"
+                                            class="text-center text-muted py-4">
+                                            Aucun apprentissage critique pour cette année.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
     </div>
-
 {% endblock %}
 
 {% block header %}
-    Liste des apprentissages critiques de {{ user_data.departement.sigle }}
+    Liste des apprentissages critiques{% if user_data.departement != null %} de {{ user_data.departement.sigle }}{% endif %}
 {% endblock %}
 
 {% block bouton_header %}
-    <a href="{{ path('administration_apc_apprentissage_critique_export') }}" class="btn btn-sm btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
+    <a href="{{ path('administration_apc_apprentissage_critique_export') }}"
+       class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
         <i class="bi-download"></i>
         <span>Export Excel</span>
     </a>

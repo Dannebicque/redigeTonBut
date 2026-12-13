@@ -1,19 +1,24 @@
-<div class="alert alert-info mb-3">
-    Les lignes colorées, sont les lignes qui seront publiées. Les données sont sauvegardées dès
-    <strong>que vous quittez la zone de saisie</strong>
+<div class="alert alert-info d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+    <span>
+        Les lignes colorées sont les lignes publiées. Les données sont sauvegardées
+        <strong>dès que vous quittez la zone de saisie</strong>.
+    </span>
 </div>
-<div class="alert alert-info mb-3">
-    <strong> Pourcentage de réduction de l'alternance : </strong>
-    <ul>
-        <li>LP-BUT 1: {{ user_data.version.altBut1 }} %</li>
-        <li>LP-BUT 2: {{ user_data.version.altBut2 }} %</li>
-        <li>LP-BUT 3: {{ user_data.version.altBut3 }} %</li>
-    </ul>
-</div><br>
+<div class="orebut-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <span class="fw-semibold small">
+        <i class="bi bi-percent me-1 text-primary"></i>Pourcentage de réduction de l'alternance :
+    </span>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-light text-dark border">LP-BUT 1 : <strong>{{ user_data.version.altBut1 }} %</strong></span>
+        <span class="badge bg-light text-dark border">LP-BUT 2 : <strong>{{ user_data.version.altBut2 }} %</strong></span>
+        <span class="badge bg-light text-dark border">LP-BUT 3 : <strong>{{ user_data.version.altBut3 }} %</strong></span>
+    </div>
+</div>
 
-<div class="card">
-    <div class="card-body">
-        <table class="table table-bordered table-sm">
+<div class="fiche-section-card">
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle mb-0">
             <thead>
             <tr>
                 <th class="w-20">Semestres</th>

@@ -33,6 +33,7 @@ class GtController extends BaseController
         $currentDepartement = $this->getDepartement();
 
         $parcours = [];
+        $version = null;
         if ($currentDepartement instanceof Departement) {
             $version = $this->getVersion();
             if ($version) {
