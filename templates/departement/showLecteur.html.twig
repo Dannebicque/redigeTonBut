@@ -3,45 +3,66 @@
 {% block header %}Détail de la spécialité : {{ departement.sigle }}{% endblock %}
 
 {% block content %}
-    <div class="card">
-        <div class="card-body">
-            <table class="table">
+    <section class="orebut-hero">
+        <div class="orebut-hero__eyebrow">
+            <i class="bi bi-building"></i>
+            <span>Spécialité {{ departement.sigle }}{% if departement.numeroAnnexe %} &bull; Annexe {{ departement.numeroAnnexe }}{% endif %}</span>
+        </div>
+        <h2 class="orebut-hero__title">{{ departement.libelle }}</h2>
+        <p class="orebut-hero__subtitle d-flex flex-wrap gap-2">
+            <span class="badge bg-primary text-capitalize">{{ departement.typeDepartement }}</span>
+            <span class="badge bg-light text-dark border">{{ departement.typeStructure|upper }}</span>
+        </p>
+    </section>
+
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-card-text"></i>
+                <span>Présentation de la spécialité</span>
+            </h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
                 <tbody>
                 <tr>
-                    <th>Numéro Annexe</th>
+                    <th style="width: 28%">Numéro Annexe</th>
                     <td>{{ departement.numeroAnnexe }}</td>
                 </tr>
                 <tr>
-                    <th>Libelle</th>
-                    <td>{{ departement.libelle }}</td>
+                    <th>Libellé</th>
+                    <td class="fw-semibold">{{ departement.libelle }}</td>
                 </tr>
-                <tr>
-                    <th>Pourcentage réduction Alternance</th>
-                    <td>LP-BUT 1 : {{ version.altBut1 }}%, LP-BUT 2 : {{ version.altBut2 }}%, LP-BUT 3 : {{ version.altBut3 }}%</td>
-                </tr>
-
                 <tr>
                     <th>Sigle</th>
-                    <td>{{ departement.sigle }}</td>
+                    <td><span class="badge bg-primary">{{ departement.sigle }}</span></td>
                 </tr>
                 <tr>
-                    <th>Type Spécialité</th>
-                    <td>{{ departement.typeDepartement }}</td>
+                    <th>Type de spécialité</th>
+                    <td class="text-capitalize">{{ departement.typeDepartement }}</td>
                 </tr>
                 <tr>
                     <th>Type APC</th>
-                    <td>{{ departement.typeStructure }}</td>
+                    <td>{{ departement.typeStructure|upper }}</td>
                 </tr>
-                <tr>
-                    <th>Texte descriptif</th>
-                    <td>{{ version.textePresentation|markdown_to_html|raw }}</td>
-                </tr>
+                {% if version != null %}
+                    <tr>
+                        <th>Pourcentage réduction Alternance</th>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-light text-dark border">LP-BUT 1 : {{ version.altBut1 }}%</span>
+                                <span class="badge bg-light text-dark border">LP-BUT 2 : {{ version.altBut2 }}%</span>
+                                <span class="badge bg-light text-dark border">LP-BUT 3 : {{ version.altBut3 }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Texte descriptif</th>
+                        <td class="fiche-prose">{{ version.textePresentation|default('')|markdown_to_html|raw }}</td>
+                    </tr>
+                {% endif %}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 {% endblock %}
-
-
-
-

@@ -1,46 +1,52 @@
 {% extends 'base.html.twig' %}
 
+{% block header %}
+    Importer un référentiel
+{% endblock %}
+
 {% block content %}
-<div class="card">
-    <div class="card-body">
-        <form enctype="multipart/form-data" method="post">
-            <div class="form-group">
-                <label for="departement">Spécialité : </label>
-                <select class="form-control" name="departement" id="departement">
-                    <option value="">Choisir</option>
-                    {% for departement in departements %}
-                    <option value="{{ departement.id }}" {% if departement.id == user_data.departement.id
-                    %}selected{% endif %} disabled>{{ departement
-                        .display }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="fichier">Fichier : </label>
-                <input type="file" class="form-control" name="fichier" id="fichier">
-            </div>
-                <div class="form-group">
-                    <label for="fichier">Type de fichier : </label>
-{#                    <div class="form-check form-check-inline">#}
-{#                        <input class="form-check-input" type="radio" name="typeFichier" id="typeFichier1"#}
-{#                               value="competences">#}
-{#                        <label class="form-check-label" for="typeFichier1">Référentiel de compétences</label>#}
-{#                    </div>#}
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-upload"></i>
+                <span>Import d'un fichier référentiel</span>
+            </h2>
+        </div>
+        <div class="fiche-section-card__body">
+            <form enctype="multipart/form-data" method="post">
+                <div class="mb-3">
+                    <label for="departement" class="form-label">Spécialité</label>
+                    <select class="form-select" name="departement" id="departement">
+                        <option value="">Choisir</option>
+                        {% for departement in departements %}
+                            <option value="{{ departement.id }}"
+                                    {% if user_data.departement != null and departement.id == user_data.departement.id %}selected{% endif %}
+                                    disabled>
+                                {{ departement.display }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fichier" class="form-label">Fichier</label>
+                    <input type="file" class="form-control" name="fichier" id="fichier">
+                </div>
+
+                <div class="mb-4">
+                    <span class="form-label d-block">Type de fichier</span>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" name="typeFichier" id="typeFichier2"
                                value="formation" checked="checked">
                         <label class="form-check-label" for="typeFichier2">Référentiel de formation (PN)</label>
                     </div>
                 </div>
-{#            <div class="alert alert-danger">#}
-{#                L'import d'une nouvelle maquette effacera les données déjà présentes dans la structure du diplôme.#}
-{#            </div>#}
-            <button type="submit" class="btn btn-success">Importer</button>
-        </form>
-    </div>
-</div>
-{% endblock %}
 
-{% block header %}
-    Importer un référentiel
+                <button type="submit" class="btn btn-success btn-icon btn-icon-start">
+                    <i class="bi bi-cloud-upload"></i>
+                    <span>Importer</span>
+                </button>
+            </form>
+        </div>
+    </section>
 {% endblock %}

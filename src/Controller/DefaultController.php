@@ -9,6 +9,7 @@ use App\Entity\Version;
 use App\Pdf\Builder\ReferentielPdfPayloadBuilder;
 use App\Pdf\PdfManager;
 use App\Pdf\PdfSourceType;
+use App\Publication\Normalizer\SpecialiteSlugResolver;
 use App\Repository\DepartementRepository;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -67,14 +68,16 @@ class DefaultController extends AbstractController
     #[Route('/direct/{departement}', name: 'homepage_direct_specialite')]
     public function directSpecialite(
         DepartementRepository $departementRepository,
+        SpecialiteSlugResolver $slugResolver,
         RequestStack          $requestStack,
         ?string $departement = null): Response
     {
-        //todo: gérer pour avoir la version aussi
         if ($departement !== null) {
-            $dept = $departementRepository->findOneBy(['sigle' => $departement]);
-            if ($dept) {
-                $requestStack->getSession()->set('departement', $dept->getId());
+            $dept = $slugResolver->findDepartement($departementRepository, $departement);
+            if ($dept instanceof Departement && $requestStack->getMainRequest()?->hasSession()) {
+                $session = $requestStack->getSession();
+                $session->set('departement', $dept->getId());
+                $session->set('versionPn', $this->dataUserSession->getDefaultVersionPn());
             }
         }
 
@@ -136,5 +139,48 @@ class DefaultController extends AbstractController
         }
 
         throw new Exception('Année de version inexistante.');
+    }
+
+    #[Route('/{sigle}', name: 'homepage_short_specialite', requirements: ['sigle' => '[a-zA-Z0-9\-]+'], methods: ['GET'], priority: -100)]
+    public function shortSpecialite(
+        DepartementRepository $departementRepository,
+        SpecialiteSlugResolver $slugResolver,
+        RequestStack $requestStack,
+        string $sigle,
+    ): Response {
+        $dept = $slugResolver->findDepartement($departementRepository, $sigle);
+        if (!$dept instanceof Departement) {
+            throw $this->createNotFoundException(sprintf('Spécialité "%s" introuvable.', $sigle));
+        }
+
+        if ($requestStack->getMainRequest()?->hasSession()) {
+            $requestStack->getSession()->set('versionPn', $this->dataUserSession->getDefaultVersionPn());
+        }
+
+        if (
+            $this->isGranted('ROLE_ADMIN')
+            || $this->isGranted('ROLE_GT')
+            || $this->isGranted('ROLE_EDITEUR')
+            || $this->isGranted('ROLE_CPN')
+            || $this->isGranted('ROLE_IUT')
+            || $this->isGranted('ROLE_CPN_LECTEUR')
+        ) {
+            if ($requestStack->getMainRequest()?->hasSession()) {
+                $requestStack->getSession()->set('departement', $dept->getId());
+            }
+
+            if (($this->isGranted('ROLE_IUT') || $this->isGranted('ROLE_CPN_LECTEUR')) && !$this->isGranted('ROLE_EDITEUR')) {
+                return $this->redirectToRoute('homepage_specialite');
+            }
+
+            return $this->redirectToRoute('homepage');
+        }
+
+        $user = $this->getUser();
+        if ($user instanceof User && $user->getDepartement()?->getId() === $dept->getId()) {
+            return $this->redirectToRoute('homepage');
+        }
+
+        throw $this->createAccessDeniedException('Fonctionnalité interdite au regard de vos droits.');
     }
 }

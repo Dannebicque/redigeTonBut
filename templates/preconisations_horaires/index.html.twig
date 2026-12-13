@@ -5,51 +5,131 @@
 {% endblock %}
 
 {% block content %}
-    <div class="alert alert-info mb-3">
-        Volumes horaires préconisés par ressource pour la version <strong>{{ version.libelle }}</strong>.
-        Les SAÉ n'ont pas de préconisation CM/TD/TP.
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+        <span>
+            Volumes horaires préconisés par ressource pour la version <strong>{{ version.libelle }}</strong>.
+            Les SAÉ n'ont pas de préconisation CM/TD/TP.
+        </span>
     </div>
-    <form method="post" action="{{ path('preconisations_horaires_index') }}">
+
+    <form method="post" action="{{ path('preconisations_horaires_index') }}" id="precoForm">
         <input type="hidden" name="_token" value="{{ csrf_token('preconisations_horaires') }}">
-        <div class="mb-3">
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-        </div>
+
         {% for groupe in groupes %}
-            <div class="card mb-4">
-                <div class="card-header"><strong>{{ groupe.semestre.libelle }}</strong></div>
-                <div class="card-body">
-                    <table class="table table-sm align-middle">
+            <section class="fiche-section-card mb-4">
+                <div class="fiche-section-card__header">
+                    <h2 class="fiche-section-card__title">
+                        <i class="bi bi-clock-history"></i>
+                        <span>{{ groupe.semestre.libelle }}</span>
+                    </h2>
+                    <span class="badge bg-primary rounded-pill">
+                        {{ groupe.ressources|length }} ressource{{ groupe.ressources|length > 1 ? 's' : '' }}
+                    </span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle mb-0">
                         <thead>
                         <tr>
-                            <th>Code</th>
+                            <th style="width: 10%">Code</th>
                             <th>Ressource</th>
-                            <th class="text-end">Total PN</th>
-                            <th style="width:110px">CM</th>
-                            <th style="width:110px">TD</th>
-                            <th style="width:110px">TP</th>
+                            <th class="text-end" style="width: 10%">Total PN</th>
+                            <th style="width: 110px">CM</th>
+                            <th style="width: 110px">TD</th>
+                            <th style="width: 110px">TP</th>
+                            <th class="text-end" style="width: 13%">Total saisi</th>
                         </tr>
                         </thead>
                         <tbody>
                         {% for ressource in groupe.ressources %}
-                            <tr>
-                                <td>{{ ressource.codeMatiere }}</td>
+                            {% set cmVal = ressource.cmPreco ?? 0 %}
+                            {% set tdVal = ressource.tdPreco ?? 0 %}
+                            {% set tpVal = ressource.tpPreco ?? 0 %}
+                            {% set sumVal = cmVal + tdVal + tpVal %}
+                            {% set pnTotal = ressource.heuresTotales ?? 0 %}
+                            <tr data-preco-row data-total-pn="{{ pnTotal }}">
+                                <td class="fw-bold text-nowrap">{{ ressource.codeMatiere }}</td>
                                 <td>{{ ressource.libelle }}</td>
-                                <td class="text-end">{{ ressource.heuresTotales }}</td>
+                                <td class="text-end fw-semibold text-nowrap">{{ pnTotal }} h</td>
                                 {% for type in ['cm', 'td', 'tp'] %}
                                     <td>
-                                        <input type="number" min="0" step="0.5" class="form-control form-control-sm"
+                                        <input type="number" min="0" step="0.5"
+                                               class="form-control form-control-sm text-end js-preco-input"
                                                aria-label="{{ type|upper }} {{ ressource.codeMatiere }}"
                                                name="preco[{{ ressource.id }}][{{ type }}]"
                                                value="{{ attribute(ressource, type ~ 'Preco') ?? 0 }}">
                                     </td>
                                 {% endfor %}
+                                <td class="text-end text-nowrap">
+                                    <span class="badge js-preco-sum {{ sumVal == pnTotal ? 'bg-success' : (sumVal == 0 ? 'bg-secondary' : 'bg-warning text-dark') }}">
+                                        {{ sumVal }} h
+                                    </span>
+                                </td>
                             </tr>
                         {% endfor %}
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
         {% endfor %}
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
+
+        <div class="orebut-sticky-save-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="text-muted small">
+                <i class="bi bi-check2-circle me-1"></i>
+                Vérifiez l'équilibre entre le total saisi (CM + TD + TP) et le Total PN avant d'enregistrer.
+            </span>
+            <button type="submit" class="btn btn-primary btn-icon btn-icon-start">
+                <i class="bi bi-save"></i>
+                <span>Enregistrer les préconisations</span>
+            </button>
+        </div>
     </form>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const formatHours = (value) => {
+          const rounded = Math.round(value * 100) / 100
+          return Number.isInteger(rounded) ? `${rounded} h` : `${rounded} h`
+        }
+
+        const updateRow = (row) => {
+          const pnTotal = parseFloat(row.dataset.totalPn || '0') || 0
+          let sum = 0
+          row.querySelectorAll('.js-preco-input').forEach((input) => {
+            const val = parseFloat((input.value || '0').replace(',', '.'))
+            if (!Number.isNaN(val) && val > 0) {
+              sum += val
+            }
+          })
+
+          const badge = row.querySelector('.js-preco-sum')
+          if (!badge) return
+
+          badge.classList.remove('bg-success', 'bg-warning', 'bg-danger', 'bg-secondary', 'text-dark')
+          const diff = Math.round((sum - pnTotal) * 100) / 100
+
+          if (Math.abs(diff) < 0.01) {
+            badge.classList.add('bg-success')
+            badge.textContent = formatHours(sum)
+          } else if (sum === 0) {
+            badge.classList.add('bg-secondary')
+            badge.textContent = formatHours(0)
+          } else {
+            badge.classList.add('bg-warning', 'text-dark')
+            const sign = diff > 0 ? '+' : ''
+            badge.textContent = `${formatHours(sum)} (${sign}${diff}h)`
+          }
+        }
+
+        document.querySelectorAll('[data-preco-row]').forEach((row) => {
+          updateRow(row)
+          row.querySelectorAll('.js-preco-input').forEach((input) => {
+            input.addEventListener('input', () => updateRow(row))
+          })
+        })
+      })
+    </script>
 {% endblock %}

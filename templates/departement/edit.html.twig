@@ -4,27 +4,35 @@
 
 {% block content %}
     {% set departement = version.departement %}
-    <div class="card">
-        <div class="card-body">
-            <div class="row border-1 mb-2">
-                <div class="col-3">
-                    Spécialité :<br>
-                    <strong>{{ departement.libelle }}</strong>
+    <section class="fiche-section-card mb-4">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-building"></i>
+                <span>Contexte de la spécialité</span>
+            </h2>
+            <span class="badge bg-primary">{{ departement.sigle }}</span>
+        </div>
+        <div class="fiche-section-card__body">
+            <div class="fiche-kpi-grid mb-4">
+                <div class="fiche-kpi-tile">
+                    <div class="fiche-kpi-tile__label">Spécialité</div>
+                    <div class="fw-semibold">{{ departement.libelle }}</div>
                 </div>
-                <div class="col-3">
-                    Sigle :<br>
-                    <strong>{{ departement.sigle }}</strong>
+                <div class="fiche-kpi-tile">
+                    <div class="fiche-kpi-tile__label">Sigle</div>
+                    <div class="fw-semibold">{{ departement.sigle }}</div>
                 </div>
-                <div class="col-3">
-                    Numéro Annexe :<br>
-                    <strong> {{ departement.numeroAnnexe }}</strong>
+                <div class="fiche-kpi-tile">
+                    <div class="fiche-kpi-tile__label">Numéro Annexe</div>
+                    <div class="fw-semibold">{{ departement.numeroAnnexe }}</div>
                 </div>
-                <div class="col-3">
-                    type de spécialite<br>
-                    <strong>{{ departement.typeDepartement }}</strong>
+                <div class="fiche-kpi-tile">
+                    <div class="fiche-kpi-tile__label">Type de spécialité</div>
+                    <div class="fw-semibold text-capitalize">{{ departement.typeDepartement }}</div>
                 </div>
             </div>
+
             {{ include('composants/adm-form.html.twig') }}
         </div>
-    </div>
+    </section>
 {% endblock %}

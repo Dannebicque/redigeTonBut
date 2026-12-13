@@ -3,54 +3,87 @@
 {% block header %}Détail de la spécialité {{ departement.sigle }}{% endblock %}
 
 {% block content %}
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Numéro Annexe</th>
-                <td>{{ departement.numeroAnnexe }}</td>
-            </tr>
-            <tr>
-                <th>Libelle</th>
-                <td>{{ departement.libelle }}</td>
-            </tr>
-
-            <tr>
-                <th>Pourcentage réduction Alternance</th>
-                <td>LP-BUT 1 : {{ version.altBut1 }}%, LP-BUT 2 : {{ version.altBut2 }}%, LP-BUT 3 : {{ version.altBut3 }}%</td>
-            </tr>
-            <tr>
-                <th>Sigle</th>
-                <td>{{ departement.sigle }}</td>
-            </tr>
-            <tr>
-                <th>Type Spécialité</th>
-                <td>{{ departement.typeDepartement }}</td>
-            </tr>
-            <tr>
-                <th>Type APC</th>
-                <td>{{ departement.typeStructure }}</td>
-            </tr>
-            <tr>
-                <th>PACD</th>
-                <td>{{ departement.pacd != null ? departement.pacd.display : '-' }}</td>
-            </tr>
-            <tr>
-                <th>CPN</th>
-                <td>{{ departement.cpn != null ? departement.cpn.display : '-' }}</td>
-            </tr>
-            <tr>
-                <th>Texte descriptif</th>
-                <td>{{ version.textePresentation }}</td>
-            </tr>
-        <tr>
-            <td colspan="2">
-                <div class="alert alert-info">
-                    Si le secrétaire de CPN est aussi membre du GT, il n'apparaît pas comme secrétaire CPN de la spécialité.
+    <section class="orebut-hero">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+                <div class="orebut-hero__eyebrow">
+                    <i class="bi bi-building"></i>
+                    <span>Spécialité {{ departement.sigle }}{% if departement.numeroAnnexe %} &bull; Annexe {{ departement.numeroAnnexe }}{% endif %}</span>
                 </div>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+                <h2 class="orebut-hero__title">{{ departement.libelle }}</h2>
+                <p class="orebut-hero__subtitle d-flex flex-wrap gap-2">
+                    <span class="badge bg-primary text-capitalize">{{ departement.typeDepartement }}</span>
+                    <span class="badge bg-light text-dark border">{{ departement.typeStructure|upper }}</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-card-text"></i>
+                <span>Informations générales</span>
+            </h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <tbody>
+                <tr>
+                    <th style="width: 28%">Numéro Annexe</th>
+                    <td>{{ departement.numeroAnnexe }}</td>
+                </tr>
+                <tr>
+                    <th>Libellé</th>
+                    <td class="fw-semibold">{{ departement.libelle }}</td>
+                </tr>
+                <tr>
+                    <th>Sigle</th>
+                    <td><span class="badge bg-primary">{{ departement.sigle }}</span></td>
+                </tr>
+                <tr>
+                    <th>Type de spécialité</th>
+                    <td class="text-capitalize">{{ departement.typeDepartement }}</td>
+                </tr>
+                <tr>
+                    <th>Type APC</th>
+                    <td>{{ departement.typeStructure|upper }}</td>
+                </tr>
+                {% if version != null %}
+                    <tr>
+                        <th>Pourcentage réduction Alternance</th>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-light text-dark border">LP-BUT 1 : {{ version.altBut1 }}%</span>
+                                <span class="badge bg-light text-dark border">LP-BUT 2 : {{ version.altBut2 }}%</span>
+                                <span class="badge bg-light text-dark border">LP-BUT 3 : {{ version.altBut3 }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <th>PACD</th>
+                    <td>{{ departement.pacd != null ? departement.pacd.display : '-' }}</td>
+                </tr>
+                <tr>
+                    <th>CPN</th>
+                    <td>{{ departement.cpn != null ? departement.cpn.display : '-' }}</td>
+                </tr>
+                {% if version != null %}
+                    <tr>
+                        <th>Texte descriptif</th>
+                        <td class="fiche-prose">{{ version.textePresentation|default('-') }}</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+        <span>Si le secrétaire de CPN est aussi membre du GT, il n'apparaît pas comme secrétaire CPN de la spécialité.</span>
+    </div>
 {% endblock %}
 
 {% block breadcrumb %}
@@ -67,20 +100,16 @@
 {% endblock %}
 
 {% block bouton_header %}
-
-        <a href="{{ path('administration_departement_index') }}" class="btn btn-outline-primary
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-           >
-            <i class="bi bi-arrow-left-circle"></i>
-            <span>Retour</span>
-        </a>
-    {% if  is_granted('ROLE_GT') %}
-        <a href="{{ path('administration_departement_edit', {id:departement.id}) }}" class="btn btn-outline-warning
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-           >
-            <i class="bi-pencil-square"></i>
+    <a href="{{ path('administration_departement_index') }}"
+       class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+        <i class="bi bi-arrow-left-circle"></i>
+        <span>Retour</span>
+    </a>
+    {% if is_granted('ROLE_GT') %}
+        <a href="{{ path('administration_departement_edit', {id:departement.id}) }}"
+           class="btn btn-sm btn-outline-warning btn-icon btn-icon-start">
+            <i class="bi bi-pencil-square"></i>
             <span>Modifier</span>
         </a>
     {% endif %}
 {% endblock %}
-

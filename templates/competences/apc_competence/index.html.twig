@@ -1,53 +1,74 @@
 {% extends 'base.html.twig' %}
 
-{% block content %}
-
-                <div class="card">
-                    <div class="card-body">
-                        <table class="table table-striped">
-                            <thead>
-                            <tr>
-                                <th>Code Compétence</th>
-                                <th>Libellé</th>
-                                <th>libellé court</th>
-                                {% if is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false %}
-                                <th>Edition</th>
-                                {% endif %}
-                            </tr>
-                            </thead>
-                            <tbody>
-                                {% for ac in competences %}
-                                    <tr>
-                                        <td>{{ ac.couleur }}</td>
-                                        <td>{{ac.libelle}}</td>
-                                        <td><span class="badge badge-{{ ac.couleur }}">{{ ac
-                                                .nomCourt}}</span></td>
-                                        {% if is_granted('ROLE_PACD') and user_data.version.verouilleCompetences == false %}
-                                        <td>
-                                            <a href="{{ path('administration_apc_competence_edit',
-                                                {id:ac.id}) }}" class="text-black text-small">
-                                                <i class="bi bi-pencil"></i> Modifier
-                                            </a>
-                                        </td>
-                                        {% endif %}
-                                    </tr>
-                            {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-{% endblock %}
-
 {% block header %}
-    Liste des apprentissages critiques de {{ user_data.departement.sigle }}
+    Liste des compétences{% if user_data.departement != null %} de {{ user_data.departement.sigle }}{% endif %}
 {% endblock %}
 
 {% block bouton_header %}
-    <a href="{{ path('administration_apc_apprentissage_critique_export') }}" class="btn btn-sm btn-outline-success
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-download"></i>
-        <span>Export Excel</span>
+    {% if user_data.version != null %}
+        <a href="{{ path('administration_apc_referentiel_index', {version: user_data.version.id}) }}"
+           class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+            <i class="bi bi-journal-text"></i>
+            <span>Référentiel complet</span>
+        </a>
+    {% endif %}
+    <a href="{{ path('administration_apc_referentiel_competence_export') }}"
+       class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+        <i class="bi bi-download"></i>
+        <span>Export XML Référentiel</span>
     </a>
+{% endblock %}
+
+{% block content %}
+    {% set canEditCompetence = is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version != null and user_data.version.verouilleCompetences == false) %}
+
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-diagram-3"></i>
+                <span>Compétences de la spécialité</span>
+            </h2>
+            <span class="badge bg-primary rounded-pill">{{ competences|length }} compétence{{ competences|length > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th style="width: 14%">Code Compétence</th>
+                    <th>Libellé</th>
+                    <th style="width: 22%">Libellé court</th>
+                    {% if canEditCompetence %}
+                        <th class="text-end" style="width: 14%">Édition</th>
+                    {% endif %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for competence in competences %}
+                    <tr>
+                        <td class="fw-bold text-uppercase">{{ competence.couleur }}</td>
+                        <td>{{ competence.libelle }}</td>
+                        <td>
+                            <span class="badge badge-{{ competence.couleur }}">{{ competence.nomCourt }}</span>
+                        </td>
+                        {% if canEditCompetence %}
+                            <td class="text-end text-nowrap">
+                                <a href="{{ path('administration_apc_competence_edit', {id: competence.id}) }}"
+                                   class="btn btn-sm btn-outline-warning btn-icon btn-icon-start">
+                                    <i class="bi bi-pencil"></i>
+                                    <span>Modifier</span>
+                                </a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="{{ canEditCompetence ? 4 : 3 }}" class="text-center text-muted py-4">
+                            Aucune compétence trouvée.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

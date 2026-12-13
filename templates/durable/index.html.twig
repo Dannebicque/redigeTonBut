@@ -1,105 +1,198 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello DurableController!{% endblock %}
+{% block title %}Recherche par mots-clés{% endblock %}
+
+{% block header %}Recherche par mots-clés (Ressources &amp; SAÉ){% endblock %}
 
 {% block content %}
-    <div class="card mb-2">
-        <div class="card-body">
+    <section class="fiche-section-card mb-4">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-search"></i>
+                <span>Critères de recherche</span>
+            </h2>
+        </div>
+        <div class="fiche-section-card__body">
             <form method="post">
-                <div id="blocs">
-                    <div id="bloc_1">
-                        <label for="name_1">Mot clé :</label>
-                        <input type="text" id="name_1" name="name_1" class="form-control">
-                    </div>
-                </div>
-                <div>
-                    <button id="btnAdd" class="btn btn-outline-success">Ajouter</button>
+                <div id="blocs" class="row g-3 mb-3">
+                    {% set initialKeywords = keyWords is defined and keyWords|length > 0 ? keyWords : [''] %}
+                    {% for kw in initialKeywords %}
+                        <div class="col-12 col-md-6 js-keyword-bloc">
+                            <label for="name_{{ loop.index }}" class="form-label">Mot-clé {{ loop.index }}</label>
+                            <div class="input-group">
+                                <input type="text"
+                                       id="name_{{ loop.index }}"
+                                       name="name_{{ loop.index }}"
+                                       value="{{ kw }}"
+                                       placeholder="Ex : transition écologique, IA, chimie verte..."
+                                       class="form-control">
+                                {% if loop.index > 1 %}
+                                    <button type="button"
+                                            class="btn btn-outline-danger js-remove-keyword"
+                                            title="Supprimer ce mot-clé">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
                 </div>
 
-                <div>
-                    <input type="checkbox" name="type[]" value="sae" checked> SAÉ
-                    <input type="checkbox" name="type[]" value="ressource" checked> Ressource
+                <div class="mb-3">
+                    <button id="btnAdd" type="button" class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Ajouter un mot-clé</span>
+                    </button>
                 </div>
-                <div>
-                    <button type="submit" class="btn btn-outline-success">Rechercher</button>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 border-top">
+                    <div class="d-flex flex-wrap gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="typeSae" name="type[]" value="sae" checked>
+                            <label class="form-check-label" for="typeSae">SAÉ</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="typeRessource" name="type[]" value="ressource" checked>
+                            <label class="form-check-label" for="typeRessource">Ressource</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-icon btn-icon-start">
+                        <i class="bi bi-search"></i>
+                        <span>Rechercher</span>
+                    </button>
                 </div>
             </form>
         </div>
-    </div>
+    </section>
 
-    <div class="card mb-2">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-12">
-                    <div class="alert alert-success">
-                        <strong>Mots clés : </strong>{% for keyword in keyWords %}{{ keyword }}, {% endfor %}
-                        <strong>Nb réponses : </strong> {{ ressources|length }} ressources, {{ saes|length }} saes
-                    </div>
-                    <table class="table">
-                        <thead>
-                        <tr>
-                            <th>Ress/Sae</th>
-                            <th>Libellé</th>
-                            <th>Département</th>
-                            <th>Semestre</th>
-                            <th>&nbsp;</th>
-                        </tr>
-                        </thead>
-                        <tbody>
+    {% if ressources is not null or saes is not null %}
+        {% set totalRessources = ressources is not null ? ressources|length : 0 %}
+        {% set totalSaes = saes is not null ? saes|length : 0 %}
+
+        <section class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h2 class="fiche-section-card__title">
+                    <i class="bi bi-list-ul"></i>
+                    <span>Résultats</span>
+                </h2>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-primary rounded-pill">{{ totalRessources }} ressource{{ totalRessources > 1 ? 's' : '' }}</span>
+                    <span class="badge bg-success rounded-pill">{{ totalSaes }} SAÉ</span>
+                </div>
+            </div>
+            <div class="fiche-section-card__body pb-0">
+                <div class="alert alert-success d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+                    <span>
+                        <strong>Mots-clés :</strong>
+                        {% if keyWords|length > 0 %}
+                            {{ keyWords|join(', ') }}
+                        {% else %}
+                            <em>Aucun</em>
+                        {% endif %}
+                        &mdash;
+                        <strong>Réponses :</strong> {{ totalRessources }} ressource{{ totalRessources > 1 ? 's' : '' }}, {{ totalSaes }} SAÉ
+                    </span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th style="width: 10%">Type</th>
+                        <th>Libellé</th>
+                        <th style="width: 14%">Spécialité</th>
+                        <th style="width: 14%">Semestre</th>
+                        <th class="text-end" style="width: 14%">Fiche</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% if ressources is not null %}
                         {% for ressource in ressources %}
                             {% if ressource.semestre != null %}
                                 <tr>
-                                    <td>Ress.</td>
-                                    <td>{{ ressource.libelle }}</td>
-                                    <td>{{ ressource.semestre.version.departement.sigle }}</td>
-                                    <td>{{ ressource.semestre.libelle }}</td>
-                                    <td><a href="{{ path('but_fiche_ressource',
-                                            {'apcRessource': ressource.id, parcours: parcours is defined ? parcours.id : null }) }}"
-                                           target="_blank">Voir la fiche</a></td>
+                                    <td><span class="badge bg-primary">Ressource</span></td>
+                                    <td class="fw-medium">{{ ressource.libelle }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ ressource.semestre.version.departement.sigle }}</span></td>
+                                    <td><span class="badge bg-secondary">{{ ressource.semestre.libelle }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ path('but_fiche_ressource', {'apcRessource': ressource.id, parcours: parcours is defined ? parcours.id : null}) }}"
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+                                            <i class="bi bi-box-arrow-up-right"></i>
+                                            <span>Voir la fiche</span>
+                                        </a>
+                                    </td>
                                 </tr>
                             {% endif %}
                         {% endfor %}
+                    {% endif %}
+                    {% if saes is not null %}
                         {% for sae in saes %}
                             {% if sae.semestre != null %}
                                 <tr>
-                                    <td>SAE.</td>
-                                    <td>{{ sae.libelle }}</td>
-                                    <td>{{ sae.semestre.version.departement.sigle }}</td>
-                                    <td>{{ sae.semestre.libelle }}</td>
-                                    <td><a href="{{ path('but_fiche_sae',
-                                            {'apcSae': sae.id, parcours: parcours is defined ? parcours.id : null }) }}"
-                                           target="_blank">Voir la fiche</a></td>
+                                    <td><span class="badge bg-success">SAÉ</span></td>
+                                    <td class="fw-medium">{{ sae.libelle }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ sae.semestre.version.departement.sigle }}</span></td>
+                                    <td><span class="badge bg-secondary">{{ sae.semestre.libelle }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ path('but_fiche_sae', {'apcSae': sae.id, parcours: parcours is defined ? parcours.id : null}) }}"
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+                                            <i class="bi bi-box-arrow-up-right"></i>
+                                            <span>Voir la fiche</span>
+                                        </a>
+                                    </td>
                                 </tr>
                             {% endif %}
                         {% endfor %}
-                        </tbody>
-
-                    </table>
-                </div>
+                    {% endif %}
+                    {% if totalRessources == 0 and totalSaes == 0 %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Aucun résultat pour ces mots-clés.</td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
             </div>
-        </div>
-    </div>
+        </section>
+    {% endif %}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     <script>
-      const ready = (callback) => {
-        if (document.readyState != 'loading') callback()
-        else document.addEventListener('DOMContentLoaded', callback)
-      }
+      document.addEventListener('DOMContentLoaded', () => {
+        const blocs = document.getElementById('blocs')
+        const btnAdd = document.getElementById('btnAdd')
+        if (!blocs || !btnAdd) return
 
-      ready(() => {
-        document.querySelector('#btnAdd').addEventListener('click', function (e) {
-          console.log('cocuou')
+        let counter = blocs.querySelectorAll('.js-keyword-bloc').length
+
+        blocs.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('.js-remove-keyword')
+          if (removeBtn) {
+            removeBtn.closest('.js-keyword-bloc')?.remove()
+          }
+        })
+
+        btnAdd.addEventListener('click', (e) => {
           e.preventDefault()
-          var bloc = document.querySelector('#bloc_1')
-          var clone = bloc.cloneNode(true)
-          clone.querySelector('input').value = ''
-          clone.querySelector('input').name = 'name_' + (document.querySelectorAll('#bloc_1 input').length + 1)
-          clone.querySelector('input').id = 'name_' + (document.querySelectorAll('#bloc_1 input').length + 1)
-          clone.querySelector('label').setAttribute('for', 'name_' + (document.querySelectorAll('#bloc_1 input').length + 1))
-          document.querySelector('#blocs').appendChild(clone)
+          counter++
+          const wrapper = document.createElement('div')
+          wrapper.className = 'col-12 col-md-6 js-keyword-bloc'
+          wrapper.innerHTML = `
+            <label for="name_${counter}" class="form-label">Mot-clé ${counter}</label>
+            <div class="input-group">
+              <input type="text" id="name_${counter}" name="name_${counter}" placeholder="Mot-clé supplémentaire..." class="form-control">
+              <button type="button" class="btn btn-outline-danger js-remove-keyword" title="Supprimer ce mot-clé">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          `
+          blocs.appendChild(wrapper)
+          wrapper.querySelector('input')?.focus()
         })
       })
     </script>

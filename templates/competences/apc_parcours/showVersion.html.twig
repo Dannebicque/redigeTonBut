@@ -1,48 +1,54 @@
 {% extends 'base.html.twig' %}
 
-{% block content %}
-    <div class="card">
-        <div class="card-body">
-            <table class="table">
-                <tbody>
-                <tr>
-                    <th>Libelle</th>
-                    <td>{{ apcParcours.libelle|diff_render(diffs, apcParcours, 'libelle') }}</td>
-                </tr>
-
-                <tr>
-                    <th>Code</th>
-                    <td>{{ apcParcours.code|diff_render(diffs, apcParcours, 'code') }}</td>
-                </tr>
-                <tr>
-                    <th>Ordre</th>
-                    <td>{{ apcParcours.ordre }} (si 0, l'ordre alphabétique s'applique)</td>
-                </tr>
-
-                <tr>
-                    <th>Texte descriptif</th>
-                    <td>{{ apcParcours.textePresentation|diff_render(diffs, apcParcours, 'textePresentation') }}</td>
-                </tr>
-
-                </tbody>
-            </table>
-        </div>
-    </div>
-{% endblock %}
-
 {% block header %}
     Comparaison des versions du parcours : {{ apcParcours.libelle }} (2027)
 {% endblock %}
 
 {% block bouton_header %}
     {% if is_granted('COMPETENCES_EDIT', user_data.departement) or is_granted('ROLE_ADMIN') %}
-        <a href="{{ path('administration_apc_parcours_edit', {id: apcParcours.id}) }}" class="btn btn-sm
-                    btn-outline-info
-                        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-        >
-            <i class="bi-arrow-left"></i>
+        <a href="{{ path('administration_apc_parcours_edit', {id: apcParcours.id}) }}"
+           class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+            <i class="bi bi-arrow-left"></i>
             <span>Revenir à l'édition</span>
         </a>
     {% endif %}
 {% endblock %}
 
+{% block content %}
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-clock-history"></i>
+                <span>Différences entre versions</span>
+            </h2>
+            {% if apcParcours.code %}
+                <span class="badge badge-parcours-{{ apcParcours.couleur }}">{{ apcParcours.code }}</span>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <tbody>
+                <tr>
+                    <th style="width: 24%">Libellé</th>
+                    <td>{{ apcParcours.libelle|diff_render(diffs, apcParcours, 'libelle') }}</td>
+                </tr>
+                <tr>
+                    <th>Code</th>
+                    <td>{{ apcParcours.code|diff_render(diffs, apcParcours, 'code') }}</td>
+                </tr>
+                <tr>
+                    <th>Ordre</th>
+                    <td>
+                        {{ apcParcours.ordre }}
+                        <span class="text-muted small ms-1">(si 0, l'ordre alphabétique s'applique)</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Texte descriptif</th>
+                    <td class="fiche-prose">{{ apcParcours.textePresentation|diff_render(diffs, apcParcours, 'textePresentation') }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

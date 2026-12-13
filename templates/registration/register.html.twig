@@ -33,7 +33,9 @@
 
     {{ form_row(registrationForm.plainPassword) }}
 
-    <button class="btn btn-lg btn-primary mt-3" type="submit">Valider votre demande</button>
-    <a href="{{ path('app_login') }}"> Se connecter</a>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4">
+        <button class="btn btn-lg btn-primary" type="submit">Valider votre demande</button>
+        <a href="{{ path('app_login') }}" class="small">Se connecter</a>
+    </div>
     {{ form_end(registrationForm) }}
 {% endblock %}

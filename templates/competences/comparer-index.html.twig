@@ -5,15 +5,19 @@
 {% endblock %}
 
 {% block content %}
-    <div class="alert alert-info" role="alert">
-        <i class="fas fa-info-circle"></i> Sélectionnez deux versions pour comparer leurs référentiels de compétences.
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+        <span>Sélectionnez deux versions pour comparer leurs référentiels de compétences.</span>
     </div>
 
-    <div class="card">
-        <div class="card-header">
-            <h5 class="card-title mb-0">Sélectionner les versions à comparer</h5>
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-arrow-left-right"></i>
+                <span>Sélectionner les versions à comparer</span>
+            </h2>
         </div>
-        <div class="card-body">
+        <div class="fiche-section-card__body">
             <form method="GET" action="#" class="row g-3">
                 <div class="col-md-6">
                     <label for="versionActuelle" class="form-label">Version actuelle</label>
@@ -33,33 +37,18 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-exchange-alt"></i> Comparer
+                <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                    <button type="submit" class="btn btn-primary btn-icon btn-icon-start">
+                        <i class="bi bi-arrow-left-right"></i>
+                        <span>Comparer</span>
                     </button>
-                    <a href="{{ path('administration_apc_referentiel_index', {version: versions|first.id}) }}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left"></i> Retour
+                    <a href="{{ versions|length > 0 ? path('administration_apc_referentiel_index', {version: (versions|first).id}) : path('homepage') }}"
+                       class="btn btn-outline-secondary btn-icon btn-icon-start">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Retour</span>
                     </a>
                 </div>
             </form>
         </div>
-    </div>
-
-    <style>
-        .alert {
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
+    </section>
 {% endblock %}
-

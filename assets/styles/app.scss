@@ -1,3 +1,7 @@
+@use "./main";
+@use "./apc";
+@use "./modern-ui";
+
 @import "../font/CS-Interface/style.css";
 //@import "./vendor/bootstrap.min.css";
 @import "~bootstrap/dist/css/bootstrap.min.css";
@@ -5,14 +9,5 @@
 
 // redefinir --muted de bootstrap
 
-
-
-
 @import "./styles.css";
-
-@import "./main.scss";
-@import "./apc.scss";
-@import "./_modern-ui.scss";
-
-
 
