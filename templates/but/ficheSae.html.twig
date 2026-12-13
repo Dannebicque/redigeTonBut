@@ -4,75 +4,92 @@
 
 {% block content %}
     {% if compareMode|default(false) %}
-        <div class="alert alert-info mb-2">
-            Mode comparaison actif (N-1 -> N){% if versionPrecedente is not null %}, version précédente: {{ versionPrecedente.id }}{% endif %}.
+        <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-file-diff fs-5"></i>
+                <span>
+                    <strong>Mode comparaison actif (N-1 &rarr; N)</strong>
+                    {% if versionPrecedente is not null %}
+                        &mdash; version précédente : {{ versionPrecedente.libelle ?? versionPrecedente.id }}
+                    {% endif %}
+                </span>
+            </div>
+            {% if saeDiff is defined and saeDiff is not null %}
+                {% if saeDiff.status == 'added' %}
+                    <span class="badge bg-success">Ajoutée depuis N-1</span>
+                {% elseif saeDiff.status == 'changed' %}
+                    <span class="badge bg-warning text-dark">Modifiée par rapport à N-1</span>
+                {% else %}
+                    <span class="badge bg-secondary">Identique à N-1</span>
+                {% endif %}
+            {% endif %}
         </div>
     {% endif %}
+
     {% if apc_sae.ficheAdaptationLocale == true %}
-        <div class="alert alert-warning mb-2">Fiche d'adaptation locale. Non publiée et non prise en compte dans les
-                                              tableaux.
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+            <div>
+                <strong>Fiche d'adaptation locale.</strong>
+                Non publiée dans le Programme National et non prise en compte dans les tableaux officiels.
+            </div>
         </div>
     {% endif %}
-    <div class="mb-5 {% if apc_sae.ficheAdaptationLocale == true %} bg-warning text-white{% endif %}">
+
+    <div class="mb-4">
         {{ include('formation/apc_sae/_detail.html.twig') }}
     </div>
+
     {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
-        <div class="card bg-warning text-white">
-            <div class="card-body ">
-                {{ include('formation/apc_sae/_preconisation.html.twig') }}
-            </div>
+        <div class="fiche-preco-card mb-4">
+            {{ include('formation/apc_sae/_preconisation.html.twig') }}
         </div>
     {% endif %}
 {% endblock %}
 
 {% block breadcrumb %}
-    {{ include('composants/breadcrumb.html.twig', {liens:[
-        {
-            href:'',
-            title: 'LP-BUT ' ~apc_sae.semestre.annee.ordre,
-        },
-        {
-            href: compareMode|default(false)
-                ? path('but_sae_annee_comparaison', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id})
-                : path('but_sae_annee', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id}),
-            title: 'Les SAÉ',
-        },
-    ]}) }}
+    {% if apc_sae.semestre != null %}
+        {{ include('composants/breadcrumb.html.twig', {liens:[
+            {
+                href:'',
+                title: 'LP-BUT ' ~ apc_sae.semestre.annee.ordre,
+            },
+            {
+                href: compareMode|default(false)
+                    ? path('but_sae_annee_comparaison', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id})
+                    : path('but_sae_annee', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id}),
+                title: 'Les SAÉ',
+            },
+        ]}) }}
+    {% endif %}
 {% endblock %}
 
 {% block bouton_header %}
-    <a href="{{ compareMode|default(false)
-        ? path('but_sae_annee_comparaison', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id})
-        : path('but_sae_annee', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id})
-    }}" class="btn btn-sm btn-outline-info
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
-        <i class="bi-arrow-left-circle"></i>
-        <span>Retour</span>
+    {% if apc_sae.semestre != null %}
+        <a href="{{ compareMode|default(false)
+            ? path('but_sae_annee_comparaison', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id})
+            : path('but_sae_annee', {annee: apc_sae.semestre.annee.id, parcours: selectedParcours != null ? selectedParcours.id : null, semestre: apc_sae.semestre.id})
+        }}" class="btn btn-sm btn-outline-info btn-icon btn-icon-start">
+            <i class="bi-arrow-left-circle"></i>
+            <span>Retour</span>
+        </a>
+    {% endif %}
+    <a href="{{ path('pdf_show', {sourceType: 'sae', sourceId: apc_sae.id, parcours: selectedParcours != null ? selectedParcours.id : null, documentKey: 'fiche'}) }}"
+       class="btn btn-sm btn-outline-primary btn-icon btn-icon-start"
+       target="_blank">
+        <i class="bi-printer"></i>
+        <span>PDF</span>
     </a>
-{#    <a href="{{ path('export_word_sae', {sae: apc_sae.id}) }}" class="btn btn-sm btn-outline-success#}
-{#        btn-icon btn-icon-end w-100 w-sm-auto mx-2"#}
-{#    >#}
-{#        <i class="bi-download"></i>#}
-{#        <span>Export Word</span>#}
-{#    </a>#}
-{#    <a href="{{ path('export_pdf_sae', {sae: apc_sae.id}) }}" class="btn btn-sm btn-outline-success#}
-{#        btn-icon btn-icon-end w-100 w-sm-auto mx-2"#}
-{#    >#}
-{#        <i class="bi-download"></i>#}
-{#        <span>Export PDF "version PN"</span>#}
-{#    </a>#}
-    {% if user_data.version.pnVerouille == false or is_granted('ROLE_GT') %}
-        {% if  is_granted('ROLE_EDITEUR') %}
-            <a href="{{ path('formation_apc_sae_edit', {id:apc_sae.id}) }}" class="btn btn-sm btn-outline-warning
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-            >
+    {% if user_data.version != null and (user_data.version.pnVerouille == false or is_granted('ROLE_GT')) %}
+        {% if is_granted('ROLE_EDITEUR') %}
+            <a href="{{ path('formation_apc_sae_edit', {id: apc_sae.id}) }}"
+               class="btn btn-sm btn-outline-warning btn-icon btn-icon-start">
                 <i class="bi-pencil-square"></i>
                 <span>Modifier</span>
             </a>
-            {% if  (is_granted('ROLE_PACD') and user_data.version.verouilleCroise == false) or is_granted('ROLE_GT') %}
+            {% if (is_granted('ROLE_PACD') and user_data.version.verouilleCroise == false) or is_granted('ROLE_GT') %}
                 {{ include('form/_delete_form.html.twig', {path: path('formation_apc_sae_delete',
-                    {id: apc_sae.id, }), id: apc_sae.id}) }}
+                    {id: apc_sae.id}), id: apc_sae.id}) }}
             {% endif %}
         {% endif %}
     {% endif %}

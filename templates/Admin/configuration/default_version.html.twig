@@ -1,0 +1,64 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Année PN par défaut{% endblock %}
+{% block content_title %}Paramètre global : Année PN par défaut{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="card-title mb-0">Sélection du Programme National par défaut</h2>
+                    <span class="badge bg-primary">Actif par défaut : PN {{ defaultVersionPn }}</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Cette année est utilisée par défaut pour tous les utilisateurs à l'ouverture d'une nouvelle session
+                        (ou tant qu'ils n'ont pas sélectionné manuellement une autre version dans la barre de navigation).
+                    </p>
+
+                    <form method="post" action="{{ path('admin_configuration_default_version') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_default_version') }}">
+
+                        <div class="row g-3 mb-4">
+                            {% for annee in allowedVersions %}
+                                <div class="col-12 col-sm-6">
+                                    <label class="card h-100 border {{ defaultVersionPn == annee ? 'border-primary bg-light' : '' }}" style="cursor: pointer;">
+                                        <div class="card-body d-flex align-items-start gap-3">
+                                            <input class="form-check-input mt-1" type="radio" name="annee" value="{{ annee }}" {{ defaultVersionPn == annee ? 'checked' : '' }}>
+                                            <div>
+                                                <div class="fw-bold fs-5">PN {{ annee }}</div>
+                                                <div class="text-muted small">
+                                                    {% if annee == 2021 %}
+                                                        Programme national initial (validé CCN / CNESER 2021-2022).
+                                                    {% else %}
+                                                        Programme national révisé 2027.
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" name="apply_to_session" value="1" id="applyToSession" checked>
+                            <label class="form-check-label" for="applyToSession">
+                                Réinitialiser également ma session actuelle sur cette année par défaut
+                                (session actuelle : PN {{ sessionVersionPn }})
+                            </label>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> Enregistrer l'année par défaut
+                            </button>
+                            <a href="{{ path('admin') }}" class="btn btn-outline-secondary">Retour au tableau de bord</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

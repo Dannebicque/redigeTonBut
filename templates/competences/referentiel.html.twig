@@ -176,7 +176,7 @@
 {#        <span>Export versionning PDF</span>#}
 {#    </a>#}
 
-    <a href="{{ path('export_referentiel_competences', {version:version.id}) }}" class="btn btn-sm
+    <a href="{{ path('export_referentiel_competences', {version:version.id}) }}" target="_blank" class="btn btn-sm
     btn-success
         btn-icon btn-icon-end w-100 w-sm-auto mx-2"
     >
@@ -188,7 +188,7 @@
             {% endif %}
         </span>
     </a>
-    <a href="{{ path('export_referentiel_competences', {version:version.id, force: 1}) }}" class="btn btn-sm
+    <a href="{{ path('export_referentiel_competences', {version:version.id, force: 1}) }}" target="_blank" class="btn btn-sm
     btn-outline-warning
         btn-icon btn-icon-end w-100 w-sm-auto mx-2"
     >

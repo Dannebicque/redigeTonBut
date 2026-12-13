@@ -6,10 +6,12 @@ namespace App\Classes;
 
 use App\DTO\Secondaire;
 use App\DTO\Tertiaire;
+use App\Entity\Configuration;
 use App\Entity\Departement;
 use App\Entity\User;
 use App\Entity\Version;
 use App\Repository\AnneeRepository;
+use App\Repository\ConfigurationRepository;
 use App\Repository\DepartementRepository;
 use App\Repository\VersionRepository;
 use Exception;
@@ -28,12 +30,15 @@ class DataUserSession
 
     private string $dir;
 
+    private ?int $defaultVersionPn = null;
+
     public function __construct(private readonly TokenStorageInterface $tokenStorage,
                                 private readonly RequestStack          $requestStack,
                                 KernelInterface                        $kernel,
                                 private readonly DepartementRepository $departementRepository,
                                 private readonly VersionRepository     $versionRepository,
-                                AnneeRepository                        $anneeRepository)
+                                AnneeRepository                        $anneeRepository,
+                                private readonly ?ConfigurationRepository $configurationRepository = null)
     {
         $this->anneeRepository = $anneeRepository;
         $this->dir = $kernel->getProjectDir();
@@ -138,15 +143,68 @@ class DataUserSession
         return null;
     }
 
-    public function versionPn(): int
+    public function getDefaultVersionPn(): int
     {
-        //on récupére dans la session, sinon 2021 par défaut
-        if (!$this->requestStack->getMainRequest()?->hasSession()) {
-            return 2021;
+        if ($this->defaultVersionPn === null) {
+            $this->defaultVersionPn = $this->configurationRepository?->getDefaultVersionPn() ?? Configuration::DEFAULT_VERSION_PN;
         }
 
-        return $this->requestStack->getSession()->get('versionPn', 2021);
+        return $this->defaultVersionPn;
     }
 
+    public function resetDefaultVersionPnCache(): void
+    {
+        $this->defaultVersionPn = null;
+    }
 
+    public function versionPn(): int
+    {
+        $defaultVersion = $this->getDefaultVersionPn();
+
+        if (!$this->requestStack->getMainRequest()?->hasSession()) {
+            return $defaultVersion;
+        }
+
+        $session = $this->requestStack->getSession();
+        if ($session->has('versionPn')) {
+            $sessionVersion = (int) $session->get('versionPn');
+            if (in_array($sessionVersion, Configuration::ALLOWED_VERSIONS_PN, true)) {
+                return $sessionVersion;
+            }
+        }
+
+        return $defaultVersion;
+    }
+
+    public function getOfficialPnPdfAssetPath(?Departement $departement = null, ?int $annee = null): ?string
+    {
+        $departement ??= $this->getDepartement();
+        if (!$departement instanceof Departement) {
+            return null;
+        }
+
+        $sigle = $departement->getSigle();
+        if ($sigle === null || $sigle === '') {
+            return null;
+        }
+
+        $annee ??= $this->versionPn();
+        $yearSpecificPath = sprintf('pn/%d/PN-BUT-%s.pdf', $annee, $sigle);
+        if (is_file($this->dir . '/public/' . $yearSpecificPath)) {
+            return $yearSpecificPath;
+        }
+
+        if (
+            $annee === 2021
+            && !is_dir($this->dir . '/public/pn/2021')
+            && !is_dir($this->dir . '/public/pn/2027')
+        ) {
+            $legacyPath = sprintf('pn/PN-BUT-%s.pdf', $sigle);
+            if (is_file($this->dir . '/public/' . $legacyPath)) {
+                return $legacyPath;
+            }
+        }
+
+        return null;
+    }
 }

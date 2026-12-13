@@ -4,12 +4,15 @@
 {% elseif statusValue == 'pending' %}
     <span class="badge bg-warning text-dark ms-2">Generation en attente</span>
 {% elseif statusValue == 'error' %}
-    <span class="badge bg-danger ms-2" title="{{ statusData.errorMessage|default('Erreur de generation PDF') }}">Erreur PDF</span>
+    <span class="badge bg-danger ms-2" title="{{ statusData.errorMessage|default('Erreur de génération PDF') }}">Erreur PDF</span>
+    {% if statusData.errorMessage is defined and statusData.errorMessage %}
+        <small class="text-danger ms-2">{{ statusData.errorMessage }}</small>
+    {% endif %}
 {% else %}
-    <span class="badge bg-secondary ms-2">PDF non genere</span>
+    <span class="badge bg-secondary ms-2">PDF non généré</span>
 {% endif %}
 
 {% if statusData.lastGeneratedAt is defined and statusData.lastGeneratedAt is not null %}
-    <small class="text-muted ms-2">Derniere version: {{ statusData.lastGeneratedAt|date('d/m/Y H:i') }}</small>
+    <small class="text-muted ms-2">Dernière version : {{ statusData.lastGeneratedAt|date('d/m/Y H:i') }}</small>
 {% endif %}
 

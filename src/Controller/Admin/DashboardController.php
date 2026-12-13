@@ -73,6 +73,11 @@ class DashboardController extends AbstractDashboardController
             yield MenuItem::linkTo(DomaineCrudController::class, 'Domaines autorisés', 'fas fa-list');
         }
 
+        if ($this->isGranted('ROLE_GT')) {
+            yield MenuItem::section('Paramètres globaux');
+            yield MenuItem::linkToRoute('Année PN par défaut', 'fas fa-calendar-check', 'admin_configuration_default_version');
+        }
+
         if ($this->isGranted('ROLE_ADMIN')) {
 
             yield MenuItem::section('Administration');

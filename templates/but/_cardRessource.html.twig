@@ -1,87 +1,90 @@
-<div class="col-md-4 col-sm-12">
-    <div class="card {% if ressource.ficheAdaptationLocale == true %}bg-warning text-white{% endif %}">
-        <div class="card-body">
-            <div class="card-title">
-                <h4>{{ ressource.display }}</h4>
-                <div>
-                    {% if ressource.isRessourceIA %}
-                    <span class="badge bg-info">IA</span>
-                    {% endif %}
-                    {% if ressource.isRessourceTEDS %}
-                        <span class="badge bg-info">TEDS</span>
-                    {% endif %}
-                    {% if ressource.isRessourceExpression %}
-                        <span class="badge bg-info">Expression</span>
-                    {% endif %}
-                    {% if ressource.isRessourceLve %}
-                        <span class="badge bg-info">LVE</span>
-                    {% endif %}
-
-                    {% if ressource.isRessourcePpp %}
-                        <span class="badge bg-info">PPP</span>
-                    {% endif %}
-                </div>
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100 {{ ressource.ficheAdaptationLocale == true ? 'fiche-card--adaptation' : '' }}">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+                <h4 class="card-title mb-0">{{ ressource.display }}</h4>
             </div>
+
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                {% if ressource.ficheAdaptationLocale == true %}
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-geo-alt me-1"></i>Adaptation locale
+                    </span>
+                {% endif %}
+                {% if ressource.isRessourceIA %}<span class="badge bg-info">IA</span>{% endif %}
+                {% if ressource.isRessourceTEDS %}<span class="badge bg-info">TEDS</span>{% endif %}
+                {% if ressource.isRessourceExpression %}<span class="badge bg-info">Expression</span>{% endif %}
+                {% if ressource.isRessourceLve %}<span class="badge bg-info">LVE</span>{% endif %}
+                {% if ressource.isRessourcePpp %}<span class="badge bg-info">PPP</span>{% endif %}
+            </div>
+
             {% set pdfStatusData = pdfStatusByRessource[ressource.id]|default({'status': 'absent', 'errorMessage': null, 'lastGeneratedAt': null}) %}
             {% if compareMode|default(false) and ressourceDiff is not null %}
-                {% if ressourceDiff.status == 'added' %}
-                    <span class="badge bg-success mb-2">Ajoutée depuis N-1</span>
-                {% elseif ressourceDiff.status == 'changed' %}
-                    <span class="badge bg-warning text-dark mb-2">Modifiée</span>
-                {% else %}
-                    <span class="badge bg-secondary mb-2">Identique</span>
-                {% endif %}
-            {% endif %}
-            <p class="card-subtitle mb-3 text-alternate">{{ ressource.motsCles }}</p>
-            <p>
-                {% for competence in ressource.apcRessourceCompetences %}
-                    <span class="badge badge-{{ competence.competence.couleur }}">
-                        {{ competence.competence.nomCourt }}</span>
-                {% endfor %}
-
-            </p>
-            <h5>Heures ressources</h5>
-            <table class="table table-bordered">
-                <thead>
-                <tr>
-                    <th style="width:50%">Heures totales</th>
-                    <th style="width:50%">Dont TP</th>
-
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>{{ ressource.heuresTotales }}</td>
-                    <td>{{ ressource.tpPpn }}</td>
-                </tr>
-                </tbody>
-            </table>
-            {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.status == 'changed' and ressourceDiff.changes|length > 0 %}
-                <div class="small text-muted mb-2">
-                    {% if ressourceDiff.changes.libelle is defined %}
-                        <div><strong>Libelle:</strong> {{ ressourceDiff.changes.libelle.old }} -> {{ ressourceDiff.changes.libelle.new }}</div>
-                    {% endif %}
-                    {% if ressourceDiff.changes.heuresTotales is defined %}
-                        <div><strong>Heures:</strong> {{ ressourceDiff.changes.heuresTotales.old }} -> {{ ressourceDiff.changes.heuresTotales.new }}</div>
-                    {% endif %}
-                    {% if ressourceDiff.changes.tpPpn is defined %}
-                        <div><strong>TP PPN:</strong> {{ ressourceDiff.changes.tpPpn.old }} -> {{ ressourceDiff.changes.tpPpn.new }}</div>
-                    {% endif %}
-                    {% if ressourceDiff.changes.cmPreco is defined %}
-                        <div><strong>CM:</strong> {{ ressourceDiff.changes.cmPreco.old }} -> {{ ressourceDiff.changes.cmPreco.new }}</div>
-                    {% endif %}
-                    {% if ressourceDiff.changes.tdPreco is defined %}
-                        <div><strong>TD:</strong> {{ ressourceDiff.changes.tdPreco.old }} -> {{ ressourceDiff.changes.tdPreco.new }}</div>
-                    {% endif %}
-                    {% if ressourceDiff.changes.tpPreco is defined %}
-                        <div><strong>TP:</strong> {{ ressourceDiff.changes.tpPreco.old }} -> {{ ressourceDiff.changes.tpPreco.new }}</div>
+                <div class="mb-2">
+                    {% if ressourceDiff.status == 'added' %}
+                        <span class="badge bg-success">Ajoutée depuis N-1</span>
+                    {% elseif ressourceDiff.status == 'changed' %}
+                        <span class="badge bg-warning text-dark">Modifiée</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Identique</span>
                     {% endif %}
                 </div>
             {% endif %}
-            <p>
+
+            {% if ressource.motsCles %}
+                <p class="card-subtitle mb-3 text-muted small">{{ ressource.motsCles }}</p>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for competence in ressource.apcRessourceCompetences|filter(c => c.competence != null) %}
+                    <span class="badge badge-{{ competence.competence.couleur }}">
+                        {{ competence.competence.nomCourt }}
+                    </span>
+                {% endfor %}
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="fiche-kpi-tile py-2 px-2">
+                        <div class="fiche-kpi-tile__label mb-0">Heures totales</div>
+                        <div class="fiche-kpi-tile__value fs-6">{{ ressource.heuresTotales }} h</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="fiche-kpi-tile py-2 px-2">
+                        <div class="fiche-kpi-tile__label mb-0">Dont TP</div>
+                        <div class="fiche-kpi-tile__value fs-6">{{ ressource.tpPpn }} h</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.status == 'changed' and ressourceDiff.changes|length > 0 %}
+                <div class="small text-muted mb-3">
+                    {% if ressourceDiff.changes.libelle is defined %}
+                        <div><strong>Libellé :</strong> {{ ressourceDiff.changes.libelle.old }} &rarr; {{ ressourceDiff.changes.libelle.new }}</div>
+                    {% endif %}
+                    {% if ressourceDiff.changes.heuresTotales is defined %}
+                        <div><strong>Heures :</strong> {{ ressourceDiff.changes.heuresTotales.old }} &rarr; {{ ressourceDiff.changes.heuresTotales.new }}</div>
+                    {% endif %}
+                    {% if ressourceDiff.changes.tpPpn is defined %}
+                        <div><strong>TP PPN :</strong> {{ ressourceDiff.changes.tpPpn.old }} &rarr; {{ ressourceDiff.changes.tpPpn.new }}</div>
+                    {% endif %}
+                    {% if ressourceDiff.changes.cmPreco is defined %}
+                        <div><strong>CM :</strong> {{ ressourceDiff.changes.cmPreco.old }} &rarr; {{ ressourceDiff.changes.cmPreco.new }}</div>
+                    {% endif %}
+                    {% if ressourceDiff.changes.tdPreco is defined %}
+                        <div><strong>TD :</strong> {{ ressourceDiff.changes.tdPreco.old }} &rarr; {{ ressourceDiff.changes.tdPreco.new }}</div>
+                    {% endif %}
+                    {% if ressourceDiff.changes.tpPreco is defined %}
+                        <div><strong>TP :</strong> {{ ressourceDiff.changes.tpPreco.old }} &rarr; {{ ressourceDiff.changes.tpPreco.new }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="mt-auto d-flex flex-wrap gap-1">
                 {% set parcoursPdfId = parcours is defined and parcours is not null ? parcours.id : null %}
-                {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
-                    {% for parcoursItem in ressource.apcRessourceParcours %}
+                {% if (user_data.departement != null and user_data.departement.typeStructure == 'type3') or annee.ordre >= 2 %}
+                    {% for parcoursItem in ressource.apcRessourceParcours|filter(p => p.parcours != null) %}
                         <span class="badge badge-parcours-{{ parcoursItem.parcours.couleur }}">
                             {{ parcoursItem.parcours.libelle }}
                         </span>
@@ -89,84 +92,81 @@
                             {% set parcoursPdfId = parcoursItem.parcours.id %}
                         {% endif %}
                     {% else %}
-                        <span class="badge bg-warning">
-                            Pas de parcours associé
-                    </span>
+                        <span class="badge bg-warning text-dark">Pas de parcours associé</span>
                     {% endfor %}
                 {% else %}
-                    <span class="badge bg-success">
-                            Tous les parcours
-                    </span>
+                    <span class="badge bg-success">Tous les parcours</span>
                 {% endif %}
-            </p>
+            </div>
         </div>
-        <div class="card-footer">
-            <div class="col-12 d-flex align-items-center justify-content-md-end mb-2">
-                {% if pdfStatusData.status == 'present' %}
-                    <span class="badge bg-success me-2">PDF disponible</span>
-                {% elseif pdfStatusData.status == 'pending' %}
-                    <span class="badge bg-warning text-dark me-2">Generation en attente</span>
-                {% elseif pdfStatusData.status == 'error' %}
-                    <span class="badge bg-danger me-2" title="{{ pdfStatusData.errorMessage|default('Erreur de generation PDF') }}">Erreur PDF</span>
-                {% else %}
-                    <span class="badge bg-secondary me-2">PDF non genere</span>
-                {% endif %}
-                {% if pdfStatusData.lastGeneratedAt is not null %}
-                    <small class="text-muted me-2">{{ pdfStatusData.lastGeneratedAt|date('d/m/Y H:i') }}</small>
-                {% endif %}
-                <a href="{{ path('pdf_show',
-                    {sourceType: 'ressource', 'sourceId': ressource.id, parcours: parcoursPdfId, documentKey: 'fiche' }) }}"
-                   class="btn btn-block btn-sm btn-icon btn-icon-start btn-outline-primary ms-1"
-                   target="_blank"
-                >
-                    <i class="bi-print"></i>
-                    <span class="d-none d-xxl-inline-block">Afficher / generer le PDF</span>
-                </a>
-                <a href="{{ path('pdf_show',
-                    {sourceType: 'ressource', 'sourceId': ressource.id, parcours: parcoursPdfId, documentKey: 'fiche', force: 1 }) }}"
-                   class="btn btn-block btn-sm btn-icon btn-icon-start btn-outline-warning ms-1"
-                   target="_blank"
-                >
-                    <i class="bi-arrow-repeat"></i>
-                    <span class="d-none d-xxl-inline-block">Forcer la mise a jour</span>
-                </a>
+
+        <div class="card-footer d-flex flex-column gap-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    {% if pdfStatusData.status == 'present' %}
+                        <span class="badge bg-success">PDF disponible</span>
+                    {% elseif pdfStatusData.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Génération en attente</span>
+                    {% elseif pdfStatusData.status == 'error' %}
+                        <span class="badge bg-danger" title="{{ pdfStatusData.errorMessage|default('Erreur de génération PDF') }}">Erreur PDF</span>
+                    {% else %}
+                        <span class="badge bg-secondary">PDF non généré</span>
+                    {% endif %}
+                    {% if pdfStatusData.lastGeneratedAt is not null %}
+                        <small class="text-muted">{{ pdfStatusData.lastGeneratedAt|date('d/m/Y H:i') }}</small>
+                    {% endif %}
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <a href="{{ path('pdf_show',
+                        {sourceType: 'ressource', sourceId: ressource.id, parcours: parcoursPdfId, documentKey: 'fiche'}) }}"
+                       class="btn btn-sm btn-icon btn-icon-start btn-outline-primary"
+                       target="_blank"
+                       title="Afficher / générer le PDF">
+                        <i class="bi-printer"></i>
+                        <span class="d-none d-xxl-inline-block">PDF</span>
+                    </a>
+                    <a href="{{ path('pdf_show',
+                        {sourceType: 'ressource', sourceId: ressource.id, parcours: parcoursPdfId, documentKey: 'fiche', force: 1}) }}"
+                       class="btn btn-sm btn-icon btn-icon-start btn-outline-warning"
+                       target="_blank"
+                       title="Forcer la mise à jour du PDF">
+                        <i class="bi-arrow-repeat"></i>
+                        <span class="d-none d-xxl-inline-block">MAJ</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="col-12 d-flex align-items-center justify-content-md-end mb-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-end gap-1">
                 <a href="{{ path('but_fiche_ressource',
-                    {'apcRessource': ressource.id, parcours: parcours != null ? parcours.id : null, compare: compareMode|default(false) ? 1 : null }) }}"
-                   class="btn btn-block btn-sm btn-icon btn-icon-start btn-outline-primary ms-1"
-                   target="_blank"
-                >
+                    {apcRessource: ressource.id, parcours: parcours is defined and parcours != null ? parcours.id : null, compare: compareMode|default(false) ? 1 : null}) }}"
+                   class="btn btn-sm btn-icon btn-icon-start btn-outline-primary"
+                   target="_blank">
                     <i class="bi-info-circle"></i>
-                    <span class="d-none d-xxl-inline-block">Voir la fiche ressource</span>
+                    <span>Voir la fiche</span>
                 </a>
-            </div>
-            {% if is_granted('ROLE_EDITEUR') %}
-                <div class="col-12 d-flex align-items-center justify-content-md-end">
+                {% if is_granted('ROLE_EDITEUR') and user_data.version != null %}
                     {% if user_data.version.pnVerouille == false or is_granted('ROLE_GT') %}
                         {% if user_data.version.verouilleCroise == false or is_granted('ROLE_GT') %}
                             <a href="{{ path('formation_apc_ressource_duplicate',
-                                {'id': ressource.id, parcours: parcours != null ? parcours.id : null }) }}" class="btn btn-sm btn-icon btn-icon-start btn-outline-info ms-1"
-                               type="button">
+                                {id: ressource.id, parcours: parcours is defined and parcours != null ? parcours.id : null}) }}"
+                               class="btn btn-sm btn-icon btn-icon-start btn-outline-info">
                                 <i class="bi-files"></i>
                                 <span class="d-none d-xxl-inline-block">Dupliquer</span>
                             </a>
                         {% endif %}
                         <a href="{{ path('formation_apc_ressource_edit',
-                            {'id': ressource.id, parcours: parcours != null ? parcours.id : null }) }}" class="btn btn-sm
-                    btn-icon btn-icon-start ms-1 {% if ressource.ficheAdaptationLocale == true %} btn-outline-dark text-white{% else %} btn-outline-warning{% endif %}" type="button">
+                            {id: ressource.id, parcours: parcours is defined and parcours != null ? parcours.id : null}) }}"
+                           class="btn btn-sm btn-icon btn-icon-start btn-outline-warning">
                             <i class="bi-pencil-square"></i>
                             <span class="d-none d-xxl-inline-block">Modifier</span>
                         </a>
                         {% if is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version.verouilleCroise == false) %}
                             {{ include('form/_delete_form.html.twig', {path: path('formation_apc_ressource_delete',
-                                {id: ressource.id, }), id: ressource.id}) }}
+                                {id: ressource.id}), id: ressource.id}) }}
                         {% endif %}
                     {% endif %}
-
-                </div>
-            {% endif %}
+                {% endif %}
+            </div>
         </div>
     </div>
 </div>

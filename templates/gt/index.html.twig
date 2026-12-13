@@ -65,6 +65,7 @@
                             <h5 class="card-title">Exports globaux</h5>
                             <div class="d-flex flex-wrap gap-3">
                                 <a href="{{ path('export_referentiel_competences', {version: user_data.version.id}) }}"
+                                   target="_blank"
                                    class="btn btn-info btn-sm">Référentiel compétences (PDF)</a>
                                 <a href="{{ path('administration_apc_referentiel_competence_export', {version: user_data.version.id}) }}"
                                    class="btn btn-info btn-sm">Référentiel compétences (XML)</a>
@@ -90,6 +91,7 @@
                                 <a href="{{ path('argumentaire_index', {version: user_data.version.id}) }}"
                                    class="btn btn-info btn-sm">Argumentaire GT</a>
                                 <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: user_data.version.id, documentKey: 'fiche'}) }}"
+                                   target="_blank"
                                    class="btn btn-outline-info btn-sm">Argumentaire GT (PDF)</a>
                             </div>
                         </div>

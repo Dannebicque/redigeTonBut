@@ -1,178 +1,296 @@
-<div class="row">
-    <div class="col-md-6">
-        <table class="table bg-white">
-            {% if compareMode|default(false) and saeDiff is not null %}
-                <tr>
-                    <td colspan="2">
-                        {% if saeDiff.status == 'added' %}
-                            <span class="badge bg-success">Ajoutee depuis N-1</span>
-                        {% elseif saeDiff.status == 'changed' %}
-                            <span class="badge bg-warning text-dark">Modifiee par rapport a N-1</span>
-                        {% else %}
-                            <span class="badge bg-secondary">Identique a N-1</span>
-                        {% endif %}
-                    </td>
-                </tr>
+{# --- Hero d'identité de la SAÉ --- #}
+<div class="fiche-hero {{ apc_sae.ficheAdaptationLocale ? 'fiche-hero--adaptation' : '' }}">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-start justify-content-between gap-3 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="fiche-hero__code">{{ apc_sae.codeMatiere }}</span>
+                {% if apc_sae.semestre != null %}
+                    <span class="badge bg-light text-dark border">
+                        <i class="bi bi-calendar3 me-1"></i>{{ apc_sae.semestre.libelle }}
+                    </span>
+                {% endif %}
+                {% if apc_sae.ficheAdaptationLocale %}
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-geo-alt me-1"></i>Adaptation locale
+                    </span>
+                {% endif %}
+                {% if apc_sae.portfolio %}
+                    <span class="badge bg-info">
+                        <i class="bi bi-folder2-open me-1"></i>Portfolio
+                    </span>
+                {% endif %}
+                {% if apc_sae.stage %}
+                    <span class="badge bg-success">
+                        <i class="bi bi-briefcase me-1"></i>Stage
+                    </span>
+                {% endif %}
+            </div>
+
+            <h2 class="fiche-hero__title">
+                {{ apc_sae.libelle }}
+                {% if apc_sae.libelleCourt %}
+                    <span class="text-muted fw-normal fs-6 ms-1">({{ apc_sae.libelleCourt }})</span>
+                {% endif %}
+            </h2>
+            {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.libelle is defined %}
+                <div class="small text-muted mt-1">
+                    <i class="bi bi-clock-history me-1"></i>N-1 : {{ saeDiff.changes.libelle.old }}
+                </div>
             {% endif %}
-            <tr>
-                <th>Parcours</th>
-                <td>
-                    {% for parcours in apc_sae.apcSaeParcours %}
-                        <div class="d-flex mb-2">
-                            <span class="badge badge-parcours-{{ parcours.parcours.couleur }} me-2">
-                                {{ parcours.parcours.code }}
+        </div>
+
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+            {% for parcoursItem in apc_sae.apcSaeParcours %}
+                <span class="badge badge-parcours-{{ parcoursItem.parcours != null ? parcoursItem.parcours.couleur : '' }}">
+                    {% if parcoursItem.parcours != null %}
+                        {{ parcoursItem.parcours.code }} &mdash; {{ parcoursItem.parcours.libelle }}
+                    {% else %}
+                        err
+                    {% endif %}
+                </span>
+            {% else %}
+                <span class="badge bg-success">
+                    <i class="bi bi-people me-1"></i>Tous les parcours
+                </span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="fiche-kpi-grid">
+        <div class="fiche-kpi-tile">
+            <div class="fiche-kpi-tile__label">Volume horaire (PN)</div>
+            <div class="fiche-kpi-tile__value fs-6">Défini localement</div>
+        </div>
+        {% if apc_sae.semestre != null %}
+            <div class="fiche-kpi-tile">
+                <div class="fiche-kpi-tile__label">Semestre</div>
+                <div class="fiche-kpi-tile__value fs-6">{{ apc_sae.semestre.libelle }}</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{# --- Corps en 2 colonnes --- #}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        {# Objectifs & problématique #}
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-flag"></i>
+                    <span>Objectifs et problématique professionnelle</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if apc_sae.objectifs != null and apc_sae.objectifs|trim != '' %}
+                    <div class="fiche-prose">
+                        {{ apc_sae.objectifs|markdown_to_html }}
+                    </div>
+                {% else %}
+                    <p class="text-muted fst-italic mb-0">Aucun objectif renseigné.</p>
+                {% endif %}
+
+                {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.objectifs is defined %}
+                    <div class="alert alert-warning small mt-3 mb-0">
+                        <strong>Anciens objectifs (N-1)</strong>
+                        <div class="mt-1 fiche-prose">
+                            {{ saeDiff.changes.objectifs.old != null ? saeDiff.changes.objectifs.old|markdown_to_html : '—' }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Descriptif générique #}
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Descriptif générique</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if apc_sae.description != null and apc_sae.description|trim != '' %}
+                    <div class="fiche-prose">
+                        {{ apc_sae.description|markdown_to_html }}
+                    </div>
+                {% else %}
+                    <p class="text-muted fst-italic mb-0">Aucun descriptif renseigné.</p>
+                {% endif %}
+
+                {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.description is defined %}
+                    <div class="alert alert-warning small mt-3 mb-0">
+                        <strong>Ancienne description (N-1)</strong>
+                        <div class="mt-1 fiche-prose">
+                            {{ saeDiff.changes.description.old != null ? saeDiff.changes.description.old|markdown_to_html : '—' }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Exemples QAPES #}
+        {% set qapesPubliees = apc_sae.qapesSaes|filter(qapes => qapes.publiee == true) %}
+        <div class="fiche-section-card mb-lg-0">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-lightbulb"></i>
+                    <span>Exemples de mise en place de SAÉ (QAPES)</span>
+                </h3>
+                {% if qapesPubliees|length > 0 %}
+                    <span class="badge bg-primary">{{ qapesPubliees|length }}</span>
+                {% endif %}
+            </div>
+            <div class="fiche-section-card__body">
+                {% for qapes in qapesPubliees %}
+                    <a href="{{ path('app_qapes_sae_show', {id: qapes.id}) }}" class="fiche-item-row justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <span class="badge bg-light text-dark border flex-shrink-0">
+                                {{ qapes.iutSite != null ? qapes.iutSite.libelle : 'IUT' }}
                             </span>
-                            <div>{{ parcours.parcours.libelle }}</div>
+                            <span class="small fw-semibold">{{ qapes.intituleSae }}</span>
+                        </div>
+                        <span class="small text-primary flex-shrink-0">
+                            Voir <i class="bi bi-arrow-right ms-1"></i>
+                        </span>
+                    </a>
+                {% else %}
+                    <p class="text-muted fst-italic small mb-0">Aucune évaluation QAPES publiée pour cette SAÉ.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# Colonne droite : Compétences, AC, Ressources mobilisées #}
+    <div class="col-12 col-lg-5">
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-bullseye"></i>
+                    <span>Compétences ciblées</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if compareMode|default(false) and saeDiff is not null and saeDiff.linkedChanges is defined %}
+                    {% if saeDiff.linkedChanges.competences.added|length > 0 or saeDiff.linkedChanges.competences.removed|length > 0 %}
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            {% for item in saeDiff.linkedChanges.competences.added %}
+                                <span class="badge bg-success">+ {{ item }}</span>
+                            {% endfor %}
+                            {% for item in saeDiff.linkedChanges.competences.removed %}
+                                <span class="badge bg-danger">- {{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% for competence in apc_sae.apcSaeCompetences|filter(competence => competence.competence != null) %}
+                    <div class="fiche-item-row">
+                        <span class="badge badge-{{ competence.competence.couleur }} flex-shrink-0">
+                            {{ competence.competence.nomCourt }}
+                        </span>
+                        <span class="small">{{ competence.competence.libelle }}</span>
+                    </div>
+                {% else %}
+                    <span class="text-muted fst-italic small">Aucune compétence associée.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Apprentissages critiques</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if compareMode|default(false) and saeDiff is not null and saeDiff.linkedChanges is defined %}
+                    {% if saeDiff.linkedChanges.acs.added|length > 0 or saeDiff.linkedChanges.acs.removed|length > 0 %}
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            {% for item in saeDiff.linkedChanges.acs.added %}
+                                <span class="badge bg-success">+ {{ item }}</span>
+                            {% endfor %}
+                            {% for item in saeDiff.linkedChanges.acs.removed %}
+                                <span class="badge bg-danger">- {{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% for ac in apc_sae.apcSaeApprentissageCritiques|filter(ac => ac.apprentissageCritique != null) %}
+                    {% if ac.apprentissageCritique.competence != null %}
+                        <div class="fiche-item-row">
+                            <span class="badge badge-{{ ac.apprentissageCritique.competence.couleur }} flex-shrink-0">
+                                {{ ac.apprentissageCritique.code }}
+                            </span>
+                            <span class="small">{{ ac.apprentissageCritique.libelle }}</span>
                         </div>
                     {% else %}
-                        <span class="badge bg-success">
-                            Tous les parcours
-                        </span>
-                    {% endfor %}
-                </td>
-            </tr>
-            <tr>
-                <th>Code et Nom</th>
-                <td>
-                    {{ apc_sae.codeMatiere }} | {{ apc_sae.libelle }}
-                    {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.libelle is defined %}
-                        <br><small class="text-muted">N-1: {{ saeDiff.changes.libelle.old }}</small>
+                        <div class="fiche-item-row">
+                            <span class="badge bg-secondary flex-shrink-0">{{ ac.apprentissageCritique.code }}</span>
+                            <span class="small">{{ ac.apprentissageCritique.libelle }}</span>
+                        </div>
                     {% endif %}
-                </td>
-            </tr>
-        </table>
-    </div>
-    <div class="col-md-6">
-        <table class="table bg-white">
-            <tr>
-                <th>Semestre</th>
-                <td>{{ apc_sae.semestre != null ? apc_sae.semestre.libelle : '-' }}</td>
-            </tr>
-            <tr>
-                <th>Code et Nom</th>
-                <td>Défini localement</td>
-            </tr>
-        </table>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-6">
-        <h3 class="mt-5 mb-3">Compétences ciblées</h3>
-        {% if compareMode|default(false) and saeDiff is not null and saeDiff.linkedChanges is defined and (saeDiff.linkedChanges.competences.added|length > 0 or saeDiff.linkedChanges.competences.removed|length > 0) %}
-            <div class="mb-2 small">
-                {% for item in saeDiff.linkedChanges.competences.added %}
-                    <span class="badge bg-success me-1">+ {{ item }}</span>
-                {% endfor %}
-                {% for item in saeDiff.linkedChanges.competences.removed %}
-                    <span class="badge bg-danger me-1">- {{ item }}</span>
-                {% endfor %}
-            </div>
-        {% endif %}
-        {% for competence in apc_sae.apcSaeCompetences %}
-            <div class="d-flex mb-2">
-                <span class="badge badge-{{ competence.competence.couleur }} me-2">&nbsp;</span>
-                <div>{{ competence.competence.libelle }}</div>
-            </div>
-        {% endfor %}
-
-        <h3 class="mt-5 mb-3">Apprentissages critiques</h3>
-        {% if compareMode|default(false) and saeDiff is not null and saeDiff.linkedChanges is defined and (saeDiff.linkedChanges.acs.added|length > 0 or saeDiff.linkedChanges.acs.removed|length > 0) %}
-            <div class="mb-2 small">
-                {% for item in saeDiff.linkedChanges.acs.added %}
-                    <span class="badge bg-success me-1">+ {{ item }}</span>
-                {% endfor %}
-                {% for item in saeDiff.linkedChanges.acs.removed %}
-                    <span class="badge bg-danger me-1">- {{ item }}</span>
-                {% endfor %}
-            </div>
-        {% endif %}
-        {% for ac in apc_sae.apcSaeApprentissageCritiques %}
-            {% if ac.apprentissageCritique.competence != null  %}
-            <div class="d-flex mb-2">
-                <span class="badge badge-{{ ac.apprentissageCritique.competence.couleur }} me-2">{{ ac.apprentissageCritique.code }}</span>
-                <div>{{ ac.apprentissageCritique.libelle }}</div>
-            </div>
-            {% else %}
-            Erreur AC
-                {% endif %}
-        {% endfor %}
-
-        <h3 class="mt-5 mb-3">Ressources mobilisées et combinées</h3>
-        {% if compareMode|default(false) and saeDiff is not null and saeDiff.linkedChanges is defined and (saeDiff.linkedChanges.ressources.added|length > 0 or saeDiff.linkedChanges.ressources.removed|length > 0) %}
-            <div class="mb-2 small">
-                {% for item in saeDiff.linkedChanges.ressources.added %}
-                    <span class="badge bg-success me-1">+ {{ item }}</span>
-                {% endfor %}
-                {% for item in saeDiff.linkedChanges.ressources.removed %}
-                    <span class="badge bg-danger me-1">- {{ item }}</span>
-                {% endfor %}
-            </div>
-        {% endif %}
-        {% for ressource in ressources %}
-            <div class="d-flex mb-2">
-                <span class="badge bg-primary me-2">{{ ressource.ressource.codeMatiere }}</span>
-                <div>{{ ressource.ressource.libelle }}</div>
-            </div>
-        {% endfor %}
-    </div>
-    <div class="col-md-6">
-        <h3 class="mt-5">Objectifs et problématique professionnelle</h3>
-        <p>{{ apc_sae.objectifs != null ? apc_sae.objectifs|markdown_to_html : '' }}</p>
-        {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.objectifs is defined %}
-            <div class="alert alert-warning small">
-                <strong>Anciens objectifs (N-1)</strong><br>
-                {{ saeDiff.changes.objectifs.old != null ? saeDiff.changes.objectifs.old|markdown_to_html : '' }}
-            </div>
-        {% endif %}
-        <h3 class="mt-5">Descriptif générique</h3>
-        <p>{{ apc_sae.description != null ? apc_sae.description|markdown_to_html : '' }}</p>
-        {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.description is defined %}
-            <div class="alert alert-warning small">
-                <strong>Ancienne description (N-1)</strong><br>
-                {{ saeDiff.changes.description.old != null ? saeDiff.changes.description.old|markdown_to_html : '' }}
-            </div>
-        {% endif %}
-        {% if compareMode|default(false) and saeDiff is not null and (saeDiff.changes.portfolio is defined or saeDiff.changes.stage is defined or saeDiff.changes.ficheAdaptationLocale is defined) %}
-            <h3 class="mt-5">Champs de fiche</h3>
-            <div class="small">
-                {% if saeDiff.changes.portfolio is defined %}
-                    <div><strong>Portfolio:</strong> {{ saeDiff.changes.portfolio.old ? 'Oui' : 'Non' }} -> {{ saeDiff.changes.portfolio.new ? 'Oui' : 'Non' }}</div>
-                {% endif %}
-                {% if saeDiff.changes.stage is defined %}
-                    <div><strong>Stage:</strong> {{ saeDiff.changes.stage.old ? 'Oui' : 'Non' }} -> {{ saeDiff.changes.stage.new ? 'Oui' : 'Non' }}</div>
-                {% endif %}
-                {% if saeDiff.changes.ficheAdaptationLocale is defined %}
-                    <div><strong>Adaptation locale:</strong> {{ saeDiff.changes.ficheAdaptationLocale.old ? 'Oui' : 'Non' }} -> {{ saeDiff.changes.ficheAdaptationLocale.new ? 'Oui' : 'Non' }}</div>
-                {% endif %}
-            </div>
-        {% endif %}
-    </div>
-    <div class="col-md-12">
-        <h3 class="mt-4">Exemple de mise en place de SAE</h3>
-        <table class="table table-bordered">
-            <thead>
-            <tr>
-                <th>IUT</th>
-                <th>Intitulé</th>
-                <th>Voir</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for qapes in apc_sae.qapesSaes|filter(qapes => qapes.publiee == true) %}
-                <tr>
-                    <td>{{ qapes.iutSite != null ? qapes.iutSite.libelle : 'Erreur' }}</td>
-                    <td>{{ qapes.intituleSae }}</td>
-                    <td><a href="{{ path('app_qapes_sae_show', {id: qapes.id}) }}">Voir l'évaluation</a></td>
-                </tr>
                 {% else %}
-                <tr>
-                    <td colspan="3">Aucune évaluation</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+                    <span class="text-muted fst-italic small">Aucun apprentissage critique associé.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-journal-code"></i>
+                    <span>Ressources mobilisées et combinées</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if compareMode|default(false) and saeDiff is not null and saeDiff.linkedChanges is defined %}
+                    {% if saeDiff.linkedChanges.ressources.added|length > 0 or saeDiff.linkedChanges.ressources.removed|length > 0 %}
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            {% for item in saeDiff.linkedChanges.ressources.added %}
+                                <span class="badge bg-success">+ {{ item }}</span>
+                            {% endfor %}
+                            {% for item in saeDiff.linkedChanges.ressources.removed %}
+                                <span class="badge bg-danger">- {{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% for ressource in ressources|filter(r => r.ressource != null) %}
+                    <a href="{{ path('but_fiche_ressource', {apcRessource: ressource.ressource.id, compare: compareMode|default(false) ? 1 : null}) }}"
+                       class="fiche-item-row">
+                        <span class="badge bg-primary flex-shrink-0">{{ ressource.ressource.codeMatiere }}</span>
+                        <span class="small fw-semibold">{{ ressource.ressource.libelle }}</span>
+                    </a>
+                {% else %}
+                    <span class="text-muted fst-italic small">Aucune ressource mobilisée.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if compareMode|default(false) and saeDiff is not null and (saeDiff.changes.portfolio is defined or saeDiff.changes.stage is defined or saeDiff.changes.ficheAdaptationLocale is defined) %}
+            <div class="fiche-section-card mb-0">
+                <div class="fiche-section-card__header">
+                    <h3 class="fiche-section-card__title">
+                        <i class="bi bi-sliders"></i>
+                        <span>Champs de fiche (N-1 &rarr; N)</span>
+                    </h3>
+                </div>
+                <div class="fiche-section-card__body small d-flex flex-column gap-1">
+                    {% if saeDiff.changes.portfolio is defined %}
+                        <div><strong>Portfolio :</strong> {{ saeDiff.changes.portfolio.old ? 'Oui' : 'Non' }} &rarr; {{ saeDiff.changes.portfolio.new ? 'Oui' : 'Non' }}</div>
+                    {% endif %}
+                    {% if saeDiff.changes.stage is defined %}
+                        <div><strong>Stage :</strong> {{ saeDiff.changes.stage.old ? 'Oui' : 'Non' }} &rarr; {{ saeDiff.changes.stage.new ? 'Oui' : 'Non' }}</div>
+                    {% endif %}
+                    {% if saeDiff.changes.ficheAdaptationLocale is defined %}
+                        <div><strong>Adaptation locale :</strong> {{ saeDiff.changes.ficheAdaptationLocale.old ? 'Oui' : 'Non' }} &rarr; {{ saeDiff.changes.ficheAdaptationLocale.new ? 'Oui' : 'Non' }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
     </div>
 </div>
-
-

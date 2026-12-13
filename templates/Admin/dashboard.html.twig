@@ -16,7 +16,7 @@
         .setAction('index') %}
 
 
-    <div class="card">
+    <div class="card mb-4">
         <div class="card-header">
             <h1 class="card-title">Tableau de bord</h1>
         </div>
@@ -24,10 +24,42 @@
             <p>Vous pouvez gérer les textes descriptifs de votre <a href="{{ url_departement }}">spécialité</a> et des <a href="{{ url_parcours }}">parcours</a> dans les parties dédiées.</p>
             <p> Dans cette partie, vous pouvez gérer qui peut accéder à l'application et ses droits associés (rubique <a href="{{ url_user }}">utilisateurs</a>).</p>
             <p>Vous pouvez voir les différences entre la version 2021 et vos modifications dans la partie <a href="{{ path('administration_versionning_competences') }}">"ref de compétences"</a>.</p>
-            <div class="alert alert-info">
+            <div class="alert alert-info mb-0">
                 Toutes les modifications des référentiels de compétences et de formations se font directement dans le <a href="{{ path('homepage') }}">site principal</a>.
             </div>
         </div>
     </div>
+
+    {% if is_granted('ROLE_GT') %}
+        {% set currentDefaultPn = user_data.defaultVersionPn %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="card-title mb-0">Année PN par défaut de la plateforme</h2>
+                <span class="badge bg-primary">Par défaut : PN {{ currentDefaultPn }}</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Définissez l'année du Programme National affichée par défaut à l'ouverture d'une session (2021 ou 2027).
+                </p>
+                <form method="post" action="{{ path('admin_configuration_default_version') }}" class="d-flex flex-wrap align-items-center gap-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_default_version') }}">
+                    <input type="hidden" name="redirect_to" value="dashboard">
+                    <input type="hidden" name="apply_to_session" value="1">
+                    <div class="btn-group" role="group" aria-label="Année PN par défaut">
+                        {% for annee in [2021, 2027] %}
+                            <input type="radio" class="btn-check" name="annee" id="dash_pn_{{ annee }}" value="{{ annee }}" autocomplete="off" {{ currentDefaultPn == annee ? 'checked' : '' }}>
+                            <label class="btn btn-outline-primary" for="dash_pn_{{ annee }}">PN {{ annee }}</label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i> Appliquer
+                    </button>
+                    <a href="{{ path('admin_configuration_default_version') }}" class="btn btn-link btn-sm text-decoration-none">
+                        Options avancées
+                    </a>
+                </form>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}
 

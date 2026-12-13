@@ -1,320 +1,493 @@
 {% extends 'base.html.twig' %}
 
-{% block header %}Dashboard{% endblock %}
+{% block header %}Tableau de bord{% endblock %}
 
 {% block content %}
-    <p>Bienvenue sur ORéBUT, Outil de Rédaction des LP-BUT</p>
-    {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR')  %}
-    {% if user_data.departement == null %}
-            <div class="alert alert-danger mb-3">
-                <strong>Attention !</strong>
-                <p>Vous devez choisir au moins une spécialité (menu "spécialité LP-BUT")</p>
-            </div>
-        {% else %}
-        <div class="alert alert-info mb-3">
-            <strong>Guide</strong>
-            <ul>
-                <li>Préalablement choisir l'une des spécialités de votre CPN</li>
-                <li><strong>Référentiel de compétences : </strong> Choisir "competences et parcours" puis "référentiel de compétences" pour éditer les éléments du référentiel de compétence (compétences, parcours, AC, ..)</li>
-                <li><strong>Gestion des accès : </strong> La gestion des accès se fait dans administration. Vous pouvez modifier les droits sur votre spécialité et celles de votre CPN.</li>
-            </ul>
-
-
-{#            <ul>#}
-{#                {% if user_data.departement != null %}#}
-{#                    <li>28/01/2022 : Récupération du référentiel de compétences. (<a href="{{ path#}
-{#                            ('export_referentiel_competences', {departement:user_data.departement.id}) }}" target="_blank">Télécharger#}
-{#                                                                                                                           le#}
-{#                                                                                                                           fichier</a>)#}
-{#                    </li>#}
-{#                {% endif %}#}
-{#                <li>23/01/2022 : Possibilité de différencier les ECTS selon les parcours pour les Type 1 et 2 à partir#}
-{#                    du#}
-{#                    semestre 3.#}
-{#                </li>#}
-{#                <li>12/01/2022 : Export de "pré-version" du PN, par parcours.</li>#}
-{#                <li>07/12/2021 : Affichage dans les tableaux des ressources ou SAE d'adaptation locales. Affichage en#}
-{#                    "tableau" des ressources ou SAE. Nouveaux exports#}
-{#                </li>#}
-{#                <li>11/11/2021 : Harmonisation des couleurs sur les éléments non publiés (adaptation locale => Orange).#}
-{#                    Possibilité d'ajouter des fiches SAE/Ressources en AL, non publiées et prises en comptes dans les#}
-{#                    tableaux officiels.#}
-{#                </li>#}
-{#                <li>03/10/2021 : Gestion des accès "CPN". Possibilité d'ajouter plusieurs départements: Contacter david#}
-{#                    .annebicque@univ-reims.fr et indiquer le nom du/des collègues et les départements.<br>#}
-{#                    Ajout de nouveaux modes d'export (complet Excel ou complet Word)#}
-{#                </li>#}
-{#                <li>29/09/2021 : Mise en place d'export (<a href="{{ path('export_index') }}">Sur cette page</a>) pour#}
-{#                    récupérer des fichiers de travail (tableau croisé, tableau de préconisation, fiches ressources/SAE).#}
-{#                    Possibilité d'exporter également le référentiel de compétences.#}
-{#                </li>#}
-{#                <li>13/09/2021 : Pour les spécialités de type 3 : Saisie de plusieurs tableaux "structurels" selon le#}
-{#                    parcours.#}
-{#                </li>#}
-{#                #}{#            <li>06/09/2021 : Possibilité d'importer un référentiel de formation avec un format Excel. Voir <a #}
-{#                #}{#                        href="{{ path('administration_apc_referentiel_import_formation_index') }}">Importer une référentiel de formation</a></li> #}
-{#                <li>04/09/2021 : Possibilité de sélectioner ou déselectionner toutes les compétences et AC sur une fiche#}
-{#                    ressource ou SAE#}
-{#                </li>#}
-{#                <li>02/09/2021 : Diverses correctifs (calculs, typo, ...) et améliorations de mise en page. Modification#}
-{#                    des formulaires ressources et SAE et affichages des ACs sous les compétences, dans l'ordre du#}
-{#                    référentiel.#}
-{#                </li>#}
-{#                <li>19/07/2021 : Export XML du référentiel de compétences ou de formation.</li>#}
-{#                <li>18/07/2021 : Export Word supportant les textes complexes. Export Excel des Apprentissages critiques.#}
-{#                    Import XML d'un référentiel de formation (en test).<br>#}
-{#                    Sur le tableau global, calcul de l'adaptation locale depuis le pourcentage ou depuis les heures.<br>#}
-{#                    Saisir les mentions particulières dans les parcours (selon les spécialités)#}
-{#                </li>#}
-{#                <li>16-17/07/2018 : Ajout des lignes TP dans le tableau structurel. Correctifs divers sur les tableaux#}
-{#                    de#}
-{#                    volume horaire#}
-{#                </li>#}
-{#                <li>15/07/2021 : Tableau de préconisation des heures par semestre fonctionnel et dynamique. Gestion des#}
-{#                    compétences associées aux Ressources et SAÉ corrigée et gérée selon les niveaux.#}
-{#                </li>#}
-{#                <li>14/07/2021 : Modification de l'ordre des compétences et libellés courts, l'ordre des AC, nombre de#}
-{#                    semaines et demi-journées dans le tableau structurel, ...#}
-{#                </li>#}
-{#                <li>13/07/2021 : Erreurs 403 corrigés et problèmes d'accès, ...</li>#}
-{#            </ul>#}
-{#            <br><br>#}
-{#            <strong>Pour toutes questions, idées, bugs, demandes, typos, ... david.annebicque@univ-reims.fr#}
-{#                    .</strong><br><br>#}
-{#            Les fonctionnalités à venir annoncées : quelques tableaux non complétement dynamique pour le moment. Export#}
-{#            excels. "désynchroniser"#}
-{#            des fiches ressources ou SAE lorsqu'elles sont sur plusieurs parcours, avoir des fiches SAE/Ressources#}
-{#            "adaptation locale" et non publiées, ...<br>#}
-{#            <strong>#}
-{#                La base sera initialisée lundi matin sauf demande contraire (si vous avez déjà saisi des éléments).#}
-{#                J'indiquerai ici l'évolution de l'interface.#}
-{#            </strong>#}
-        </div>
-   {% endif %}
-   {% endif %}
-
-    {% if user_data.departement != null %}
-        {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_LECTEUR') %}
-            <section class="scroll-section mb-2" id="export">
-                <h2 class="small-title">Export Référentiel de formation LP-BUT {{ user_data.departement.sigle }}</h2>
-                {% set completeStatus = pdfReferentielStatuses.complete|default({'status': 'absent', 'errorMessage': null}) %}
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <a href="{{ path('export_pdf') }}" target="_blank" class="btn btn-outline-primary btn-icon btn-icon-start">
-                        <i class="bi-print"></i>
-                        <span>
-                            Afficher / generer la pre-version PDF
-                            {% if completeStatus.lastGeneratedAt is defined and completeStatus.lastGeneratedAt is not null %}
-                                ({{ completeStatus.lastGeneratedAt|date('d/m/Y H:i') }})
-                            {% endif %}
-                        </span>
-                    </a>
-                    <a href="{{ path('export_pdf', {force: 1}) }}" target="_blank" class="btn btn-outline-warning btn-icon btn-icon-start">
-                        <i class="bi-arrow-repeat"></i>
-                        <span>Forcer la mise a jour du PDF</span>
-                    </a>
+    {# --- Hero / Contexte --- #}
+    <section class="orebut-hero">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div>
+                <div class="orebut-hero__eyebrow">
+                    <i class="bi bi-compass"></i>
+                    <span>ORéBUT &bull; Programme National {{ user_data.versionPn }}</span>
                 </div>
-                {{ include('pdf/_generation_status_badge.html.twig', {statusData: completeStatus}) }}
-                <br>
-                <br>
-                <a href="{{ asset('pn/PN-BUT-'~user_data.departement.sigle~'.pdf') }}" target="_blank"
-                   class="btn
-                btn-success
-                btn-outline
-                d-block">
-                    Récupérer la version du PN validée par la CCN et le CNESER (version 2021/2022).
+                {% if user_data.departement != null %}
+                    <h2 class="orebut-hero__title">
+                        {{ user_data.departement.sigle }} &mdash; {{ user_data.departement.libelle }}
+                    </h2>
+                    <p class="orebut-hero__subtitle d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-primary">{{ user_data.departement.typeDepartement|capitalize }}</span>
+                        <span class="badge bg-light text-dark border">{{ user_data.departement.typeStructure|upper }}</span>
+                        {% if user_data.departement.numeroAnnexe %}
+                            <span class="badge bg-light text-dark border">Annexe {{ user_data.departement.numeroAnnexe }}</span>
+                        {% endif %}
+                        {% if user_data.version != null %}
+                            <span class="text-muted small ms-1">{{ user_data.version.apcParcours|length }} parcours</span>
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <h2 class="orebut-hero__title">Bienvenue sur ORéBUT</h2>
+                    <p class="orebut-hero__subtitle">
+                        Outil de Rédaction et de consultation des référentiels de compétences et de formation LP-BUT.
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                {% if user_data.departement != null and user_data.version != null %}
+                    <a href="{{ path('administration_apc_referentiel_index', {version: user_data.version.id}) }}"
+                       class="btn btn-primary btn-sm">
+                        <i class="bi bi-journal-text me-1"></i> Référentiel de compétences
+                    </a>
+                    <a href="{{ path('tableau_structure') }}"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-table me-1"></i> Structure 3 années
+                    </a>
+                {% endif %}
+                {% if user_data.departement != null and (is_granted('ROLE_ADMIN') or is_granted('ROLE_GT') or is_granted('ROLE_EDITEUR') or is_granted('ROLE_CPN') or is_granted('ROLE_IUT') or is_granted('ROLE_CPN_LECTEUR')) %}
+                    <a href="{{ path('reset_specialite') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-grid-3x3-gap me-1"></i> Toutes les spécialités
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# --- Alerte si rôle éditeur sans spécialité sélectionnée --- #}
+    {% if (is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR')) and user_data.departement == null %}
+        <div class="alert alert-warning d-flex align-items-center gap-3 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-4 flex-shrink-0"></i>
+            <div>
+                <strong>Aucune spécialité sélectionnée.</strong>
+                Choisissez l'une des spécialités ci-dessous ou utilisez le menu <em>Spécialités LP-BUT</em> pour accéder à son espace de rédaction.
+            </div>
+        </div>
+    {% endif %}
+
+    {# --- Alerte si spécialité sélectionnée mais pas de version pour l'année PN --- #}
+    {% if user_data.departement != null and user_data.version == null %}
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill fs-4"></i>
+                <div>
+                    <strong>Version PN {{ user_data.versionPn }} indisponible</strong> pour la spécialité {{ user_data.departement.sigle }}.
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ path('change_version', {annee: user_data.versionPn == 2027 ? 2021 : 2027}) }}" class="btn btn-sm btn-warning">
+                    Basculer sur PN {{ user_data.versionPn == 2027 ? 2021 : 2027 }}
                 </a>
+                <a href="{{ path('reset_specialite') }}" class="btn btn-sm btn-outline-secondary">
+                    Changer de spécialité
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    {# --- Espace spécialité sélectionnée --- #}
+    {% if user_data.departement != null and user_data.version != null %}
+        {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR') %}
+            <section class="orebut-guide-bar" aria-label="Accès rapides">
+                <div class="row g-2">
+                    <div class="col-12 col-md-4">
+                        <a href="{{ path('administration_apc_referentiel_index', {version: user_data.version.id}) }}" class="orebut-step-link">
+                            <span class="orebut-step-link__icon"><i class="bi bi-diagram-3"></i></span>
+                            <div>
+                                <div class="fw-semibold">Référentiel de compétences</div>
+                                <div class="text-muted small">Compétences, parcours, niveaux et apprentissages critiques.</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <a href="{{ path('argumentaire_index', {version: user_data.version.id}) }}" class="orebut-step-link">
+                            <span class="orebut-step-link__icon"><i class="bi bi-chat-square-text"></i></span>
+                            <div>
+                                <div class="fw-semibold">Argumentaire &amp; Structure</div>
+                                <div class="text-muted small">Justifications d'évolution et cadrage horaire du département.</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        {% if is_granted('ROLE_PACD') %}
+                            <a href="{{ path('admin') }}" class="orebut-step-link">
+                                <span class="orebut-step-link__icon"><i class="bi bi-shield-lock"></i></span>
+                                <div>
+                                    <div class="fw-semibold">Gestion des accès</div>
+                                    <div class="text-muted small">Gérer les utilisateurs et droits de votre spécialité / CPN.</div>
+                                </div>
+                            </a>
+                        {% else %}
+                            <a href="{{ path('tableau_structure') }}" class="orebut-step-link">
+                                <span class="orebut-step-link__icon"><i class="bi bi-grid-1x2"></i></span>
+                                <div>
+                                    <div class="fw-semibold">Tableau structurel</div>
+                                    <div class="text-muted small">Vue d'ensemble des 3 années de la spécialité.</div>
+                                </div>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
             </section>
         {% endif %}
-    {% endif %}
-    {% if is_granted('ROLE_IUT') or user_data.departement == null  %}
-        <section class="scroll-section mb-2" id="but_secondaires">
-            <h2 class="small-title">Les LP-BUT secondaires</h2>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
-            {% for version in user_data.getVersionOfSpecialites(user_data.versionPn)|filter(version => version.departement
-            .typeDepartement == 'secondaire') %}
-                <div class="col">
-                    <div class="card h-100 border-primary">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ version.departement.libelle }}</h5>
-                            <div class="card-text">
-                                <ul>
-                                    {% for parcours in version.apcParcours %}
-                                        <li>{{ parcours.code }} | {{ parcours.libelle }}</li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="card-footer">
-                            <div class="d-grid">
-                                <a href="{{ path('change_specialite', {departement:version.departement.id}) }}" class="btn
-                            btn-block btn-primary d-block">
-                                    <span class="label">Consulter le programme {{ version.departement.sigle }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+
+        {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_LECTEUR') %}
+            <section class="scroll-section mb-4" id="export">
+                <div class="orebut-section-header">
+                    <h2 class="orebut-section-header__title">
+                        <i class="bi bi-file-earmark-pdf text-primary"></i>
+                        <span>Exports Référentiel {{ user_data.departement.sigle }}</span>
+                    </h2>
+                    <span class="orebut-section-header__badge">PN {{ user_data.versionPn }}</span>
                 </div>
-            {% endfor %}
-            </div>
-        </section>
 
-        <section class="scroll-section mb-2" id="but_tertiaires">
-            <h2 class="small-title">Les LP-BUT tertiaires</h2>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
-            {% for version in user_data.getVersionOfSpecialites(user_data.versionPn)|filter(version => version.departement
-            .typeDepartement == 'tertiaire') %}
-                <div class="col">
-                    <div class="card h-100 border-success">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ version.departement.libelle }}</h5>
-                            <div class="card-text">
-                                <ul>
-                                    {% for parcours in version.apcParcours %}
-                                        <li>{{ parcours.code }} | {{ parcours.libelle }}</li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="card-footer">
-                            <div class="d-grid">
-                                <a href="{{ path('change_specialite', {departement:version.departement.id}) }}" class="btn
-                            btn-block btn-primary d-block">
-                                    <span class="label">Consulter le programme {{ version.departement.sigle }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-            </div>
-        </section>
-    {% endif %}
-
-    {% if is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR') %}
-        {% for annee in user_data.annees %}
-            <section class="scroll-section" id="buttonTags">
-            <h2 class="small-title">LP-BUT {{ annee.ordre }}</h2>
-            {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
-                    {% for parcours in user_data.version.apcParcours %}
-                        <div class="col">
-                            <div class="card h-100 border-{{ parcours.couleur }}">
-                                <div class="card-body">
-                                    <h5 class="card-title">{{ parcours.libelle }}</h5>
-                                    <div class="card-text">
-                                    <ul>
-                                        <li>
-                                            <a href="{{ path('but_ressources_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                                <span class="label">Ressources du parcours</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ path('but_sae_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                                <span class="label">SAÉ du parcours</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ path('tableau_croise_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                                <span class="label">Tableau croisé par semestre</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ path('tableau_horaire_annee', {annee: annee.id,
-                                                parcours: parcours.id}) }}">
-                                                <span class="label">Volumes horaires par semestre</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ path('tableau_preconisations_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                                            <span class="label">
-                                                                Préconisations par semestre
-                                                            </span>
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="{{ path('tableau_validation_sae_ac_annee', {annee: annee.id,
-                                                parcours: parcours.id}) }}">
-                                                <span class="label">Validation des AC par les SAÉ</span>
-                                            </a>
-                                        </li>
-                                    </ul>
+                {% set completeStatus = pdfReferentielStatuses.complete|default({'status': 'absent', 'errorMessage': null}) %}
+                <div class="row g-3">
+                    <div class="col-12 col-lg-7">
+                        <div class="card orebut-export-card h-100">
+                            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <h3 class="h6 fw-bold mb-0">Pré-version PDF du programme ({{ user_data.versionPn }})</h3>
+                                        <div>{{ include('pdf/_generation_status_badge.html.twig', {statusData: completeStatus}) }}</div>
                                     </div>
+                                    <p class="text-muted small mb-0">
+                                        Document de travail généré à partir des données saisies dans ORéBUT.
+                                    </p>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{{ path('export_pdf') }}" target="_blank" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-printer me-1"></i>
+                                        Afficher / générer le PDF
+                                        {% if completeStatus.lastGeneratedAt is defined and completeStatus.lastGeneratedAt is not null %}
+                                            ({{ completeStatus.lastGeneratedAt|date('d/m/Y H:i') }})
+                                        {% endif %}
+                                    </a>
+                                    <a href="{{ path('export_pdf', {force: 1}) }}" target="_blank" class="btn btn-outline-warning btn-sm">
+                                        <i class="bi bi-arrow-repeat me-1"></i>
+                                        Forcer la mise à jour
+                                    </a>
                                 </div>
                             </div>
                         </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="card mb-5 border-primary">
-                    <div class="card-body">
-                        <ul>
-                            <li>
-                                <a href="{{ path('but_ressources_annee', {annee: annee.id}) }}">
-                                    <span class="label">Ressources de l'année</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ path('but_sae_annee', {annee: annee.id}) }}">
-                                    <span class="label">SAÉ de l'année</span>
-                                </a>
-                            </li>
+                    </div>
 
-                            <li>
-                                <a href="{{ path('tableau_croise_annee', {annee: annee.id}) }}">
-                                    <span class="label">Tableaux semestres</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ path('tableau_croise_annee', {annee: annee.id}) }}">
-                                    <span class="label">Tableau croisé par semestre</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ path('tableau_horaire_annee', {annee: annee.id}) }}">
-                                    <span class="label">Volumes horaires par semestre</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ path('tableau_preconisations_annee', {annee: annee.id}) }}">
-                                                            <span class="label">
-                                                                Préconisations par semestre
-                                                            </span>
-                                </a>
-                            </li>
-                        </ul>
+                    {% set pnPdfPath = user_data.officialPnPdfAssetPath %}
+                    <div class="col-12 col-lg-5">
+                        <div class="card orebut-export-card h-100">
+                            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <h3 class="h6 fw-bold mb-0">Programme National officiel</h3>
+                                        {% if pnPdfPath is not null %}
+                                            <span class="badge bg-success">{{ user_data.versionPn == 2021 ? '2021 / 2022' : 'PN ' ~ user_data.versionPn }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">PN {{ user_data.versionPn }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-muted small mb-0">
+                                        {% if pnPdfPath is not null %}
+                                            Version validée par la CCN et le CNESER pour la spécialité {{ user_data.departement.sigle }} ({{ user_data.versionPn }}).
+                                        {% else %}
+                                            Le document PDF officiel du Programme National {{ user_data.versionPn }} n'est pas encore disponible pour la spécialité {{ user_data.departement.sigle }}.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div>
+                                    {% if pnPdfPath is not null %}
+                                        <a href="{{ asset(pnPdfPath) }}" target="_blank"
+                                           class="btn btn-outline-success btn-sm w-100">
+                                            <i class="bi bi-download me-1"></i>
+                                            Télécharger le PN {{ user_data.versionPn }} (PDF)
+                                        </a>
+                                    {% else %}
+                                        <div class="alert alert-light border text-muted small py-2 px-3 mb-0 d-flex align-items-center gap-2">
+                                            <i class="bi bi-info-circle flex-shrink-0"></i>
+                                            <span>PDF non disponible pour {{ user_data.versionPn }}.</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                </section>
-            {% endif %}
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {# --- Annuaire des spécialités (ROLE_IUT ou aucune spécialité sélectionnée) --- #}
+    {% if is_granted('ROLE_IUT') or user_data.departement == null %}
+        {% set allVersions = user_data.getVersionOfSpecialites(user_data.versionPn) %}
+        {% set versionsSecondaires = allVersions|filter(v => v.departement.typeDepartement == 'secondaire') %}
+        {% set versionsTertiaires = allVersions|filter(v => v.departement.typeDepartement == 'tertiaire') %}
+
+        <div x-data="{ search: '', sector: 'all' }">
+            <div class="orebut-filter-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div class="input-group" style="max-width: 420px;">
+                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                    <input type="search"
+                           class="form-control"
+                           placeholder="Rechercher une spécialité, un sigle, un parcours..."
+                           x-model="search"
+                           aria-label="Rechercher une spécialité">
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Filtrer par secteur">
+                    <button type="button"
+                            class="btn"
+                            :class="sector === 'all' ? 'btn-primary' : 'btn-outline-primary'"
+                            @click="sector = 'all'">
+                        Toutes ({{ allVersions|length }})
+                    </button>
+                    <button type="button"
+                            class="btn"
+                            :class="sector === 'secondaire' ? 'btn-primary' : 'btn-outline-primary'"
+                            @click="sector = 'secondaire'">
+                        Secondaires ({{ versionsSecondaires|length }})
+                    </button>
+                    <button type="button"
+                            class="btn"
+                            :class="sector === 'tertiaire' ? 'btn-success' : 'btn-outline-success'"
+                            @click="sector = 'tertiaire'">
+                        Tertiaires ({{ versionsTertiaires|length }})
+                    </button>
+                </div>
+            </div>
+
+            <section class="scroll-section mb-5" id="but_secondaires" x-show="sector === 'all' || sector === 'secondaire'">
+                <div class="orebut-section-header">
+                    <h2 class="orebut-section-header__title">
+                        <i class="bi bi-cpu text-primary"></i>
+                        <span>LP-BUT Secondaires</span>
+                    </h2>
+                    <span class="orebut-section-header__badge">{{ versionsSecondaires|length }} spécialités</span>
+                </div>
+
+                {% if versionsSecondaires|length == 0 %}
+                    <div class="alert alert-light border text-muted">
+                        Aucune spécialité secondaire disponible pour le PN {{ user_data.versionPn }}.
+                    </div>
+                {% else %}
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                        {% for version in versionsSecondaires %}
+                            {% set searchText = (version.departement.sigle ~ ' ' ~ version.departement.libelle ~ ' ' ~ version.apcParcours|map(p => p.code ~ ' ' ~ p.libelle)|join(' '))|lower %}
+                            <div class="col"
+                                 data-search="{{ searchText|e('html_attr') }}"
+                                 x-show="search.trim() === '' || $el.dataset.search.includes(search.trim().toLowerCase())">
+                                <div class="card h-100 specialite-card specialite-card--secondaire">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                            <span class="badge bg-primary specialite-card__sigle">{{ version.departement.sigle }}</span>
+                                            <span class="badge bg-light text-muted border">Annexe {{ version.departement.numeroAnnexe }}</span>
+                                        </div>
+                                        <h3 class="h6 fw-bold mb-3">{{ version.departement.libelle }}</h3>
+                                        <ul class="specialite-card__parcours-list mt-auto">
+                                            {% for parcours in version.apcParcours %}
+                                                <li class="specialite-card__parcours-item">
+                                                    <span class="specialite-card__parcours-code">{{ parcours.code }}</span>
+                                                    <span>{{ parcours.libelle }}</span>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    <div class="card-footer bg-transparent border-top-0 pt-0">
+                                        <a href="{{ path('change_specialite', {departement: version.departement.id}) }}"
+                                           class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-between">
+                                            <span>Consulter {{ version.departement.sigle }}</span>
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="scroll-section mb-5" id="but_tertiaires" x-show="sector === 'all' || sector === 'tertiaire'">
+                <div class="orebut-section-header">
+                    <h2 class="orebut-section-header__title">
+                        <i class="bi bi-briefcase text-success"></i>
+                        <span>LP-BUT Tertiaires</span>
+                    </h2>
+                    <span class="badge bg-success rounded-pill">{{ versionsTertiaires|length }} spécialités</span>
+                </div>
+
+                {% if versionsTertiaires|length == 0 %}
+                    <div class="alert alert-light border text-muted">
+                        Aucune spécialité tertiaire disponible pour le PN {{ user_data.versionPn }}.
+                    </div>
+                {% else %}
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                        {% for version in versionsTertiaires %}
+                            {% set searchText = (version.departement.sigle ~ ' ' ~ version.departement.libelle ~ ' ' ~ version.apcParcours|map(p => p.code ~ ' ' ~ p.libelle)|join(' '))|lower %}
+                            <div class="col"
+                                 data-search="{{ searchText|e('html_attr') }}"
+                                 x-show="search.trim() === '' || $el.dataset.search.includes(search.trim().toLowerCase())">
+                                <div class="card h-100 specialite-card specialite-card--tertiaire">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                            <span class="badge bg-success specialite-card__sigle">{{ version.departement.sigle }}</span>
+                                            <span class="badge bg-light text-muted border">Annexe {{ version.departement.numeroAnnexe }}</span>
+                                        </div>
+                                        <h3 class="h6 fw-bold mb-3">{{ version.departement.libelle }}</h3>
+                                        <ul class="specialite-card__parcours-list mt-auto">
+                                            {% for parcours in version.apcParcours %}
+                                                <li class="specialite-card__parcours-item">
+                                                    <span class="specialite-card__parcours-code">{{ parcours.code }}</span>
+                                                    <span>{{ parcours.libelle }}</span>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    <div class="card-footer bg-transparent border-top-0 pt-0">
+                                        <a href="{{ path('change_specialite', {departement: version.departement.id}) }}"
+                                           class="btn btn-outline-success btn-sm w-100 d-flex align-items-center justify-content-between">
+                                            <span>Consulter {{ version.departement.sigle }}</span>
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    {% endif %}
+
+    {# --- Parcours & Ressources / SAÉ par année (éditeurs / PACD / CPN) --- #}
+    {% if user_data.departement != null and user_data.version != null and (is_granted('ROLE_PACD') or is_granted('ROLE_CPN') or is_granted('ROLE_EDITEUR')) %}
+        {% for annee in user_data.annees %}
+            <section class="scroll-section mb-5" id="but-annee-{{ annee.ordre }}">
+                <div class="orebut-section-header">
+                    <h2 class="orebut-section-header__title">
+                        <i class="bi bi-mortarboard text-primary"></i>
+                        <span>LP-BUT {{ annee.ordre }}</span>
+                    </h2>
+                    <span class="orebut-section-header__badge">
+                        Semestres S{{ annee.ordre * 2 - 1 }} &amp; S{{ annee.ordre * 2 }}
+                    </span>
+                </div>
+
+                {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                        {% for parcours in user_data.version.apcParcours %}
+                            <div class="col">
+                                <div class="card h-100 parcours-action-card parcours-accent-{{ parcours.couleur }}">
+                                    <div class="parcours-action-card__header">
+                                        <div>
+                                            <span class="badge badge-parcours-{{ parcours.couleur }} mb-1">{{ parcours.code }}</span>
+                                            <h3 class="h6 fw-bold mb-0">{{ parcours.libelle }}</h3>
+                                        </div>
+                                    </div>
+
+                                    <div class="parcours-action-card__quick-actions">
+                                        <a href="{{ path('but_ressources_annee', {annee: annee.id, parcours: parcours.id}) }}"
+                                           class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center gap-1">
+                                            <i class="bi bi-book"></i>
+                                            <span>Ressources</span>
+                                        </a>
+                                        <a href="{{ path('but_sae_annee', {annee: annee.id, parcours: parcours.id}) }}"
+                                           class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center gap-1">
+                                            <i class="bi bi-kanban"></i>
+                                            <span>SAÉ</span>
+                                        </a>
+                                    </div>
+
+                                    <div class="parcours-action-card__links">
+                                        <a href="{{ path('tableau_croise_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                                <span>Tableau croisé par semestre</span>
+                                            </span>
+                                            <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('tableau_horaire_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-clock-history parcours-link-row__icon"></i>
+                                                <span>Volumes horaires par semestre</span>
+                                            </span>
+                                            <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('tableau_preconisations_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-sliders parcours-link-row__icon"></i>
+                                                <span>Préconisations par semestre</span>
+                                            </span>
+                                            <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('tableau_validation_sae_ac_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-check2-square parcours-link-row__icon"></i>
+                                                <span>Validation des AC par les SAÉ</span>
+                                            </span>
+                                            <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="card parcours-action-card border-top border-4 border-primary">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <div>
+                                    <span class="badge bg-success mb-1">Tronc commun</span>
+                                    <h3 class="h6 fw-bold mb-0">Tous les parcours &mdash; Année {{ annee.ordre }}</h3>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{{ path('but_ressources_annee', {annee: annee.id}) }}"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-book me-1"></i> Ressources de l'année
+                                    </a>
+                                    <a href="{{ path('but_sae_annee', {annee: annee.id}) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-kanban me-1"></i> SAÉ de l'année
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('tableau_croise_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                            <span>Tableau croisé</span>
+                                        </span>
+                                        <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('tableau_horaire_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-clock-history parcours-link-row__icon"></i>
+                                            <span>Volumes horaires</span>
+                                        </span>
+                                        <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('tableau_preconisations_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-sliders parcours-link-row__icon"></i>
+                                            <span>Préconisations</span>
+                                        </span>
+                                        <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-3">
+                                    <a href="{{ path('tableau_validation_sae_ac_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-check2-square parcours-link-row__icon"></i>
+                                            <span>Validation AC / SAÉ</span>
+                                        </span>
+                                        <i class="bi bi-chevron-right parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
         {% endfor %}
     {% endif %}
-    {#    <section class="scroll-section" id="buttonTags"> #}
-    {#        <h2 class="small-title">Documents du GT</h2> #}
-    {#        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5"> #}
-    {#            <div class="col"> #}
-    {#                <div class="card h-100"> #}
-    {#                    <div class="card-body"> #}
-    {#                        <h5 class="card-title">Modèle fiche SAÉ</h5> #}
-    {#                        <p class="card-text"> #}
-    {#                            <a href="{{ asset('documents_gt/fiche-SAE-juil2021.docx') }}" target="_blank" class="btn #}
-    {#                        btn-primary"><i class="bi bi-download"></i> Télécharger</a> #}
-    {#                        </p> #}
-    {#                    </div> #}
-    {#                </div> #}
-    {#            </div> #}
-
-    {#            <div class="col"> #}
-    {#                <div class="card h-100"> #}
-    {#                    <div class="card-body"> #}
-    {#                        <h5 class="card-title">Modèle fiche Ressource</h5> #}
-    {#                        <p class="card-text"> #}
-    {#                            <a href="{{ asset('documents_gt/fiche-ressource-juil2021.docx') }}" target="_blank" class="btn #}
-    {#                        btn-primary"><i class="bi bi-download"></i> Télécharger</a> #}
-    {#                        </p> #}
-    {#                    </div> #}
-    {#                </div> #}
-    {#            </div> #}
-    {#        </div> #}
-    {#    </section> #}
 {% endblock %}

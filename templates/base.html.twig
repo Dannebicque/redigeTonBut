@@ -73,15 +73,25 @@
                         <div class="name">Version PN ({{ user_data.versionPn }})</div>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end user-menu wide">
-                        <div class="row mb-3 ms-0 me-0">
+                        <div class="row mb-1 ms-0 me-0">
+                            <div class="col-12 ps-1 mb-2">
+                                <div class="text-extra-small text-primary">PROGRAMME NATIONAL</div>
+                            </div>
                             <div class="col-12 ps-1 pe-1">
-                                <ul class="list-unstyled">
-                                    <li>
-                                        <a href="{{ path('change_version', {annee:2021}) }}">PN2021</a>
-                                    </li>
-                                    <li>
-                                        <a href="{{ path('change_version', {annee:2027}) }}">PN2027</a>
-                                    </li>
+                                <ul class="list-unstyled mb-0">
+                                    {% for pnAnnee in [2021, 2027] %}
+                                        <li class="mb-1">
+                                            <a href="{{ path('change_version', {annee: pnAnnee}) }}" class="d-flex align-items-center justify-content-between {{ user_data.versionPn == pnAnnee ? 'fw-bold text-primary' : '' }}">
+                                                <span>
+                                                    <i class="bi {{ user_data.versionPn == pnAnnee ? 'bi-check-circle-fill text-primary' : 'bi-circle text-muted' }} me-2"></i>
+                                                    PN {{ pnAnnee }}
+                                                </span>
+                                                {% if user_data.defaultVersionPn == pnAnnee %}
+                                                    <span class="badge bg-light text-primary border ms-2">Défaut</span>
+                                                {% endif %}
+                                            </a>
+                                        </li>
+                                    {% endfor %}
                                 </ul>
                             </div>
                         </div>
@@ -618,7 +628,7 @@
             <div class="page-title-container">
                 <div class="row mt-4">
                     <!-- Title Start -->
-                    <div class="col-12 col-md-10">
+                    <div class="col-12 col-md-8">
                         <h1 id="title">{% block header %}{% endblock %} - (PN {{ user_data.versionPn }})</h1>
                         <nav class="breadcrumb-container d-inline-block" aria-label="breadcrumb">
                             {% block breadcrumb %}{% endblock %}
@@ -627,7 +637,7 @@
                     <!-- Title End -->
 
                     <!-- Top Buttons Start -->
-                    <div class="col-12 col-md-2 d-flex align-items-start justify-content-md-end justify-content-start mt-2 mt-md-0">
+                    <div class="col-12 col-md-4 d-flex flex-wrap gap-2 align-items-start justify-content-md-end justify-content-start mt-2 mt-md-0">
                         <!-- Tour Button Start -->
                         {% block bouton_header %}
                             {# <button type="button" class="btn btn-outline-primary btn-icon btn-icon-end w-100 w-sm-auto" id="dashboardTourButton"> #}
@@ -707,10 +717,17 @@
                                 </a>
                             </li>
                             {% if user_data.departement %}
+                                {% set footerPnPdfPath = user_data.officialPnPdfAssetPath %}
                                 <li class="mb-1">
-                                    <a href="{{ asset('pn/PN-BUT-'~user_data.departement.sigle~'.pdf') }}" target="_blank" class="text-alternate text-decoration-none">
-                                        <i class="bi-file-earmark-pdf text-primary me-1"></i> PN officiel validé {{ user_data.departement.sigle }} (2021)
-                                    </a>
+                                    {% if footerPnPdfPath is not null %}
+                                        <a href="{{ asset(footerPnPdfPath) }}" target="_blank" class="text-alternate text-decoration-none">
+                                            <i class="bi-file-earmark-pdf text-primary me-1"></i> PN officiel {{ user_data.departement.sigle }} ({{ user_data.versionPn }})
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">
+                                            <i class="bi-info-circle text-muted me-1"></i> PN officiel {{ user_data.departement.sigle }} ({{ user_data.versionPn }}) non disponible
+                                        </span>
+                                    {% endif %}
                                 </li>
                             {% endif %}
                         </ul>

@@ -1,214 +1,324 @@
-<table class="table table-bordered">
-    {% if compareMode|default(false) and ressourceDiff is not null %}
-        <tr>
-            <td colspan="2">
-                {% if ressourceDiff.status == 'added' %}
-                    <span class="badge bg-success">Ajoutee depuis N-1</span>
-                {% elseif ressourceDiff.status == 'changed' %}
-                    <span class="badge bg-warning text-dark">Modifiee par rapport a N-1</span>
-                {% else %}
-                    <span class="badge bg-secondary">Identique a N-1</span>
+{# --- Hero d'identité de la ressource --- #}
+<div class="fiche-hero {{ apc_ressource.ficheAdaptationLocale ? 'fiche-hero--adaptation' : '' }}">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-start justify-content-between gap-3 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="fiche-hero__code">{{ apc_ressource.codeMatiere }}</span>
+                {% if apc_ressource.semestre != null %}
+                    <span class="badge bg-light text-dark border">
+                        <i class="bi bi-calendar3 me-1"></i>{{ apc_ressource.semestre.libelle }}
+                    </span>
                 {% endif %}
-            </td>
-        </tr>
-    {% endif %}
-    <tr>
-        <th>Parcours</th>
-        <th>Semestre</th>
-    </tr>
-    <tr>
-        <td>
-            {% for parcours in apc_ressource.apcRessourceParcours %}
-                <span class="badge badge-parcours-{{ parcours.parcours != null ? parcours.parcours.couleur : '' }}">
-                        {{ parcours.parcours != null ? parcours.parcours.libelle : 'err' }}</span>
+                {% if apc_ressource.ficheAdaptationLocale %}
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-geo-alt me-1"></i>Adaptation locale
+                    </span>
+                {% endif %}
+                {% if apc_ressource.isRessourceIA %}<span class="badge bg-info">IA</span>{% endif %}
+                {% if apc_ressource.isRessourceTEDS %}<span class="badge bg-info">TEDS</span>{% endif %}
+                {% if apc_ressource.isRessourceExpression %}<span class="badge bg-info">Expression</span>{% endif %}
+                {% if apc_ressource.isRessourceLve %}<span class="badge bg-info">LVE</span>{% endif %}
+                {% if apc_ressource.isRessourcePpp %}<span class="badge bg-info">PPP</span>{% endif %}
+            </div>
+
+            <h2 class="fiche-hero__title">
+                {{ apc_ressource.libelle }}
+                {% if apc_ressource.libelleCourt %}
+                    <span class="text-muted fw-normal fs-6 ms-1">({{ apc_ressource.libelleCourt }})</span>
+                {% endif %}
+            </h2>
+            {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.libelle is defined %}
+                <div class="small text-muted mt-1">
+                    <i class="bi bi-clock-history me-1"></i>N-1 : {{ ressourceDiff.changes.libelle.old }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+            {% for parcoursItem in apc_ressource.apcRessourceParcours %}
+                <span class="badge badge-parcours-{{ parcoursItem.parcours != null ? parcoursItem.parcours.couleur : '' }}">
+                    {% if parcoursItem.parcours != null %}
+                        {{ parcoursItem.parcours.code }} &mdash; {{ parcoursItem.parcours.libelle }}
+                    {% else %}
+                        err
+                    {% endif %}
+                </span>
             {% else %}
                 <span class="badge bg-success">
-                        Tous les parcours</span>
-            {% endfor %}
-        </td>
-        <td>{{ apc_ressource.semestre != null ? apc_ressource.semestre.libelle : '-' }}</td>
-    </tr>
-    <tr>
-        <th>Code et Nom</th>
-        <th>Volume horaire</th>
-    </tr>
-    <tr>
-        <td>
-            {{ apc_ressource.codeMatiere }} | {{ apc_ressource.libelle }}
-            {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.libelle is defined %}
-                <br><small class="text-muted">N-1: {{ ressourceDiff.changes.libelle.old }}</small>
-            {% endif %}
-        </td>
-        <td>
-            {{ apc_ressource.heuresTotales }}h dont {{ apc_ressource.tpPpn }}h TP
-            {% if compareMode|default(false) and ressourceDiff is not null and (ressourceDiff.changes.heuresTotales is defined or ressourceDiff.changes.tpPpn is defined) %}
-                <br><small class="text-muted">
-                N-1: {{ ressourceDiff.changes.heuresTotales is defined ? ressourceDiff.changes.heuresTotales.old : apc_ressource.heuresTotales }}
-                h
-                dont {{ ressourceDiff.changes.tpPpn is defined ? ressourceDiff.changes.tpPpn.old : apc_ressource.tpPpn }}
-                h TP
-            </small>
-            {% endif %}
-        </td>
-    </tr>
-</table>
-<br>
-{% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
-    <h3>Préconisation heures (non publié)</h3>
-    <table class="table table-bordered">
-        <thead>
-        <tr>
-            <th>CM</th>
-            <th>TD</th>
-            <th>TP</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>
-                {{ apc_ressource.cmPreco }}
-                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.cmPreco is defined %}
-                    <br><small class="text-muted">N-1: {{ ressourceDiff.changes.cmPreco.old }}</small>
-                {% endif %}
-            </td>
-            <td>
-                {{ apc_ressource.tdPreco }}
-                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.tdPreco is defined %}
-                    <br><small class="text-muted">N-1: {{ ressourceDiff.changes.tdPreco.old }}</small>
-                {% endif %}
-            </td>
-            <td>
-                {{ apc_ressource.tpPreco }}
-                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.tpPreco is defined %}
-                    <br><small class="text-muted">N-1: {{ ressourceDiff.changes.tpPreco.old }}</small>
-                {% endif %}
-            </td>
-        </tr>
-        </tbody>
-    </table>
-    <br>
-{% endif %}
-<h3>Compétences ciblées</h3>
-{% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.linkedChanges is defined %}
-    {% if ressourceDiff.linkedChanges.competences.added|length > 0 or ressourceDiff.linkedChanges.competences.removed|length > 0 %}
-        <div class="mb-2 small">
-            {% for item in ressourceDiff.linkedChanges.competences.added %}
-                <span class="badge bg-success me-1">+ {{ item }}</span>
-            {% endfor %}
-            {% for item in ressourceDiff.linkedChanges.competences.removed %}
-                <span class="badge bg-danger me-1">- {{ item }}</span>
-            {% endfor %}
-        </div>
-    {% endif %}
-{% else %}
-    <p>
-        {% for competence in apc_ressource.apcRessourceCompetences|filter(competence => competence.competence !=
-            null) %}
-            <span class="badge badge-lg badge-{{ competence.competence.couleur }}">
-                    {{ competence.competence.libelle }}
+                    <i class="bi bi-people me-1"></i>Tous les parcours
                 </span>
-        {% endfor %}
-    </p>
-{% endif %}
-<h3>Apprentissages critiques</h3>
-{% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.linkedChanges is defined %}
-    {% if ressourceDiff.linkedChanges.acs.added|length > 0 or ressourceDiff.linkedChanges.acs.removed|length > 0 %}
-        <div class="mb-2 small">
-            {% for item in ressourceDiff.linkedChanges.acs.added %}
-                <span class="badge bg-success me-1">+ {{ item }}</span>
-            {% endfor %}
-            {% for item in ressourceDiff.linkedChanges.acs.removed %}
-                <span class="badge bg-danger me-1">- {{ item }}</span>
             {% endfor %}
         </div>
-    {% endif %}
-{% else %}
-    <p>
-        {% for ac in apc_ressource.apcRessourceApprentissageCritiques|filter(ac => ac.apprentissageCritique !=
-            null) %}
-            <span class="badge badge-lg badge-{{ ac.apprentissageCritique.niveau.competence.couleur }}">
-                    {{ ac.apprentissageCritique.code }} | {{ ac.apprentissageCritique.libelle }}</span>
-        {% endfor %}
-    </p>
-{% endif %}
-<h3>SAÉ concernées</h3>
-<p>
-    {% for sae in saes %}
-        {# si ressource sur tous les parcour (commune), toutes les SAE sans filtre, sinon filtre #}
-        {% if apc_ressource.apcRessourceParcours|length == 0 or apc_ressource.apcRessourceParcours|length == user_data.version.apcParcours|length  %}
-            <a href="{{ path('but_fiche_sae', {apcSae:sae.sae.id}) }}"><span class="badge bg-primary"
-                                                                             data-provide="tooltip"
-                                                                             title="{{ sae.sae.libelle }}"
-                >{{ sae.sae.codeMatiere }}</span></a>
-        {% else %}
-            {% if apc_ressource.apcRessourceParcours.get(0).parcours is defined %}
-                {% if sae.sae.isGoodParcours(apc_ressource.apcRessourceParcours.get(0).parcours) %}
-                    <a href="{{ path('but_fiche_sae', {apcSae:sae.sae.id}) }}"><span class="badge bg-primary"
-                                                                                     data-provide="tooltip"
-                                                                                     title="{{ sae.sae.libelle }}"
-                        >{{ sae.sae.codeMatiere }}</span></a>
-                {% endif %}
-            {% else %}
-                <a href="{{ path('but_fiche_sae', {apcSae:sae.sae.id}) }}"><span class="badge bg-primary"
-                                                                                 data-provide="tooltip"
-                                                                                 title="{{ sae.sae.libelle }}"
-                    >{{ sae.sae.codeMatiere }}</span></a>
-            {% endif %}
-        {% endif %}
-    {% endfor %}
-</p>
-
-<h3>Descriptif</h3>
-<p>
-    {{ apc_ressource.description != null ? apc_ressource.description|markdown_to_html : '' }}
-</p>
-{% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.description is defined %}
-    <div class="alert alert-warning small">
-        <strong>Ancienne description (N-1)</strong><br>
-        {{ ressourceDiff.changes.description.old != null ? ressourceDiff.changes.description.old|markdown_to_html : '' }}
     </div>
-{% endif %}
 
-<h3>Prérequis</h3>
-{% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.linkedChanges is defined %}
-    {% if ressourceDiff.linkedChanges.prerequis.added|length > 0 or ressourceDiff.linkedChanges.prerequis.removed|length > 0 %}
-        <div class="mb-2 small">
-            {% for item in ressourceDiff.linkedChanges.prerequis.added %}
-                <span class="badge bg-success me-1">+ {{ item }}</span>
-            {% endfor %}
-            {% for item in ressourceDiff.linkedChanges.prerequis.removed %}
-                <span class="badge bg-danger me-1">- {{ item }}</span>
-            {% endfor %}
+    {# --- Volumes horaires KPI --- #}
+    <div class="fiche-kpi-grid">
+        <div class="fiche-kpi-tile">
+            <div class="fiche-kpi-tile__label">Heures totales (PN)</div>
+            <div class="fiche-kpi-tile__value">{{ apc_ressource.heuresTotales }} h</div>
+            {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.heuresTotales is defined %}
+                <div class="fiche-kpi-tile__sub">N-1 : {{ ressourceDiff.changes.heuresTotales.old }} h</div>
+            {% endif %}
         </div>
-    {% endif %}
-{% else %}
-    <p>
-        {% for prerequis in apc_ressource.ressourcesPreRequisesFiltrees %}
-            <a href="{{ path('but_fiche_ressource', {apcRessource: prerequis.id, compare: compareMode|default(false) ? 1 : null}) }}"><span
-                        class="badge bg-primary">
-            {{ prerequis.codeMatiere }} | {{ prerequis.libelle }}
-            </span></a>
-        {% else %}
-            <span class="badge bg-info">Pas de prérequis</span>
-        {% endfor %}
-    </p>
-{% endif %}
 
-<h3>Mots clés</h3>
-<p>
-    {{ apc_ressource.motsCles|keyWords }}
-</p>
-{% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.motsCles is defined %}
-    <p class="small text-muted">N-1: {{ ressourceDiff.changes.motsCles.old }}</p>
-{% endif %}
+        <div class="fiche-kpi-tile">
+            <div class="fiche-kpi-tile__label">Dont TP (PN)</div>
+            <div class="fiche-kpi-tile__value">{{ apc_ressource.tpPpn }} h</div>
+            {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.tpPpn is defined %}
+                <div class="fiche-kpi-tile__sub">N-1 : {{ ressourceDiff.changes.tpPpn.old }} h</div>
+            {% endif %}
+        </div>
 
-{% if compareMode|default(false) and ressourceDiff is not null and (ressourceDiff.changes.ficheAdaptationLocale is defined) %}
-    <h3>Autres champs de fiche</h3>
-    <p class="small">
-        <strong>Fiche adaptation locale:</strong>
-        {{ ressourceDiff.changes.ficheAdaptationLocale.old ? 'Oui' : 'Non' }}
-        ->
-        {{ ressourceDiff.changes.ficheAdaptationLocale.new ? 'Oui' : 'Non' }}
-    </p>
-{% endif %}
+        {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
+            <div class="fiche-kpi-tile fiche-kpi-tile--accent">
+                <div class="fiche-kpi-tile__label">CM préconisés (non publié)</div>
+                <div class="fiche-kpi-tile__value">{{ apc_ressource.cmPreco }} h</div>
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.cmPreco is defined %}
+                    <div class="fiche-kpi-tile__sub">N-1 : {{ ressourceDiff.changes.cmPreco.old }} h</div>
+                {% endif %}
+            </div>
 
+            <div class="fiche-kpi-tile fiche-kpi-tile--accent">
+                <div class="fiche-kpi-tile__label">TD préconisés (non publié)</div>
+                <div class="fiche-kpi-tile__value">{{ apc_ressource.tdPreco }} h</div>
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.tdPreco is defined %}
+                    <div class="fiche-kpi-tile__sub">N-1 : {{ ressourceDiff.changes.tdPreco.old }} h</div>
+                {% endif %}
+            </div>
+
+            <div class="fiche-kpi-tile fiche-kpi-tile--accent">
+                <div class="fiche-kpi-tile__label">TP préconisés (non publié)</div>
+                <div class="fiche-kpi-tile__value">{{ apc_ressource.tpPreco }} h</div>
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.tpPreco is defined %}
+                    <div class="fiche-kpi-tile__sub">N-1 : {{ ressourceDiff.changes.tpPreco.old }} h</div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{# --- Corps en 2 colonnes --- #}
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        {# Descriptif #}
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Descriptif pédagogique</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if apc_ressource.description != null and apc_ressource.description|trim != '' %}
+                    <div class="fiche-prose">
+                        {{ apc_ressource.description|markdown_to_html }}
+                    </div>
+                {% else %}
+                    <p class="text-muted fst-italic mb-0">Aucun descriptif renseigné.</p>
+                {% endif %}
+
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.description is defined %}
+                    <div class="alert alert-warning small mt-3 mb-0">
+                        <strong>Ancienne description (N-1)</strong>
+                        <div class="mt-1 fiche-prose">
+                            {{ ressourceDiff.changes.description.old != null ? ressourceDiff.changes.description.old|markdown_to_html : '—' }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Mots-clés #}
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-tags"></i>
+                    <span>Mots-clés</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% set rawKeywords = apc_ressource.motsCles|default('')|replace({';': ','})|split(',') %}
+                {% set hasKeywords = false %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for kw in rawKeywords %}
+                        {% set trimmed = kw|trim %}
+                        {% if trimmed != '' %}
+                            {% set hasKeywords = true %}
+                            <span class="fiche-tag">{{ trimmed }}</span>
+                        {% endif %}
+                    {% endfor %}
+                    {% if not hasKeywords %}
+                        <span class="text-muted fst-italic">Aucun mot-clé renseigné.</span>
+                    {% endif %}
+                </div>
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.motsCles is defined %}
+                    <p class="small text-muted mt-2 mb-0">N-1 : {{ ressourceDiff.changes.motsCles.old }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Prérequis & SAÉ concernées #}
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <div class="fiche-section-card h-100 mb-0">
+                    <div class="fiche-section-card__header">
+                        <h3 class="fiche-section-card__title">
+                            <i class="bi bi-diagram-2"></i>
+                            <span>Prérequis</span>
+                        </h3>
+                    </div>
+                    <div class="fiche-section-card__body">
+                        {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.linkedChanges is defined %}
+                            {% if ressourceDiff.linkedChanges.prerequis.added|length > 0 or ressourceDiff.linkedChanges.prerequis.removed|length > 0 %}
+                                <div class="mb-2 d-flex flex-wrap gap-1">
+                                    {% for item in ressourceDiff.linkedChanges.prerequis.added %}
+                                        <span class="badge bg-success">+ {{ item }}</span>
+                                    {% endfor %}
+                                    {% for item in ressourceDiff.linkedChanges.prerequis.removed %}
+                                        <span class="badge bg-danger">- {{ item }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        {% for prerequis in apc_ressource.ressourcesPreRequisesFiltrees %}
+                            <a href="{{ path('but_fiche_ressource', {apcRessource: prerequis.id, compare: compareMode|default(false) ? 1 : null}) }}"
+                               class="fiche-item-row">
+                                <span class="badge bg-primary flex-shrink-0">{{ prerequis.codeMatiere }}</span>
+                                <span class="small fw-semibold">{{ prerequis.libelle }}</span>
+                            </a>
+                        {% else %}
+                            <span class="badge bg-light text-muted border">Aucun prérequis</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="fiche-section-card h-100 mb-0">
+                    <div class="fiche-section-card__header">
+                        <h3 class="fiche-section-card__title">
+                            <i class="bi bi-kanban"></i>
+                            <span>SAÉ concernées</span>
+                        </h3>
+                    </div>
+                    <div class="fiche-section-card__body">
+                        {% set hasSae = false %}
+                        {% for sae in saes %}
+                            {% set showSae = false %}
+                            {% if apc_ressource.apcRessourceParcours|length == 0 or (user_data.version != null and apc_ressource.apcRessourceParcours|length == user_data.version.apcParcours|length) %}
+                                {% set showSae = true %}
+                            {% elseif apc_ressource.apcRessourceParcours.get(0).parcours is defined %}
+                                {% if sae.sae.isGoodParcours(apc_ressource.apcRessourceParcours.get(0).parcours) %}
+                                    {% set showSae = true %}
+                                {% endif %}
+                            {% else %}
+                                {% set showSae = true %}
+                            {% endif %}
+
+                            {% if showSae %}
+                                {% set hasSae = true %}
+                                <a href="{{ path('but_fiche_sae', {apcSae: sae.sae.id, compare: compareMode|default(false) ? 1 : null}) }}"
+                                   class="fiche-item-row">
+                                    <span class="badge bg-primary flex-shrink-0">{{ sae.sae.codeMatiere }}</span>
+                                    <span class="small fw-semibold">{{ sae.sae.libelle }}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if not hasSae %}
+                            <span class="badge bg-light text-muted border">Aucune SAÉ associée</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Colonne droite : Compétences & AC #}
+    <div class="col-12 col-lg-4">
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-bullseye"></i>
+                    <span>Compétences ciblées</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.linkedChanges is defined %}
+                    {% if ressourceDiff.linkedChanges.competences.added|length > 0 or ressourceDiff.linkedChanges.competences.removed|length > 0 %}
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            {% for item in ressourceDiff.linkedChanges.competences.added %}
+                                <span class="badge bg-success">+ {{ item }}</span>
+                            {% endfor %}
+                            {% for item in ressourceDiff.linkedChanges.competences.removed %}
+                                <span class="badge bg-danger">- {{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% for competence in apc_ressource.apcRessourceCompetences|filter(competence => competence.competence != null) %}
+                    <div class="fiche-item-row">
+                        <span class="badge badge-{{ competence.competence.couleur }} flex-shrink-0">
+                            {{ competence.competence.nomCourt }}
+                        </span>
+                        <span class="small">{{ competence.competence.libelle }}</span>
+                    </div>
+                {% else %}
+                    <span class="text-muted fst-italic small">Aucune compétence associée.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h3 class="fiche-section-card__title">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Apprentissages critiques</span>
+                </h3>
+            </div>
+            <div class="fiche-section-card__body">
+                {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.linkedChanges is defined %}
+                    {% if ressourceDiff.linkedChanges.acs.added|length > 0 or ressourceDiff.linkedChanges.acs.removed|length > 0 %}
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            {% for item in ressourceDiff.linkedChanges.acs.added %}
+                                <span class="badge bg-success">+ {{ item }}</span>
+                            {% endfor %}
+                            {% for item in ressourceDiff.linkedChanges.acs.removed %}
+                                <span class="badge bg-danger">- {{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% for ac in apc_ressource.apcRessourceApprentissageCritiques|filter(ac => ac.apprentissageCritique != null) %}
+                    <div class="fiche-item-row">
+                        <span class="badge badge-{{ ac.apprentissageCritique.niveau.competence.couleur }} flex-shrink-0">
+                            {{ ac.apprentissageCritique.code }}
+                        </span>
+                        <span class="small">{{ ac.apprentissageCritique.libelle }}</span>
+                    </div>
+                {% else %}
+                    <span class="text-muted fst-italic small">Aucun apprentissage critique associé.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if compareMode|default(false) and ressourceDiff is not null and ressourceDiff.changes.ficheAdaptationLocale is defined %}
+            <div class="fiche-section-card">
+                <div class="fiche-section-card__header">
+                    <h3 class="fiche-section-card__title">
+                        <i class="bi bi-sliders"></i>
+                        <span>Autres champs de fiche</span>
+                    </h3>
+                </div>
+                <div class="fiche-section-card__body small">
+                    <strong>Fiche adaptation locale :</strong>
+                    {{ ressourceDiff.changes.ficheAdaptationLocale.old ? 'Oui' : 'Non' }}
+                    &rarr;
+                    {{ ressourceDiff.changes.ficheAdaptationLocale.new ? 'Oui' : 'Non' }}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
