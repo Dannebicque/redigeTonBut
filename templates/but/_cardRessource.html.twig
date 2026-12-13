@@ -1,4 +1,22 @@
-<div class="col-12 col-md-6 col-xl-4">
+{% set ressourceSearchText = (
+    (ressource.codeMatiere|default('')) ~ ' ' ~
+    (ressource.libelle|default('')) ~ ' ' ~
+    (ressource.libelleCourt|default('')) ~ ' ' ~
+    (ressource.motsCles|default('')) ~ ' ' ~
+    (ressource.apcRessourceCompetences|filter(c => c.competence != null)|map(c => c.competence.nomCourt ~ ' ' ~ c.competence.libelle)|join(' ')) ~ ' ' ~
+    (ressource.apcRessourceParcours|filter(p => p.parcours != null)|map(p => p.parcours.code ~ ' ' ~ p.parcours.libelle)|join(' '))
+)|lower %}
+{% set ressourceTags = [] %}
+{% if ressource.ficheAdaptationLocale %}{% set ressourceTags = ressourceTags|merge(['adaptation']) %}{% endif %}
+{% if ressource.isRessourceIA %}{% set ressourceTags = ressourceTags|merge(['ia']) %}{% endif %}
+{% if ressource.isRessourceTEDS %}{% set ressourceTags = ressourceTags|merge(['teds']) %}{% endif %}
+{% if ressource.isRessourceExpression %}{% set ressourceTags = ressourceTags|merge(['expression']) %}{% endif %}
+{% if ressource.isRessourceLve %}{% set ressourceTags = ressourceTags|merge(['lve']) %}{% endif %}
+{% if ressource.isRessourcePpp %}{% set ressourceTags = ressourceTags|merge(['ppp']) %}{% endif %}
+<div class="col-12 col-md-6 col-xl-4"
+     data-search="{{ ressourceSearchText|e('html_attr') }}"
+     data-tags="{{ ressourceTags|join(' ')|e('html_attr') }}"
+     x-show="(tag === 'all' || ($el.dataset.tags || '').split(' ').includes(tag)) && (search.trim() === '' || ($el.dataset.search || '').includes(search.trim().toLowerCase()))">
     <div class="card h-100 {{ ressource.ficheAdaptationLocale == true ? 'fiche-card--adaptation' : '' }}">
         <div class="card-body d-flex flex-column">
             <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">

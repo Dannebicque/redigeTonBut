@@ -48,210 +48,270 @@
         </div>
     {% endif %}
 
-    <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
-        {% for semestre in semestres %}
-            <li class="nav-item" role="presentation">
-                <a class="nav-link {% if (selectSemestre == null and loop.first) or (selectSemestre != null and selectSemestre == semestre.id) %}active{% endif %} changeSemestreSae"
-                   data-bs-toggle="tab"
-                   data-semestre="{{ semestre.id }}"
-                   href="#semestre_{{ semestre.id }}"
-                   role="tab"
-                   aria-selected="{{ ((selectSemestre == null and loop.first) or (selectSemestre != null and selectSemestre == semestre.id)) ? 'true' : 'false' }}">
-                    {{ semestre.libelle }}
-                </a>
-            </li>
-        {% endfor %}
-        {% for semestre in semestres %}
-            <li class="nav-item" role="presentation">
-                <a class="nav-link changeSemestreSae"
-                   data-bs-toggle="tab"
-                   data-semestre="{{ semestre.id }}"
-                   href="#semestre_{{ semestre.id }}_tableau"
-                   role="tab"
-                   aria-selected="false">
-                    <i class="bi bi-table me-1"></i>{{ semestre.libelle }} (tableau)
-                </a>
-            </li>
-        {% endfor %}
-    </ul>
-
-    <div class="tab-content pt-3">
-        {% for semestre in semestres %}
-            {% set saesSemestre = saes[semestre.ordreLmd]|default([]) %}
-
-            <div class="tab-pane {% if (selectSemestre == null and loop.first) or (selectSemestre != null and selectSemestre == semestre.id) %}active{% endif %}"
-                 id="semestre_{{ semestre.id }}"
-                 role="tabpanel">
-
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-primary rounded-pill">{{ saesSemestre|length }} SAÉ</span>
-                        <span class="text-muted small">{{ semestre.libelle }}</span>
-                    </div>
-
-                    <div>
-                        {% if is_granted('ROLE_GT') or (is_granted('ROLE_EDITEUR') and user_data.version != null and user_data.version.verouilleCroise == false) %}
-                            {% if user_data.departement != null and user_data.departement.typeStructure == 'type3' and parcours != null %}
-                                <a href="{{ path('formation_apc_sae_new', {semestre: semestre.id, parcours: parcours.id}) }}"
-                                   class="btn btn-outline-primary btn-sm btn-icon btn-icon-start"
-                                   id="boutonAddSae">
-                                    <i class="bi bi-plus-circle"></i>
-                                    <span>Ajouter une SAÉ</span>
-                                </a>
-                            {% else %}
-                                <a href="{{ path('formation_apc_sae_new', {semestre: semestre.id}) }}"
-                                   class="btn btn-outline-primary btn-sm btn-icon btn-icon-start"
-                                   id="boutonAddSae">
-                                    <i class="bi bi-plus-circle"></i>
-                                    <span>Ajouter une SAÉ</span>
-                                </a>
-                            {% endif %}
-                        {% endif %}
-                    </div>
+    <div x-data="{ search: '', tag: 'all' }">
+        <div class="orebut-filter-bar d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
+            <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 460px;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                    <input type="search"
+                           class="form-control"
+                           placeholder="Rechercher par code, libellé, compétence, parcours..."
+                           x-model="search"
+                           aria-label="Filtrer les SAÉ">
                 </div>
-
-                {% if saesSemestre|length > 0 %}
-                    <div class="row g-4 mb-4">
-                        {% for sae in saesSemestre %}
-                            {% set codeKey = (sae.codeMatiere|trim)|upper %}
-                            {% set saeDiff = diffBySemestre[semestre.ordreLmd][codeKey]|default(null) %}
-                            {{ include('but/_cardSae.html.twig') }}
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="alert alert-light border text-muted mb-4">
-                        Aucune SAÉ enregistrée pour le semestre {{ semestre.libelle }}.
-                    </div>
-                {% endif %}
-
-                {% if compareMode|default(false) and removedBySemestre[semestre.ordreLmd]|default([])|length > 0 %}
-                    <div class="card border-danger mb-4">
-                        <div class="card-header bg-danger text-white d-flex align-items-center gap-2">
-                            <i class="bi bi-trash"></i>
-                            <span>SAÉ supprimées depuis la version précédente</span>
-                        </div>
-                        <div class="card-body">
-                            <ul class="mb-0">
-                                {% for code, removed in removedBySemestre[semestre.ordreLmd] %}
-                                    <li><strong>{{ removed.codeMatiere }}</strong> &mdash; {{ removed.libelle }}</li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
-                {% endif %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary flex-shrink-0"
+                        x-show="search.trim() !== '' || tag !== 'all'"
+                        @click="search = ''; tag = 'all'"
+                        title="Réinitialiser les filtres">
+                    <i class="bi bi-x-lg"></i>
+                </button>
             </div>
+            <div class="d-flex flex-wrap gap-1" role="group" aria-label="Filtrer les SAÉ par étiquette">
+                <button type="button"
+                        class="btn btn-sm"
+                        :class="tag === 'all' ? 'btn-primary' : 'btn-outline-primary'"
+                        @click="tag = 'all'">
+                    Toutes
+                </button>
+                <button type="button"
+                        class="btn btn-sm"
+                        :class="tag === 'adaptation' ? 'btn-warning' : 'btn-outline-warning'"
+                        @click="tag = tag === 'adaptation' ? 'all' : 'adaptation'">
+                    Adaptation locale
+                </button>
+                <button type="button"
+                        class="btn btn-sm"
+                        :class="tag === 'portfolio' ? 'btn-info text-white' : 'btn-outline-info'"
+                        @click="tag = tag === 'portfolio' ? 'all' : 'portfolio'">
+                    Portfolio
+                </button>
+                <button type="button"
+                        class="btn btn-sm"
+                        :class="tag === 'stage' ? 'btn-success' : 'btn-outline-success'"
+                        @click="tag = tag === 'stage' ? 'all' : 'stage'">
+                    Stage
+                </button>
+            </div>
+        </div>
 
-            <div class="tab-pane" id="semestre_{{ semestre.id }}_tableau" role="tabpanel">
-                {% if user_data.version != null %}
-                    <div class="orebut-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                        <span class="small fw-semibold text-muted">
-                            <i class="bi bi-download me-1"></i>Exports du référentiel :
-                        </span>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ path('export_referentiel_format_excel', {version: user_data.version.id}) }}"
-                               class="btn btn-success btn-sm">
-                                <i class="bi bi-file-earmark-excel me-1"></i>Référentiel formation (Excel)
-                            </a>
-                            <a href="{{ path('export_referentiel_format_word', {version: user_data.version.id}) }}"
-                               class="btn btn-primary btn-sm">
-                                <i class="bi bi-file-earmark-word me-1"></i>Fiches Ressources/SAÉ (Word)
-                            </a>
-                            <a href="{{ path('export_referentiel_synthese_format_excel', {version: user_data.version.id}) }}"
-                               class="btn btn-outline-success btn-sm">
-                                <i class="bi bi-table me-1"></i>Synthèse VH (Excel)
-                            </a>
-                            <a href="{{ path('export_tableau_croise_et_volume_horaire', {version: user_data.version.id}) }}"
-                               class="btn btn-outline-warning btn-sm">
-                                <i class="bi bi-grid-3x3 me-1"></i>Tableau croisé + VH
-                            </a>
+        <ul class="nav nav-tabs nav-tabs-title nav-tabs-line-title responsive-tabs" id="lineTitleTabsContainer" role="tablist">
+            {% for semestre in semestres %}
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if (selectSemestre == null and loop.first) or (selectSemestre != null and selectSemestre == semestre.id) %}active{% endif %} changeSemestreSae"
+                       data-bs-toggle="tab"
+                       data-semestre="{{ semestre.id }}"
+                       href="#semestre_{{ semestre.id }}"
+                       role="tab"
+                       aria-selected="{{ ((selectSemestre == null and loop.first) or (selectSemestre != null and selectSemestre == semestre.id)) ? 'true' : 'false' }}">
+                        {{ semestre.libelle }}
+                    </a>
+                </li>
+            {% endfor %}
+            {% for semestre in semestres %}
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link changeSemestreSae"
+                       data-bs-toggle="tab"
+                       data-semestre="{{ semestre.id }}"
+                       href="#semestre_{{ semestre.id }}_tableau"
+                       role="tab"
+                       aria-selected="false">
+                        <i class="bi bi-table me-1"></i>{{ semestre.libelle }} (tableau)
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="tab-content pt-3">
+            {% for semestre in semestres %}
+                {% set saesSemestre = saes[semestre.ordreLmd]|default([]) %}
+
+                <div class="tab-pane {% if (selectSemestre == null and loop.first) or (selectSemestre != null and selectSemestre == semestre.id) %}active{% endif %}"
+                     id="semestre_{{ semestre.id }}"
+                     role="tabpanel">
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary rounded-pill">{{ saesSemestre|length }} SAÉ</span>
+                            <span class="text-muted small">{{ semestre.libelle }}</span>
+                        </div>
+
+                        <div>
+                            {% if is_granted('ROLE_GT') or (is_granted('ROLE_EDITEUR') and user_data.version != null and user_data.version.verouilleCroise == false) %}
+                                {% if user_data.departement != null and user_data.departement.typeStructure == 'type3' and parcours != null %}
+                                    <a href="{{ path('formation_apc_sae_new', {semestre: semestre.id, parcours: parcours.id}) }}"
+                                       class="btn btn-outline-primary btn-sm btn-icon btn-icon-start"
+                                       id="boutonAddSae">
+                                        <i class="bi bi-plus-circle"></i>
+                                        <span>Ajouter une SAÉ</span>
+                                    </a>
+                                {% else %}
+                                    <a href="{{ path('formation_apc_sae_new', {semestre: semestre.id}) }}"
+                                       class="btn btn-outline-primary btn-sm btn-icon btn-icon-start"
+                                       id="boutonAddSae">
+                                        <i class="bi bi-plus-circle"></i>
+                                        <span>Ajouter une SAÉ</span>
+                                    </a>
+                                {% endif %}
+                            {% endif %}
                         </div>
                     </div>
-                {% endif %}
 
-                <div class="fiche-section-card">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                            <tr>
-                                <th rowspan="2">Code</th>
-                                <th rowspan="2">Libellé</th>
-                                {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
-                                    <th colspan="3" class="text-center">Préconisation ACD</th>
-                                {% endif %}
-                            </tr>
-                            <tr>
-                                {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
-                                    <th class="table-warning text-center">Heures totales (hors ptut)</th>
-                                    <th class="table-warning text-center">Dont TP</th>
-                                    <th class="table-warning text-center">Ptut</th>
-                                {% endif %}
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {% for sae in saesSemestre|filter(sae => sae.ficheAdaptationLocale == false) %}
+                    {% if saesSemestre|length > 0 %}
+                        <div class="row g-4 mb-4">
+                            {% for sae in saesSemestre %}
                                 {% set codeKey = (sae.codeMatiere|trim)|upper %}
                                 {% set saeDiff = diffBySemestre[semestre.ordreLmd][codeKey]|default(null) %}
+                                {{ include('but/_cardSae.html.twig') }}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-light border text-muted mb-4">
+                            Aucune SAÉ enregistrée pour le semestre {{ semestre.libelle }}.
+                        </div>
+                    {% endif %}
+
+                    {% if compareMode|default(false) and removedBySemestre[semestre.ordreLmd]|default([])|length > 0 %}
+                        <div class="card border-danger mb-4">
+                            <div class="card-header bg-danger text-white d-flex align-items-center gap-2">
+                                <i class="bi bi-trash"></i>
+                                <span>SAÉ supprimées depuis la version précédente</span>
+                            </div>
+                            <div class="card-body">
+                                <ul class="mb-0">
+                                    {% for code, removed in removedBySemestre[semestre.ordreLmd] %}
+                                        <li><strong>{{ removed.codeMatiere }}</strong> &mdash; {{ removed.libelle }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="tab-pane" id="semestre_{{ semestre.id }}_tableau" role="tabpanel">
+                    {% if user_data.version != null %}
+                        <div class="orebut-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <span class="small fw-semibold text-muted">
+                                <i class="bi bi-download me-1"></i>Exports du référentiel :
+                            </span>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ path('export_referentiel_format_excel', {version: user_data.version.id}) }}"
+                                   class="btn btn-success btn-sm">
+                                    <i class="bi bi-file-earmark-excel me-1"></i>Référentiel formation (Excel)
+                                </a>
+                                <a href="{{ path('export_referentiel_format_word', {version: user_data.version.id}) }}"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-file-earmark-word me-1"></i>Fiches Ressources/SAÉ (Word)
+                                </a>
+                                <a href="{{ path('export_referentiel_synthese_format_excel', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-table me-1"></i>Synthèse VH (Excel)
+                                </a>
+                                <a href="{{ path('export_tableau_croise_et_volume_horaire', {version: user_data.version.id}) }}"
+                                   class="btn btn-outline-warning btn-sm">
+                                    <i class="bi bi-grid-3x3 me-1"></i>Tableau croisé + VH
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="fiche-section-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
                                 <tr>
-                                    <td style="width:20%">
-                                        <a href="{{ path('but_fiche_sae',
-                                            {apcSae: sae.id, parcours: parcours != null ? parcours.id : null, compare: compareMode|default(false) ? 1 : null}) }}"
-                                           target="_blank"
-                                           class="fw-bold text-decoration-none">
-                                            {{ sae.codeMatiere }}
-                                        </a>
-                                        {% if compareMode|default(false) and saeDiff is not null %}
-                                            {% if saeDiff.status == 'added' %}
-                                                <span class="badge bg-success ms-1">Ajoutée</span>
-                                            {% elseif saeDiff.status == 'changed' %}
-                                                <span class="badge bg-warning text-dark ms-1">Modifiée</span>
-                                            {% endif %}
-                                        {% endif %}
-                                    </td>
-                                    <td style="width:50%">
-                                        <a href="{{ path('but_fiche_sae',
-                                            {apcSae: sae.id, parcours: parcours != null ? parcours.id : null, compare: compareMode|default(false) ? 1 : null}) }}"
-                                           target="_blank"
-                                           class="text-decoration-none">
-                                            {{ sae.libelle }}
-                                        </a>
-                                        {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.libelle is defined %}
-                                            <br><small class="text-muted">N-1 : {{ saeDiff.changes.libelle.old }}</small>
-                                        {% endif %}
-                                    </td>
+                                    <th rowspan="2">Code</th>
+                                    <th rowspan="2">Libellé</th>
                                     {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
-                                        <td class="table-warning text-center" style="width:10%">
-                                            {{ sae.heuresTotales }}
-                                            {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.heuresTotales is defined %}
-                                                <br><small class="text-muted">({{ saeDiff.changes.heuresTotales.old }})</small>
-                                            {% endif %}
-                                        </td>
-                                        <td class="table-warning text-center" style="width:10%">
-                                            {{ sae.tpPpn }}
-                                            {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.tpPpn is defined %}
-                                                <br><small class="text-muted">({{ saeDiff.changes.tpPpn.old }})</small>
-                                            {% endif %}
-                                        </td>
-                                        <td class="table-warning text-center" style="width:10%">
-                                            {{ sae.projetPpn }}
-                                            {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.projetPpn is defined %}
-                                                <br><small class="text-muted">({{ saeDiff.changes.projetPpn.old }})</small>
-                                            {% endif %}
-                                        </td>
+                                        <th colspan="3" class="text-center">Préconisation ACD</th>
                                     {% endif %}
                                 </tr>
-                            {% else %}
                                 <tr>
-                                    <td colspan="{{ (not is_granted('ROLE_GT') and not is_granted('ROLE_IUT')) ? 5 : 2 }}" class="text-center text-muted py-4">
-                                        Aucune SAÉ officielle pour ce semestre.
-                                    </td>
+                                    {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
+                                        <th class="table-warning text-center">Heures totales (hors ptut)</th>
+                                        <th class="table-warning text-center">Dont TP</th>
+                                        <th class="table-warning text-center">Ptut</th>
+                                    {% endif %}
                                 </tr>
-                            {% endfor %}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                {% for sae in saesSemestre|filter(sae => sae.ficheAdaptationLocale == false) %}
+                                    {% set codeKey = (sae.codeMatiere|trim)|upper %}
+                                    {% set saeDiff = diffBySemestre[semestre.ordreLmd][codeKey]|default(null) %}
+                                    {% set rowSearchText = (
+                                        (sae.codeMatiere|default('')) ~ ' ' ~
+                                        (sae.libelle|default('')) ~ ' ' ~
+                                        (sae.libelleCourt|default('')) ~ ' ' ~
+                                        (sae.apcSaeCompetences|filter(c => c.competence != null)|map(c => c.competence.nomCourt ~ ' ' ~ c.competence.libelle)|join(' ')) ~ ' ' ~
+                                        (sae.apcSaeParcours|filter(p => p.parcours != null)|map(p => p.parcours.code ~ ' ' ~ p.parcours.libelle)|join(' '))
+                                    )|lower %}
+                                    {% set rowTags = [] %}
+                                    {% if sae.portfolio %}{% set rowTags = rowTags|merge(['portfolio']) %}{% endif %}
+                                    {% if sae.stage %}{% set rowTags = rowTags|merge(['stage']) %}{% endif %}
+                                    <tr data-search="{{ rowSearchText|e('html_attr') }}"
+                                        data-tags="{{ rowTags|join(' ')|e('html_attr') }}"
+                                        x-show="(tag === 'all' || ($el.dataset.tags || '').split(' ').includes(tag)) && (search.trim() === '' || ($el.dataset.search || '').includes(search.trim().toLowerCase()))">
+                                        <td style="width:20%">
+                                            <a href="{{ path('but_fiche_sae',
+                                                {apcSae: sae.id, parcours: parcours != null ? parcours.id : null, compare: compareMode|default(false) ? 1 : null}) }}"
+                                               target="_blank"
+                                               class="fw-bold text-decoration-none">
+                                                {{ sae.codeMatiere }}
+                                            </a>
+                                            {% if compareMode|default(false) and saeDiff is not null %}
+                                                {% if saeDiff.status == 'added' %}
+                                                    <span class="badge bg-success ms-1">Ajoutée</span>
+                                                {% elseif saeDiff.status == 'changed' %}
+                                                    <span class="badge bg-warning text-dark ms-1">Modifiée</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        </td>
+                                        <td style="width:50%">
+                                            <a href="{{ path('but_fiche_sae',
+                                                {apcSae: sae.id, parcours: parcours != null ? parcours.id : null, compare: compareMode|default(false) ? 1 : null}) }}"
+                                               target="_blank"
+                                               class="text-decoration-none">
+                                                {{ sae.libelle }}
+                                            </a>
+                                            {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.libelle is defined %}
+                                                <br><small class="text-muted">N-1 : {{ saeDiff.changes.libelle.old }}</small>
+                                            {% endif %}
+                                        </td>
+                                        {% if not is_granted('ROLE_GT') and not is_granted('ROLE_IUT') %}
+                                            <td class="table-warning text-center" style="width:10%">
+                                                {{ sae.heuresTotales }}
+                                                {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.heuresTotales is defined %}
+                                                    <br><small class="text-muted">({{ saeDiff.changes.heuresTotales.old }})</small>
+                                                {% endif %}
+                                            </td>
+                                            <td class="table-warning text-center" style="width:10%">
+                                                {{ sae.tpPpn }}
+                                                {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.tpPpn is defined %}
+                                                    <br><small class="text-muted">({{ saeDiff.changes.tpPpn.old }})</small>
+                                                {% endif %}
+                                            </td>
+                                            <td class="table-warning text-center" style="width:10%">
+                                                {{ sae.projetPpn }}
+                                                {% if compareMode|default(false) and saeDiff is not null and saeDiff.changes.projetPpn is defined %}
+                                                    <br><small class="text-muted">({{ saeDiff.changes.projetPpn.old }})</small>
+                                                {% endif %}
+                                            </td>
+                                        {% endif %}
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ (not is_granted('ROLE_GT') and not is_granted('ROLE_IUT')) ? 5 : 2 }}" class="text-center text-muted py-4">
+                                            Aucune SAÉ officielle pour ce semestre.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
     </div>
 {% endblock %}
 

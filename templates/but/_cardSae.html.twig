@@ -1,4 +1,18 @@
-<div class="col-12 col-md-6 col-xl-4">
+{% set saeSearchText = (
+    (sae.codeMatiere|default('')) ~ ' ' ~
+    (sae.libelle|default('')) ~ ' ' ~
+    (sae.libelleCourt|default('')) ~ ' ' ~
+    (sae.apcSaeCompetences|filter(c => c.competence != null)|map(c => c.competence.nomCourt ~ ' ' ~ c.competence.libelle)|join(' ')) ~ ' ' ~
+    (sae.apcSaeParcours|filter(p => p.parcours != null)|map(p => p.parcours.code ~ ' ' ~ p.parcours.libelle)|join(' '))
+)|lower %}
+{% set saeTags = [] %}
+{% if sae.ficheAdaptationLocale %}{% set saeTags = saeTags|merge(['adaptation']) %}{% endif %}
+{% if sae.portfolio %}{% set saeTags = saeTags|merge(['portfolio']) %}{% endif %}
+{% if sae.stage %}{% set saeTags = saeTags|merge(['stage']) %}{% endif %}
+<div class="col-12 col-md-6 col-xl-4"
+     data-search="{{ saeSearchText|e('html_attr') }}"
+     data-tags="{{ saeTags|join(' ')|e('html_attr') }}"
+     x-show="(tag === 'all' || ($el.dataset.tags || '').split(' ').includes(tag)) && (search.trim() === '' || ($el.dataset.search || '').includes(search.trim().toLowerCase()))">
     <div class="card h-100 {{ sae.ficheAdaptationLocale == true ? 'fiche-card--adaptation' : '' }}">
         <div class="card-body d-flex flex-column">
             {% set pdfStatusData = pdfStatusBySae[sae.id]|default({'status': 'absent', 'errorMessage': null, 'lastGeneratedAt': null}) %}

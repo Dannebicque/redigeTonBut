@@ -3,128 +3,277 @@
 {% block header %}Exports pour la spécialité{% endblock %}
 
 {% block content %}
+    {% if user_data.departement == null or user_data.version == null %}
+        <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3">
+            <div>
+                <strong>Aucune version de spécialité sélectionnée.</strong>
+                Sélectionnez une spécialité disposant d'une version PN {{ user_data.versionPn }} pour accéder aux exports.
+            </div>
+            <a href="{{ path('homepage') }}" class="btn btn-sm btn-warning">Retour à l'accueil</a>
+        </div>
+    {% else %}
+        <section class="orebut-hero">
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                <div>
+                    <div class="orebut-hero__eyebrow">
+                        <i class="bi bi-cloud-download"></i>
+                        <span>ORéBUT &bull; Exports {{ user_data.departement.sigle }} &bull; PN {{ user_data.versionPn }}</span>
+                    </div>
+                    <h2 class="orebut-hero__title">Centre d'exports de la spécialité</h2>
+                    <p class="orebut-hero__subtitle">
+                        Téléchargez les référentiels complets (PDF, Excel, Word) ou les documents ciblés par année et par parcours.
+                    </p>
+                </div>
+            </div>
+        </section>
 
-    <a href="{{ path('export_referentiel_competences', {version:user_data.version.id}) }}" target="_blank">
-        Export PDF du référentiel de compétences au format PDF
-    </a><br><br>
-    <a href="{{ path('export_referentiel_format_excel', {version:user_data.version.id}) }}">
-        Export Excel du référentiel de formation
-    </a> | <a href="{{ path('export_referentiel_format_word', {version:user_data.version.id}) }}">
-    Export complet de toutes les fiches ressources/SAE au format word
-</a> | <a href="{{ path('export_referentiel_format_word_al', {version:user_data.version.id}) }}">
-    Export de toutes les fiches ressources/SAE au format word pour l'adaptation locale
-</a><br><br>
-    <a href="{{ path('export_pdf') }}" target="_blank">
-        Export complet du référentiel de formation au format PDF
-    </a><br><br>
-    <a href="{{ path('export_referentiel_synthese_format_excel', {version:user_data.version.id}) }}">
-        Synthèse des ressources et SAE / parcours / semestre (avec volumes horaires)
-    </a> &nbsp;&nbsp;<a href="{{ path('export_referentiel_synthese_format_excel_acd', {version:user_data.version
-.id}) }}">
-    VERSION ACD : Synthèse des ressources et SAE / parcours / semestre (avec volumes horaires)
-</a><br><br>
-    <a href="{{ path('export_tableau_croise_et_volume_horaire', {version:user_data.version.id}) }}">
-        Export du tableau croisé cumulé avec le tableau des volumes horaires / semestre
-    </a><br><br>
+        <section class="scroll-section mb-5" id="exports-globaux">
+            <div class="orebut-section-header">
+                <h2 class="orebut-section-header__title">
+                    <i class="bi bi-archive text-primary"></i>
+                    <span>Exports globaux de la spécialité</span>
+                </h2>
+                <span class="orebut-section-header__badge">PN {{ user_data.versionPn }}</span>
+            </div>
 
-    {% for annee in user_data.annees %}
-        <section class="scroll-section" id="buttonTags">
-        <h2 class="small-title">LP-BUT {{ annee.ordre }}</h2>
-        {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
-                {% for parcours in user_data.version.apcParcours %}
-                    <div class="col">
-                        <div class="card h-100 border-{{ parcours.couleur }}">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ parcours.libelle }}</h5>
-                                <div class="card-text">
-                                <ul>
-                                    <li>
-                                        <a href="{{ path('export_ressources_annee', {annee: annee.id, parcours: parcours.id, _format:'docx'}) }}">
-                                            <span class="label">Exporter les Ressources de l'année en Word</span>
-                                        </a>
-                                    </li>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                <div class="col">
+                    <div class="card h-100 orebut-export-card">
+                        <div class="card-body d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <span class="badge bg-danger">PDF</span>
+                                <i class="bi bi-file-earmark-pdf fs-5 text-danger"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Documents complets PDF</h3>
+                            <p class="text-muted small mb-2">Versions imprimables du référentiel de compétences et du référentiel complet.</p>
+                            <div class="mt-auto d-flex flex-column gap-1">
+                                <a href="{{ path('export_referentiel_competences', {version: user_data.version.id}) }}"
+                                   target="_blank"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-diagram-3 parcours-link-row__icon"></i>
+                                        <span>Référentiel de compétences (PDF)</span>
+                                    </span>
+                                    <i class="bi bi-box-arrow-up-right parcours-link-row__chevron"></i>
+                                </a>
+                                <a href="{{ path('export_pdf') }}"
+                                   target="_blank"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-file-earmark-pdf parcours-link-row__icon"></i>
+                                        <span>Référentiel de formation complet (PDF)</span>
+                                    </span>
+                                    <i class="bi bi-box-arrow-up-right parcours-link-row__chevron"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                                    <li>
-                                        <a href="{{ path('export_saes_annee', {annee: annee.id, parcours: parcours.id, _format:'docx'}) }}">
-                                            <span class="label">Exporter les SAÉ de l'année en Word</span>
-                                        </a>
-                                    </li>
+                <div class="col">
+                    <div class="card h-100 orebut-export-card">
+                        <div class="card-body d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <span class="badge bg-primary">Word</span>
+                                <i class="bi bi-file-earmark-word fs-5 text-primary"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Fiches Ressources &amp; SAÉ</h3>
+                            <p class="text-muted small mb-2">Exports modifiables au format `.docx` pour l'édition du référentiel national ou local.</p>
+                            <div class="mt-auto d-flex flex-column gap-1">
+                                <a href="{{ path('export_referentiel_format_word', {version: user_data.version.id}) }}"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                        <span>Toutes les fiches Ressources / SAÉ (Word)</span>
+                                    </span>
+                                    <i class="bi bi-download parcours-link-row__chevron"></i>
+                                </a>
+                                <a href="{{ path('export_referentiel_format_word_al', {version: user_data.version.id}) }}"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-geo-alt parcours-link-row__icon"></i>
+                                        <span>Fiches pour l'adaptation locale (Word)</span>
+                                    </span>
+                                    <i class="bi bi-download parcours-link-row__chevron"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                                    <li>
-                                        <a href="{{ path('export_tableau_croise_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                            <span class="label">Tableau croisé par semestre</span>
+                <div class="col">
+                    <div class="card h-100 orebut-export-card">
+                        <div class="card-body d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <span class="badge bg-success">Excel</span>
+                                <i class="bi bi-file-earmark-excel fs-5 text-success"></i>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">Synthèses &amp; Volumes horaires</h3>
+                            <p class="text-muted small mb-2">Tableurs consolidés du référentiel, des heures et des tableaux croisés.</p>
+                            <div class="mt-auto d-flex flex-column gap-1">
+                                <a href="{{ path('export_referentiel_format_excel', {version: user_data.version.id}) }}"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-table parcours-link-row__icon"></i>
+                                        <span>Référentiel de formation (Excel)</span>
+                                    </span>
+                                    <i class="bi bi-download parcours-link-row__chevron"></i>
+                                </a>
+                                <a href="{{ path('export_referentiel_synthese_format_excel', {version: user_data.version.id}) }}"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-clock-history parcours-link-row__icon"></i>
+                                        <span>Synthèse / parcours / semestre + VH</span>
+                                    </span>
+                                    <i class="bi bi-download parcours-link-row__chevron"></i>
+                                </a>
+                                <a href="{{ path('export_referentiel_synthese_format_excel_acd', {version: user_data.version.id}) }}"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-sliders parcours-link-row__icon"></i>
+                                        <span>Version ACD : Synthèse + VH</span>
+                                    </span>
+                                    <i class="bi bi-download parcours-link-row__chevron"></i>
+                                </a>
+                                <a href="{{ path('export_tableau_croise_et_volume_horaire', {version: user_data.version.id}) }}"
+                                   class="parcours-link-row border">
+                                    <span class="parcours-link-row__left">
+                                        <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                        <span>Tableau croisé cumulé + VH / semestre</span>
+                                    </span>
+                                    <i class="bi bi-download parcours-link-row__chevron"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% for annee in user_data.annees %}
+            <section class="scroll-section mb-5" id="export-annee-{{ annee.ordre }}">
+                <div class="orebut-section-header">
+                    <h2 class="orebut-section-header__title">
+                        <i class="bi bi-mortarboard text-primary"></i>
+                        <span>LP-BUT {{ annee.ordre }}</span>
+                    </h2>
+                    <span class="orebut-section-header__badge">
+                        Semestres S{{ annee.ordre * 2 - 1 }} &amp; S{{ annee.ordre * 2 }}
+                    </span>
+                </div>
+
+                {% if user_data.departement.typeStructure == 'type3' or annee.ordre >= 2 %}
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                        {% for parcours in user_data.version.apcParcours %}
+                            <div class="col">
+                                <div class="card h-100 parcours-action-card parcours-accent-{{ parcours.couleur }}">
+                                    <div class="parcours-action-card__header">
+                                        <div>
+                                            <span class="badge badge-parcours-{{ parcours.couleur }} mb-1">{{ parcours.code }}</span>
+                                            <h3 class="h6 fw-bold mb-0">{{ parcours.libelle }}</h3>
+                                        </div>
+                                    </div>
+                                    <div class="parcours-action-card__links">
+                                        <a href="{{ path('export_ressources_annee', {annee: annee.id, parcours: parcours.id, _format:'docx'}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                                <span>Ressources de l'année (Word)</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
                                         </a>
-                                    </li>
-                                    <li>
-                                        <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                            <span class="label">Volumes horaires par semestre</span>
+                                        <a href="{{ path('export_saes_annee', {annee: annee.id, parcours: parcours.id, _format:'docx'}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                                <span>SAÉ de l'année (Word)</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
                                         </a>
-                                    </li>
-                                    <li>
-                                        <a href="{{ path('export_tableau_preconisations_annee', {annee: annee.id, parcours: parcours.id}) }}">
-                                                            <span class="label">
-                                                                Préconisations par semestre
-                                                            </span>
+                                        <a href="{{ path('export_tableau_croise_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                                <span>Tableau croisé par semestre</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
                                         </a>
-                                    </li>
-                                </ul>
+                                        <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-clock-history parcours-link-row__icon"></i>
+                                                <span>Volumes horaires par semestre</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
+                                        </a>
+                                        <a href="{{ path('export_tableau_preconisations_annee', {annee: annee.id, parcours: parcours.id}) }}" class="parcours-link-row">
+                                            <span class="parcours-link-row__left">
+                                                <i class="bi bi-sliders parcours-link-row__icon"></i>
+                                                <span>Préconisations par semestre</span>
+                                            </span>
+                                            <i class="bi bi-download parcours-link-row__chevron"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="card parcours-action-card border-top border-4 border-primary">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <span class="badge bg-success mb-1">Tronc commun</span>
+                                <h3 class="h6 fw-bold mb-0">Tous les parcours &mdash; Année {{ annee.ordre }}</h3>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6 col-lg-4">
+                                    <a href="{{ path('export_ressources_annee', {annee: annee.id, _format:'docx'}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                            <span>Ressources de l'année (Word)</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-4">
+                                    <a href="{{ path('export_saes_annee', {annee: annee.id, _format:'docx'}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-file-earmark-word parcours-link-row__icon"></i>
+                                            <span>SAÉ de l'année (Word)</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-4">
+                                    <a href="{{ path('export_tableau_croise_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-grid-3x3 parcours-link-row__icon"></i>
+                                            <span>Tableau croisé par semestre</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-4">
+                                    <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-clock-history parcours-link-row__icon"></i>
+                                            <span>Volumes horaires par semestre</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm-6 col-lg-4">
+                                    <a href="{{ path('export_tableau_preconisations_annee', {annee: annee.id}) }}" class="parcours-link-row border">
+                                        <span class="parcours-link-row__left">
+                                            <i class="bi bi-sliders parcours-link-row__icon"></i>
+                                            <span>Préconisations par semestre</span>
+                                        </span>
+                                        <i class="bi bi-download parcours-link-row__chevron"></i>
+                                    </a>
                                 </div>
                             </div>
                         </div>
                     </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="card mb-5 border-primary">
-                <div class="card-body">
-                    <ul>
-                        {#                        <li> #}
-                        {#                            <a href="{{ path('export_ressources_annee', {annee: annee.id, _format:'pdf'}) }}"> #}
-                        {#                                <span class="label">Exporter les Ressources de l'année en PDF</span> #}
-                        {#                            </a> #}
-                        {#                        </li> #}
-                        <li>
-                            <a href="{{ path('export_ressources_annee', {annee: annee.id, _format:'docx'}) }}">
-                                <span class="label">Exporter les Ressources de l'année en Word</span>
-                            </a>
-                        </li>
-                        {#                        <li> #}
-                        {#                            <a href="{{ path('export_saes_annee', {annee: annee.id, _format:'pdf'}) }}"> #}
-                        {#                                <span class="label">Exporter les SAÉ de l'année en PDF</span> #}
-                        {#                            </a> #}
-                        {#                        </li> #}
-                        <li>
-                            <a href="{{ path('export_saes_annee', {annee: annee.id, _format:'docx'}) }}">
-                                <span class="label">Exporter les SAÉ de l'année en Word</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="{{ path('export_tableau_croise_annee', {annee: annee.id}) }}">
-                                <span class="label">Tableau croisé par semestre</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ path('export_tableau_horaire_annee', {annee: annee.id}) }}">
-                                <span class="label">Volumes horaires par semestre</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ path('export_tableau_preconisations_annee', {annee: annee.id}) }}">
-                                                            <span class="label">
-                                                                Préconisations par semestre
-                                                            </span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+                {% endif %}
             </section>
-        {% endif %}
-    {% endfor %}
+        {% endfor %}
+    {% endif %}
 {% endblock %}
 
-{% block bouton_header %}
-
-{% endblock %}
+{% block bouton_header %}{% endblock %}

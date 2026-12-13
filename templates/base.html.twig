@@ -188,7 +188,7 @@
                             <span class="label">Compétences et parcours</span>
                         </a>
                         <ul id="formation">
-                            {% if user_data.departement != null %}
+                            {% if user_data.departement != null and user_data.version != null %}
                                 <li>
                                     <a href="{{ path('administration_apc_referentiel_index', {version: user_data.version.id}) }}">
                                         <span class="label">Référentiel de compétences</span>
@@ -297,7 +297,7 @@
                     {% endif %}
 
                     <!-- 4. Tableaux et analyses -->
-                    {% if user_data.departement != null %}
+                    {% if user_data.departement != null and user_data.version != null %}
                         <li>
                             <a href="#tableaux" data-href="tableaux">
                                 <i class="bi bi-table icon"></i>

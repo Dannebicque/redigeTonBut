@@ -65,17 +65,23 @@ ready(() => {
   })
 
   function updateBoutonRessource(e) {
-    const sem = e.target.dataset.semestre;
-    document.getElementById('boutonAddRessource').setAttribute('href', Routing.generate('formation_apc_ressource_new', {semestre: sem}));
+    const sem = e.currentTarget.dataset.semestre;
+    const btn = document.getElementById('boutonAddRessource');
+    if (btn && sem) {
+      btn.setAttribute('href', Routing.generate('formation_apc_ressource_new', {semestre: sem}));
+    }
   }
-    document.querySelectorAll('.changeSemestreSae').forEach((elem) => {
+  document.querySelectorAll('.changeSemestreSae').forEach((elem) => {
     elem.addEventListener('click', updateBoutonSae)
   })
 
   function updateBoutonSae(e)
   {
-    const sem = e.target.dataset.semestre;
-    document.getElementById('boutonAddSae').setAttribute('href', Routing.generate('formation_apc_sae_new', {semestre:sem}));
+    const sem = e.currentTarget.dataset.semestre;
+    const btn = document.getElementById('boutonAddSae');
+    if (btn && sem) {
+      btn.setAttribute('href', Routing.generate('formation_apc_sae_new', {semestre: sem}));
+    }
   }
 
 });
