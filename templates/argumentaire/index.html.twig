@@ -3,79 +3,93 @@
 {% block header %}Argumentaire CPN{% endblock %}
 
 {% block content %}
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <h1 class="mb-3">Référentiel de formation - Argumentaire CPN : <strong>{{ version.departement.sigle }}</strong></h1>
-                <p class="text-muted">
-                    Ce document a pour objectif d’éclairer la CCN sur les modifications proposées par les
-                    spécialités.<br>
-                    Il constitue une première aide à la lecture des évolutions envisagées, sans préjuger des autres
-                    points que la CCN pourrait souhaiter examiner ou discuter.
-                </p>
-
-                <div class="d-flex justify-content-end align-items-center flex-wrap gap-2 mb-4">
-                    <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: version.id, documentKey: 'fiche'}) }}"
-                       class="btn btn-outline-primary btn-icon btn-icon-start"
-                       target="_blank"
-                    >
-                        <i class="bi-print"></i>
-                        <span>
-                            Afficher / generer le PDF de l'argumentaire
-                            {% if pdfStatusData.lastGeneratedAt is defined and pdfStatusData.lastGeneratedAt is not null %}
-                                ({{ pdfStatusData.lastGeneratedAt|date('d/m/Y H:i') }})
-                            {% endif %}
-                        </span>
-                    </a>
-                    <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: version.id, documentKey: 'fiche', force: 1}) }}"
-                       class="btn btn-outline-warning btn-icon btn-icon-start"
-                       target="_blank"
-                    >
-                        <i class="bi-arrow-repeat"></i>
-                        <span>Forcer la mise a jour du PDF</span>
-                    </a>
-                    {{ include('pdf/_generation_status_badge.html.twig', {statusData: pdfStatusData}) }}
+    <section class="orebut-hero">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div>
+                <div class="orebut-hero__eyebrow">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Référentiel de formation &bull; {{ version.departement.sigle }}</span>
                 </div>
+                <h1 class="orebut-hero__title">Argumentaire CPN : {{ version.departement.sigle }}</h1>
+                <p class="orebut-hero__subtitle">
+                    Ce document a pour objectif d’éclairer la CCN sur les modifications proposées par les spécialités.
+                    Il constitue une première aide à la lecture des évolutions envisagées, sans préjuger des autres points que la CCN pourrait souhaiter examiner ou discuter.
+                </p>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-2 flex-shrink-0">
+                <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: version.id, documentKey: 'fiche'}) }}"
+                   class="btn btn-sm btn-outline-primary btn-icon btn-icon-start"
+                   target="_blank">
+                    <i class="bi-print"></i>
+                    <span>
+                        Afficher / générer le PDF
+                        {% if pdfStatusData.lastGeneratedAt is defined and pdfStatusData.lastGeneratedAt is not null %}
+                            ({{ pdfStatusData.lastGeneratedAt|date('d/m/Y H:i') }})
+                        {% endif %}
+                    </span>
+                </a>
+                <a href="{{ path('pdf_show', {sourceType: 'argumentaire', sourceId: version.id, documentKey: 'fiche', force: 1}) }}"
+                   class="btn btn-sm btn-outline-warning btn-icon btn-icon-start"
+                   target="_blank">
+                    <i class="bi-arrow-repeat"></i>
+                    <span>Forcer la mise à jour</span>
+                </a>
+                {{ include('pdf/_generation_status_badge.html.twig', {statusData: pdfStatusData}) }}
+            </div>
+        </div>
+    </section>
 
+    <form method="post"
+          data-controller="argumentaire-autosave"
+          data-argumentaire-autosave-url-value="{{ path('argumentaire_autosave', {version: version.id}) }}"
+          data-argumentaire-autosave-payload-value="{{ argumentairePayload|default({})|json_encode|e('html_attr') }}"
+          data-action="focusout->argumentaire-autosave#saveField change->argumentaire-autosave#saveField"
+    >
+        <div class="orebut-filter-bar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="status">
+            <div class="d-flex flex-wrap align-items-center gap-3 small">
+                <span>
+                    <i class="bi bi-cloud-check text-primary me-1"></i>
+                    Les commentaires sont sauvegardés automatiquement
+                </span>
+                <span class="text-muted">
+                    Dernière sauvegarde :
+                    <strong data-argumentaire-autosave-target="updatedAt">
+                        {% if argumentaireUpdatedAt %}
+                            {{ argumentaireUpdatedAt|date('d/m/Y H:i:s') }}
+                        {% else %}
+                            Aucune
+                        {% endif %}
+                    </strong>
+                </span>
+            </div>
+            <span class="badge bg-secondary" data-argumentaire-autosave-target="status">Brouillon</span>
+        </div>
 
-                <form method="post"
-                      data-controller="argumentaire-autosave"
-                      data-argumentaire-autosave-url-value="{{ path('argumentaire_autosave', {version: version.id}) }}"
-                      data-argumentaire-autosave-payload-value="{{ argumentairePayload|default({})|json_encode|e('html_attr') }}"
-                      data-action="focusout->argumentaire-autosave#saveField change->argumentaire-autosave#saveField"
-                >
-                    <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3" role="status">
-                        <span>
-                            Derniere sauvegarde :
-                            <strong data-argumentaire-autosave-target="updatedAt">
-                                {% if argumentaireUpdatedAt %}
-                                    {{ argumentaireUpdatedAt|date('d/m/Y H:i:s') }}
-                                {% else %}
-                                    Aucune
-                                {% endif %}
-                            </strong>
-                        </span>
-                        <span class="badge bg-secondary" data-argumentaire-autosave-target="status">Brouillon</span>
-                    </div>
+        <section class="fiche-section-card mb-4">
+            <div class="fiche-section-card__header">
+                <h2 class="fiche-section-card__title">
+                    <i class="bi bi-chat-left-text"></i>
+                    <span>Questions générales</span>
+                </h2>
+            </div>
+            <div class="fiche-section-card__body">
+                <label for="presentation_evolutions" class="form-label fw-semibold">
+                    Pouvez-vous présenter en quelques lignes les éléments qui ont conduit aux évolutions
+                    envisagées : bilan en GT, diagnostic, modification des référentiels de compétences etc ?
+                </label>
+                <textarea id="presentation_evolutions" name="presentation_evolutions" class="form-control"
+                          rows="5"></textarea>
+            </div>
+        </section>
 
-                    <div class="alert alert-info mb-4">
-                        Les commentaires sont sauvegardées automatiquement
-                    </div>
-
-                    <section class="mb-5">
-                        <h2 class="h4 border-bottom pb-2">Questions générales</h2>
-                        <div class="mb-3">
-                            <label for="presentation_evolutions" class="form-label font-weight-bold">
-                                Pouvez-vous présenter en quelques lignes les éléments qui ont conduit aux évolutions
-                                envisagées : bilan en GT, diagnostic, modification des référentiels de compétences etc ?
-                            </label>
-                            <textarea id="presentation_evolutions" name="presentation_evolutions" class="form-control"
-                                      rows="5"></textarea>
-                        </div>
-                    </section>
-
-                    <section class="mb-5">
-                        <h2 class="h4 border-bottom pb-2">Tableau de structure pour le BUT</h2>
+        <section class="fiche-section-card mb-4">
+            <div class="fiche-section-card__header">
+                <h2 class="fiche-section-card__title">
+                    <i class="bi bi-table"></i>
+                    <span>Tableau de structure pour le BUT</span>
+                </h2>
+            </div>
+            <div class="fiche-section-card__body">
                         <div class="alert alert-info">
                             <strong>Rappel de la lettre de cadrage :</strong><br>
                             Vérifier l’équilibre des volumes horaires et de la charge de travail entre les semestres et
@@ -356,16 +370,22 @@
                                 </tbody>
                             </table>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <section class="mb-5 text-center">
-                        <h2 class="h4 border-bottom pb-2">Stages</h2>
+                <section class="fiche-section-card mb-4">
+                    <div class="fiche-section-card__header">
+                        <h2 class="fiche-section-card__title">
+                            <i class="bi bi-building"></i>
+                            <span>Stages</span>
+                        </h2>
+                    </div>
+                    <div class="fiche-section-card__body">
                         <div class="mb-4">
-                            <p class="font-weight-bold">Modifications des durées et du positionnement des stages
-                                ?</p>
+                            <p class="fw-semibold">Modifications des durées et du positionnement des stages ?</p>
                         </div>
 
-                        <div class="table-responsive mb-4 text-start">
+                        <div class="table-responsive mb-4">
                             <table class="table table-bordered align-middle text-center">
                                 <thead class="table-light">
                                 <tr>
@@ -458,10 +478,17 @@
                                 </tbody>
                             </table>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <section class="mb-5">
-                        <h2 class="h4 border-bottom pb-2">Alternance</h2>
+                <section class="fiche-section-card mb-4">
+                    <div class="fiche-section-card__header">
+                        <h2 class="fiche-section-card__title">
+                            <i class="bi bi-briefcase"></i>
+                            <span>Alternance</span>
+                        </h2>
+                    </div>
+                    <div class="fiche-section-card__body">
                         <div class="mb-4">
                             <p class="font-weight-bold">Modifications de la réduction de l'alternance ?</p>
                         </div>
@@ -538,10 +565,17 @@
                                 </tbody>
                             </table>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <section class="mb-5">
-                        <h2 class="h4 border-bottom pb-2">Les SAÉ</h2>
+                <section class="fiche-section-card mb-4">
+                    <div class="fiche-section-card__header">
+                        <h2 class="fiche-section-card__title">
+                            <i class="bi bi-kanban"></i>
+                            <span>Les SAÉ</span>
+                        </h2>
+                    </div>
+                    <div class="fiche-section-card__body">
                         <div class="alert alert-info">
                             <strong>Rappel de la lettre de cadrage :</strong><br>
                             Les SAÉ de première année mono-compétence, de manière à faciliter l’identification de la compétence par les étudiants. Cependant à partir de S2, les spécialités peuvent ajouter une
@@ -668,10 +702,17 @@
                                 </tbody>
                             </table>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <section class="mb-5">
-                        <h2 class="h4 border-bottom pb-2">Les ressources</h2>
+                <section class="fiche-section-card mb-4">
+                    <div class="fiche-section-card__header">
+                        <h2 class="fiche-section-card__title">
+                            <i class="bi bi-journal-bookmark"></i>
+                            <span>Les ressources</span>
+                        </h2>
+                    </div>
+                    <div class="fiche-section-card__body">
                         <div class="alert alert-info">
                             <strong>Rappel de la lettre de cadrage :</strong><br>
                             « Veiller à attribuer aux ressources des volumes suffisants pour permettre l’apprentissage
@@ -862,19 +903,20 @@
                                 </tbody>
                             </table>
                         </div>
-                    </section>
-
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-5">
-                        <button type="button"
-                                class="btn btn-outline-secondary"
-                                data-action="argumentaire-autosave#saveAll"
-                        >
-                            Sauvegarder le brouillon
-                        </button>
-                        <button type="submit" class="btn btn-primary btn-lg">Enregistrer l'argumentaire</button>
                     </div>
-                </form>
-            </div>
+                </section>
+
+        <div class="orebut-filter-bar position-sticky bottom-0 d-flex flex-wrap justify-content-end gap-2 shadow-sm mb-4">
+            <button type="button"
+                    class="btn btn-outline-secondary btn-icon btn-icon-start"
+                    data-action="argumentaire-autosave#saveAll">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span>Sauvegarder le brouillon</span>
+            </button>
+            <button type="submit" class="btn btn-primary btn-icon btn-icon-start">
+                <i class="bi bi-check2-circle"></i>
+                <span>Enregistrer l'argumentaire</span>
+            </button>
         </div>
-    </div>
+    </form>
 {% endblock %}

@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block content %}
-    <div x-data="{ search: '' }">
+    <div x-data="orebutFilter">
         <div class="orebut-filter-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
             <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 460px;">
                 <div class="input-group input-group-sm">
@@ -14,8 +14,9 @@
                 </div>
                 <button type="button"
                         class="btn btn-sm btn-outline-secondary flex-shrink-0"
-                        x-show="search.trim() !== ''"
-                        @click="search = ''"
+                        x-cloak
+                        x-show="isFiltered()"
+                        @click="resetFilters()"
                         title="Réinitialiser la recherche">
                     <i class="bi bi-x-lg"></i>
                 </button>
@@ -37,14 +38,23 @@
         <div class="tab-content pt-3">
             {% for annee in user_data.annees %}
                 {% set acsAnnee = acs|filter(ac => ac.niveau != null and ac.niveau.annee != null and ac.niveau.annee.id == annee.id) %}
-                <div class="tab-pane {% if loop.first %}active{% endif %}" id="annee_{{ annee.id }}" role="tabpanel">
+                <div class="tab-pane {% if loop.first %}active{% endif %}"
+                     id="annee_{{ annee.id }}"
+                     data-filter-pane="annee_{{ annee.id }}"
+                     role="tabpanel">
                     <div class="fiche-section-card">
                         <div class="fiche-section-card__header">
                             <h2 class="fiche-section-card__title">
                                 <i class="bi bi-check2-square"></i>
                                 <span>LP-BUT {{ annee.ordre }}</span>
                             </h2>
-                            <span class="badge bg-primary rounded-pill">{{ acsAnnee|length }} AC</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary rounded-pill">{{ acsAnnee|length }} AC</span>
+                                <span class="badge bg-info text-dark rounded-pill"
+                                      x-cloak
+                                      x-show="isFiltered()"
+                                      x-text="visibleCount('annee_{{ annee.id }}', {{ acsAnnee|length }}) + ' affiché(s)'"></span>
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
@@ -105,6 +115,14 @@
                                         </td>
                                     </tr>
                                 {% endfor %}
+                                {% if acsAnnee|length > 0 %}
+                                    <tr x-cloak x-show="isEmptyPane('annee_{{ annee.id }}')">
+                                        <td colspan="{{ (is_granted('ROLE_GT') or (is_granted('ROLE_PACD') and user_data.version != null and user_data.version.verouilleCompetences == false)) ? 5 : 4 }}"
+                                            class="text-center text-muted py-4">
+                                            <i class="bi bi-search me-1"></i>Aucun apprentissage critique ne correspond à votre recherche.
+                                        </td>
+                                    </tr>
+                                {% endif %}
                                 </tbody>
                             </table>
                         </div>

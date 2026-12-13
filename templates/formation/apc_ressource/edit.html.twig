@@ -10,10 +10,16 @@
         {% form_theme form 'form/my-form.html.twig' %}
         {{ include('formation/apc_ressource/_form.html.twig') }}
 
-        <button class="btn btn-success">Sauvegarder</button>
-        <button class="btn btn-success" value="redirect_to_index" name="btn_update">
-            Sauvegarder et revenir aux ressources
-        </button>
+        <div class="orebut-filter-bar d-flex flex-wrap align-items-center justify-content-end gap-2">
+            <button type="submit" class="btn btn-success btn-icon btn-icon-start">
+                <i class="bi bi-check-lg"></i>
+                <span>Sauvegarder</span>
+            </button>
+            <button type="submit" class="btn btn-primary btn-icon btn-icon-start" value="redirect_to_index" name="btn_update">
+                <i class="bi bi-check2-all"></i>
+                <span>Sauvegarder et revenir aux ressources</span>
+            </button>
+        </div>
         {{ form_end(form) }}
     </div>
 {% endblock %}
@@ -22,11 +28,10 @@
     {{ include('composants/breadcrumb.html.twig', {liens:[
         {
             href:'',
-            title: 'LP-BUT ' ~apc_ressource.semestre.annee.ordre,
+            title: 'LP-BUT ' ~ apc_ressource.semestre.annee.ordre,
         },
         {
-            href: path('but_ressources_annee', {annee: apc_ressource.semestre.annee.id, semestre: apc_ressource
-        .semestre.id}),
+            href: path('but_ressources_annee', {annee: apc_ressource.semestre.annee.id, semestre: apc_ressource.semestre.id}),
             title: 'Les ressources',
         },
     ]}) }}
@@ -40,13 +45,9 @@
 {% endblock %}
 
 {% block bouton_header %}
-    <a href="{{ path('but_ressources_annee', {annee: apc_ressource.semestre.annee.id, semestre: apc_ressource
-    .semestre.id}) }}"
-       class="btn btn-sm btn-outline-info
-        btn-icon btn-icon-end w-100 w-sm-auto mx-2"
-    >
+    <a href="{{ path('but_ressources_annee', {annee: apc_ressource.semestre.annee.id, semestre: apc_ressource.semestre.id}) }}"
+       class="btn btn-sm btn-outline-info btn-icon btn-icon-start">
         <i class="bi-arrow-left-circle"></i>
         <span>Retour</span>
     </a>
 {% endblock %}
-

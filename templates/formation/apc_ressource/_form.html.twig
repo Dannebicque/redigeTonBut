@@ -1,230 +1,287 @@
-<section>
-    <h2 class="small-title">Données générales</h2>
-    <div class="card mb-5">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-2">
-                    {{ form_row(form.codeMatiere) }}
-                </div>
-                <div class="col-sm-2">
-                    {{ form_row(form.ordre) }}
-                </div>
-                <div class="col-sm-5">
-                    {{ form_row(form.libelle) }}
-                </div>
-                <div class="col-sm-3">
-                    {{ form_row(form.libelleCourt) }}
-                </div>
+<section class="fiche-section-card mb-4">
+    <div class="fiche-section-card__header">
+        <h2 class="fiche-section-card__title">
+            <i class="bi bi-card-heading"></i>
+            <span>Données générales</span>
+        </h2>
+    </div>
+    <div class="fiche-section-card__body">
+        <div class="row g-3">
+            <div class="col-12 col-sm-3 col-lg-2">
+                {{ form_row(form.codeMatiere) }}
+            </div>
+            <div class="col-12 col-sm-3 col-lg-2">
+                {{ form_row(form.ordre) }}
+            </div>
+            <div class="col-12 col-sm-6 col-lg-5">
+                {{ form_row(form.libelle) }}
+            </div>
+            <div class="col-12 col-lg-3">
+                {{ form_row(form.libelleCourt) }}
+            </div>
 
-                <div class="col-sm-4">
-                    {{ form_row(form.heuresTotales) }}
-                </div>
-                <div class="col-sm-4">
-                    {{ form_row(form.tpPpn) }}
-                </div>
-                <div class="col-sm-4 bg-warning">
+            <div class="col-12 col-sm-4">
+                {{ form_row(form.heuresTotales) }}
+            </div>
+            <div class="col-12 col-sm-4">
+                {{ form_row(form.tpPpn) }}
+            </div>
+            <div class="col-12 col-sm-4">
+                <div class="fiche-kpi-tile fiche-kpi-tile--accent h-100 d-flex align-items-center">
                     {{ form_row(form.ficheAdaptationLocale) }}
                 </div>
+            </div>
+        </div>
 
-                <div class="col-sm-3">{{ form_row(form.isRessourceIA) }}</div>
-                <div class="col-sm-3">{{ form_row(form.isRessourceTEDS) }}</div>
-                <div class="col-sm-3">{{ form_row(form.isRessourceExpression) }}</div>
-                <div class="col-sm-3">{{ form_row(form.isRessourceLve) }}</div>
-                <div class="col-sm-3">{{ form_row(form.isRessourcePpp) }}</div>
+        <hr class="my-3">
+        <div class="small fw-semibold text-muted mb-2">Étiquettes et parcours transversaux</div>
+        <div class="row g-2">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="fiche-item-row h-100">{{ form_row(form.isRessourceIA) }}</div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="fiche-item-row h-100">{{ form_row(form.isRessourceTEDS) }}</div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="fiche-item-row h-100">{{ form_row(form.isRessourceExpression) }}</div>
+            </div>
+            <div class="col-6 col-md-6 col-xl-2">
+                <div class="fiche-item-row h-100">{{ form_row(form.isRessourceLve) }}</div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="fiche-item-row h-100">{{ form_row(form.isRessourcePpp) }}</div>
             </div>
         </div>
     </div>
 </section>
 
-<section>
-    <h2 class="small-title">Préconisation de répartition (non publié)</h2>
-    <div class="card mb-5 bg-warning text-white">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-4">
-                    {{ form_row(form.cmPreco) }}
-                </div>
-                <div class="col-sm-4">
-                    {{ form_row(form.tdPreco) }}
-                </div>
-                <div class="col-sm-4">
-                    {{ form_row(form.tpPreco) }}
-                </div>
+<section class="fiche-preco-card mb-4">
+    <div class="fiche-preco-card__header">
+        <h2 class="fiche-section-card__title mb-0">
+            <i class="bi bi-sliders"></i>
+            <span>Préconisation de répartition</span>
+        </h2>
+        <span class="badge bg-warning text-dark">Non publié</span>
+    </div>
+    <div class="fiche-preco-card__body">
+        <div class="row g-3">
+            <div class="col-12 col-sm-4">
+                {{ form_row(form.cmPreco) }}
             </div>
-            <small class="text-white">Données non publiées, à seule fin de préconisation pour les départements.</small>
+            <div class="col-12 col-sm-4">
+                {{ form_row(form.tdPreco) }}
+            </div>
+            <div class="col-12 col-sm-4">
+                {{ form_row(form.tpPreco) }}
+            </div>
+        </div>
+        <small class="text-muted d-block mt-2">
+            <i class="bi bi-info-circle me-1"></i>Données non publiées, à seule fin de préconisation pour les départements.
+        </small>
+    </div>
+</section>
+
+<section class="fiche-section-card mb-4">
+    <div class="fiche-section-card__header">
+        <h2 class="fiche-section-card__title">
+            <i class="bi bi-text-paragraph"></i>
+            <span>Descriptions, mots-clés et semestre</span>
+        </h2>
+    </div>
+    <div class="fiche-section-card__body">
+        <div class="row g-3">
+            <div class="col-12">
+                {{ form_row(form.description) }}
+            </div>
+            <div class="col-12">
+                {{ form_row(form.motsCles) }}
+            </div>
+            <div class="col-12">
+                {{ form_row(form.semestre) }}
+            </div>
         </div>
     </div>
 </section>
 
-<section>
-    <h2 class="small-title">Descriptions, et mots clés</h2>
-    <div class="card mb-5">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-12">
-                    {{ form_row(form.description) }}
-                </div>
-
-                <div class="col-sm-12">
-                    {{ form_row(form.motsCles) }}
-                </div>
-                <div class="col-sm-12">
-                    {{ form_row(form.semestre) }}
-                </div>
-            </div>
+<section class="fiche-section-card mb-4">
+    <div class="fiche-section-card__header flex-wrap">
+        <h2 class="fiche-section-card__title">
+            <i class="bi bi-diagram-3"></i>
+            <span>Compétences du semestre et Apprentissages Critiques</span>
+        </h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="#" @click="selectAll" class="btn btn-sm btn-outline-primary">Tout sélectionner</a>
+            <a href="#" @click="unselectAll" class="btn btn-sm btn-outline-secondary">Tout retirer</a>
         </div>
     </div>
-</section>
-
-<section>
-    <h2 class="small-title">Compétences du semestre et Apprentissage(s) Critique(s)</h2>
-    <div class="card mb-5">
-        <div class="card-body">
-            <p class="fw-bold">Choix des apprentissage(s) critique(s)</p>
-             <template x-if="semestre == null || acs.length == 0 || acs === false">
-                 <div class="alert alert-warning">
-                 Veuillez choisir un semestre et au moins une compétence
-                 </div>
-             </template>
-            <div id="saeRessource">
-                <template x-if="semestre == null">
-                    <div class="alert alert-warning">
-                        Veuillez choisir un semestre pour récupérer les compétences
-                    </div>
-                </template>
-                <div class="row">
-                    <template x-for="competence in listeCompetences">
-                        <div class="col-12 mb-2">
-                            <input type="checkbox" x-model="competences"
+    <div class="fiche-section-card__body">
+        <template x-if="semestre == null || acs.length == 0 || acs === false">
+            <div class="alert alert-warning d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>Veuillez choisir un semestre et au moins une compétence.</span>
+            </div>
+        </template>
+        <div id="saeRessource">
+            <template x-if="semestre == null">
+                <div class="alert alert-warning d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Veuillez choisir un semestre pour récupérer les compétences.</span>
+                </div>
+            </template>
+            <div class="d-flex flex-column gap-3">
+                <template x-for="competence in listeCompetences">
+                    <div class="border rounded p-3">
+                        <label class="d-flex align-items-center gap-2 fw-bold mb-2 cursor-pointer">
+                            <input type="checkbox"
+                                   x-model="competences"
                                    :value="competence.id"
                                    name="competences[]"
                                    @change="changeCompetence"
-
-                                   class="competence"
-                                   :checked="competence.checked">&nbsp;
+                                   class="form-check-input mt-0 competence"
+                                   :checked="competence.checked">
                             <span x-html="competence.display"></span>
-                            <div class="row">
-                                <template x-for="ac in getAcs(competence.id)">
-                                    <div class="col-6">
-                                        <input type="checkbox" name="ac[]" :value="ac.id" :checked="ac.checked"
-                                               class="ac"
-                                        >&nbsp;
-                                        <span x-text="ac.code + ` | ` + ac.libelle"></span>
-                                    </div>
-                                </template>
-                            </div>
+                        </label>
+                        <div class="row g-2 ps-md-3">
+                            <template x-for="ac in getAcs(competence.id)">
+                                <div class="col-12 col-md-6">
+                                    <label class="fiche-item-row h-100 mb-0 cursor-pointer">
+                                        <input type="checkbox"
+                                               name="ac[]"
+                                               :value="ac.id"
+                                               :checked="ac.checked"
+                                               class="form-check-input mt-1 flex-shrink-0 ac">
+                                        <span class="small" x-text="ac.code + ' | ' + ac.libelle"></span>
+                                    </label>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <small id="apc_sae_ressource_help" class="form-text text-muted d-block mt-3">
+            Ajoutez les compétences concernées par la ressource pour afficher et sélectionner les apprentissages critiques couverts.
+        </small>
+    </div>
+</section>
+
+<section class="fiche-section-card mb-4">
+    <div class="fiche-section-card__header">
+        <h2 class="fiche-section-card__title">
+            <i class="bi bi-link-45deg"></i>
+            <span>Prérequis</span>
+        </h2>
+        <span class="badge bg-light text-muted border">Semestre en cours ou N-1</span>
+    </div>
+    <div class="fiche-section-card__body">
+        <div id="preRequisRessources">
+            <template x-if="semestre == null">
+                <div class="alert alert-warning">
+                    Veuillez choisir un semestre pour récupérer les ressources.
+                </div>
+            </template>
+
+            <div class="row g-2">
+                <template x-for="prerequi in prerequis">
+                    <div class="col-12 col-md-6">
+                        <label class="fiche-item-row h-100 mb-0 cursor-pointer">
+                            <input type="checkbox"
+                                   name="tprerequis[]"
+                                   :value="prerequi.id"
+                                   :checked="prerequi.checked"
+                                   class="form-check-input mt-1 flex-shrink-0">
+                            <span class="small" x-text="prerequi.code + ' | ' + prerequi.libelle"></span>
+                        </label>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <small class="form-text text-muted d-block mt-3">
+            Ajoutez les éventuelles ressources prérequises (limitées au semestre de la ressource et au semestre N-1 de la même année).
+        </small>
+    </div>
+</section>
+
+<section class="fiche-section-card mb-4">
+    <div class="fiche-section-card__header">
+        <h2 class="fiche-section-card__title">
+            <i class="bi bi-kanban"></i>
+            <span>SAÉ concernée(s)</span>
+        </h2>
+    </div>
+    <div class="fiche-section-card__body">
+        <div id="saeRessourceList">
+            <template x-if="semestre == null">
+                <div class="alert alert-warning">
+                    Veuillez choisir un semestre pour récupérer les SAÉ.
+                </div>
+            </template>
+            <div class="row g-2">
+                <template x-if="saes === false || saes.length === 0">
+                    <div class="col-12">
+                        <div class="alert alert-info mb-0">
+                            Pas de SAÉ dans ce semestre. Les ressources pourront être associées depuis les SAÉ ou plus tard en modifiant la fiche.
+                        </div>
+                    </div>
+                </template>
+                <template x-for="sae in saes">
+                    <div class="col-12 col-md-6">
+                        <label class="fiche-item-row h-100 mb-0 cursor-pointer">
+                            <input type="checkbox"
+                                   name="saes[]"
+                                   :value="sae.id"
+                                   :checked="sae.checked"
+                                   class="form-check-input mt-1 flex-shrink-0">
+                            <span class="small" x-text="sae.code + ' | ' + sae.libelle"></span>
+                        </label>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <small class="form-text text-muted d-block mt-3">
+            Ajoutez les SAÉ mobilisant cette ressource.
+        </small>
+    </div>
+</section>
+
+<section class="fiche-section-card mb-4">
+    <div class="fiche-section-card__header">
+        <h2 class="fiche-section-card__title">
+            <i class="bi bi-signpost-split"></i>
+            <span>Parcours de la spécialité</span>
+        </h2>
+    </div>
+    <div class="fiche-section-card__body">
+        <div id="ressourcesSae">
+            <template x-if="semestre == null">
+                <div class="alert alert-warning">
+                    Veuillez choisir un semestre pour récupérer les parcours.
+                </div>
+            </template>
+            <template x-if="parcours !== false">
+                <div class="row g-2">
+                    <template x-for="parcour in parcours">
+                        <div class="col-12 col-md-6">
+                            <label class="fiche-item-row h-100 mb-0 cursor-pointer">
+                                <input type="checkbox"
+                                       name="parcours[]"
+                                       :value="parcour.id"
+                                       :checked="parcour.checked"
+                                       class="form-check-input mt-1 flex-shrink-0">
+                                <span class="small" x-text="parcour.libelle"></span>
+                            </label>
                         </div>
                     </template>
                 </div>
-            </div>
-            <small id="apc_sae_ressource_help" class="form-text text-muted">
-                Ajoutez les Compétences concernées par la ressource pour obtenir les apprentissages critiques.
-                Ajoutez les compétences couvertes par la ressources.
-            </small><br>
-            <a href="#" @click="selectAll">Selectionner toutes les compétences et les apprentissages critiques</a> |
-            <a href="#" @click="unselectAll">Retirer toutes les compétences et les apprentissages critiques</a>
-        </div>
-    </div>
-</section>
-
-<section>
-    <h2 class="small-title">Prérequis (ressources du semestre ou du semestre N-1 de la même année)</h2>
-    <div class="card mb-5">
-        <div class="card-body">
-            <div id="preRequisRessources">
-                <template x-if="semestre == null">
-                    <div class="alert alert-warning">
-                        Veuillez choisir un semestre pour récupérer les ressources
-                    </div>
-                </template>
-
-                <div class="row">
-                    <template x-for="prerequi in prerequis">
-                        <div class="col-6">
-                            <input type="checkbox" name="tprerequis[]" :value="prerequi.id" :checked="prerequi
-                            .checked">&nbsp;
-                            <span x-text="prerequi.code + ` | ` + prerequi.libelle"></span>
-                        </div>
-                    </template>
+            </template>
+            <template x-if="parcours === false">
+                <div class="alert alert-info mb-0">
+                    Pas de parcours spécifique sur ce semestre (tronc commun).
                 </div>
-            </div>
-            <small id="apc_sae_ressource_help" class="form-text text-muted">
-                Ajoutez les éventuelles ressources pré-requises (limitées au semestre de la ressource et au semestre N-1 de la même année).
-            </small>
+            </template>
         </div>
+        <small class="form-text text-muted d-block mt-3">
+            Si le semestre est composé de parcours, il est possible d'associer une ressource commune (contenu strictement identique) à plusieurs parcours. Si le contenu diffère, même légèrement, il est préférable de dupliquer la ressource pour l'éditer librement selon le parcours.
+        </small>
     </div>
 </section>
-
-<section>
-    <h2 class="small-title">SAÉ concernée(s)</h2>
-    <div class="card mb-5">
-        <div class="card-body">
-            <div id="saeRessource">
-                <template x-if="semestre == null">
-                    <div class="alert alert-warning">
-                        Veuillez choisir un semestre pour récupérer les SAÉ
-                    </div>
-                </template>
-                <div class="row">
-                    <template x-if="saes === false || saes.length === 0">
-                        <div class="col-12">
-                            <div class="alert alert-info">
-                                Pas de SAÉ dans ce semestre. Les ressources pourront
-                                être associées depuis les SAÉ ou plus tard en modifiant la
-                                fiche.
-                            </div>
-                        </div>
-                    </template>
-                    <template x-for="sae in saes">
-                        <div class="col-6">
-                            <input type="checkbox" name="saes[]" :value="sae.id" :checked="sae.checked">&nbsp;
-                            <span x-text="sae.code + ` | ` + sae.libelle"></span>
-                        </div>
-                    </template>
-                </div>
-            </div>
-            <small id="apc_sae_ressource_help" class="form-text text-muted">Ajoutez les SAÉ concernées par la
-                                                                            ressource
-                                                                            .</small>
-
-        </div>
-    </div>
-</section>
-
-<section>
-    <h2 class="small-title">Parcours de la spécialité</h2>
-    <div class="card mb-5">
-        <div class="card-body">
-            <div id="ressourcesSae">
-                <template x-if="semestre == null">
-                    <div class="alert alert-warning">
-                        Veuillez choisir un semestre pour récupérer les parcours.
-                    </div>
-                </template>
-                <template x-if="parcours !== false">
-                    <div class="row">
-                        <template x-for="parcour in parcours">
-                            <div class="col-6">
-                                <input type="checkbox" name="parcours[]" :value="parcour.id" :checked="parcour.checked"
-                                >&nbsp;
-                                <span x-text="parcour.libelle"></span>
-                            </div>
-                        </template>
-                    </div>
-                </template>
-                <template x-if="parcours === false">
-                    <div class="alert alert-info">
-                        Pas de parcours sur ce semestre.
-                    </div>
-                </template>
-            </div>
-            <small id="apc_sae_ressource_help" class="form-text text-muted">
-                Si le semestre est composé de Parcours, il sera possible d'y associer une ressource commune (contenu
-                strictement identique) à plusieurs parcours. Si le contenu diffère, même légèrement, il est
-                préférable de dupliquer la SAÉ pour l'éditer librement selon le parcours.
-            </small>
-
-        </div>
-    </div>
-</section>
-

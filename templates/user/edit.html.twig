@@ -3,11 +3,17 @@
 {% block header %}Modifier l'utilisateur {{ user.display }}{% endblock %}
 
 {% block content %}
-    <div class="card">
-        <div class="card-body">
+    <section class="fiche-section-card">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-pencil-square"></i>
+                <span>Informations de l'utilisateur</span>
+            </h2>
+        </div>
+        <div class="fiche-section-card__body">
             {{ include('composants/adm-form.html.twig') }}
         </div>
-    </div>
+    </section>
 {% endblock %}
 
 {% block breadcrumb %}
@@ -20,9 +26,8 @@
 {% endblock %}
 
 {% block bouton_header %}
-    <a href="{{ path('administration_utilisateur_index') }}" class="btn btn-outline-primary btn-icon btn-icon-end w-100
-    w-sm-auto"
-       id="dashboardTourButton">
+    <a href="{{ path('administration_utilisateur_index') }}"
+       class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
         <i class="bi bi-arrow-left-circle"></i>
         <span>Retour à la liste</span>
     </a>

@@ -10,10 +10,16 @@
         {% form_theme form 'form/my-form.html.twig' %}
         {{ include('formation/apc_sae/_form.html.twig') }}
 
-        <button class="btn btn-success">Sauvegarder</button>
-        <button class="btn btn-success" value="redirect_to_index" name="btn_update">
-            Sauvegarder et revenir aux SAÉ
-        </button>
+        <div class="orebut-filter-bar d-flex flex-wrap align-items-center justify-content-end gap-2">
+            <button type="submit" class="btn btn-success btn-icon btn-icon-start">
+                <i class="bi bi-check-lg"></i>
+                <span>Sauvegarder</span>
+            </button>
+            <button type="submit" class="btn btn-primary btn-icon btn-icon-start" value="redirect_to_index" name="btn_update">
+                <i class="bi bi-check2-all"></i>
+                <span>Sauvegarder et revenir aux SAÉ</span>
+            </button>
+        </div>
         {{ form_end(form) }}
     </div>
 {% endblock %}

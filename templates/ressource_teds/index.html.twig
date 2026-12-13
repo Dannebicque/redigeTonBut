@@ -2,27 +2,105 @@
 
 {% block title %}Ressources TEDS{% endblock %}
 
+{% block header %}Ressources TEDS{% endblock %}
+
+{% block bouton_header %}
+    <a href="{{ path('ressources_teds_export') }}"
+       class="btn btn-sm btn-outline-success btn-icon btn-icon-start">
+        <i class="bi bi-file-earmark-excel"></i>
+        <span>Export Excel</span>
+    </a>
+{% endblock %}
+
 {% block content %}
-    <h1>Ressources TEDS</h1>
-    <a href="{{ path('ressources_teds_export') }}" class="btn btn-primary">Export Excel</a>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Titre</th>
-                <th>Semestre</th>
-                <th>Spécialité</th>
-                <th>Parcours</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for ressource in ressources %}
-                <tr>
-                    <td>{{ ressource.libelle }}</td>
-                    <td>{{ ressource.semestre ? ressource.semestre.libelle : '-' }}</td>
-                    <td>{{ ressource.version.departement.sigle }}</td>
-                    <td>{{ ressource.semestre and ressource.semestre.apcParcours ? ressource.semestre.apcParcours.libelle : '-' }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div x-data="{ search: '' }">
+        <div class="orebut-filter-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+            <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 460px;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                    <input type="search"
+                           class="form-control"
+                           placeholder="Rechercher par code, titre, spécialité, semestre ou parcours..."
+                           x-model="search"
+                           aria-label="Filtrer les ressources TEDS">
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary flex-shrink-0"
+                        x-show="search.trim() !== ''"
+                        @click="search = ''"
+                        title="Réinitialiser la recherche">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <span class="badge bg-primary rounded-pill">
+                {{ ressources|length }} ressource{{ ressources|length > 1 ? 's' : '' }} TEDS
+            </span>
+        </div>
+
+        <section class="fiche-section-card">
+            <div class="fiche-section-card__header">
+                <h2 class="fiche-section-card__title">
+                    <i class="bi bi-tree"></i>
+                    <span>Ressources dédiées aux problématiques TEDS</span>
+                </h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th style="width: 12%">Code</th>
+                        <th>Titre</th>
+                        <th style="width: 12%">Semestre</th>
+                        <th style="width: 12%">Spécialité</th>
+                        <th style="width: 24%">Parcours</th>
+                        <th class="text-end" style="width: 10%">Fiche</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for ressource in ressources %}
+                        {% set itemSearch = (
+                            (ressource.codeMatiere|default('')) ~ ' ' ~
+                            (ressource.libelle|default('')) ~ ' ' ~
+                            (ressource.semestre ? ressource.semestre.libelle : '') ~ ' ' ~
+                            (ressource.version and ressource.version.departement ? ressource.version.departement.sigle : '') ~ ' ' ~
+                            (ressource.semestre and ressource.semestre.apcParcours ? ressource.semestre.apcParcours.libelle : '')
+                        )|lower %}
+                        <tr data-search="{{ itemSearch|e('html_attr') }}"
+                            x-show="search.trim() === '' || ($el.dataset.search || '').includes(search.trim().toLowerCase())">
+                            <td class="fw-bold text-nowrap">{{ ressource.codeMatiere|default('-') }}</td>
+                            <td>{{ ressource.libelle }}</td>
+                            <td>
+                                {% if ressource.semestre %}
+                                    <span class="badge bg-primary">{{ ressource.semestre.libelle }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ressource.version and ressource.version.departement %}
+                                    <span class="badge bg-light text-dark border">{{ ressource.version.departement.sigle }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ ressource.semestre and ressource.semestre.apcParcours ? ressource.semestre.apcParcours.libelle : '-' }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ path('but_fiche_ressource', {apcRessource: ressource.id}) }}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary btn-icon btn-icon-start">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                    <span>Voir</span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Aucune ressource TEDS trouvée.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
 {% endblock %}

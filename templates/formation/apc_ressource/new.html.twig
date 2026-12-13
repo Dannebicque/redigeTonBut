@@ -10,7 +10,12 @@
             {% form_theme form 'form/my-form.html.twig' %}
             {{ include('formation/apc_ressource/_form.html.twig') }}
 
-            <button class="btn btn-success">Sauvegarder</button>
+            <div class="orebut-filter-bar d-flex justify-content-end">
+                <button type="submit" class="btn btn-success btn-icon btn-icon-start">
+                    <i class="bi bi-check-lg"></i>
+                    <span>Sauvegarder</span>
+                </button>
+            </div>
             {{ form_end(form) }}
         </div>
 

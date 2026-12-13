@@ -36,6 +36,66 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 /* AlpineJs */
 import Alpine from 'alpinejs'
 window.Alpine = Alpine
+
+function createOrebutFilter(initialTag = 'all') {
+  return {
+    search: '',
+    tag: initialTag,
+    visibleCounts: {},
+    _rootEl: null,
+    init() {
+      this._rootEl = this.$el;
+      this.refreshCounts();
+      this.$watch('search', () => this.refreshCounts());
+      this.$watch('tag', () => this.refreshCounts());
+    },
+    isFiltered() {
+      return this.search.trim() !== '' || this.tag !== 'all';
+    },
+    resetFilters() {
+      this.search = '';
+      this.tag = 'all';
+    },
+    matchesElement(el) {
+      const tags = (el.dataset.tags || '').split(' ').filter(Boolean);
+      const matchTag = this.tag === 'all' || tags.includes(this.tag);
+      const query = this.search.trim().toLowerCase();
+      const matchSearch = query === '' || (el.dataset.search || '').includes(query);
+      return matchTag && matchSearch;
+    },
+    refreshCounts() {
+      const rootEl = this._rootEl || this.$el;
+      if (!rootEl) {
+        return;
+      }
+      this.$nextTick(() => {
+        const counts = {};
+        rootEl.querySelectorAll('[data-filter-pane]').forEach((pane) => {
+          let visible = 0;
+          pane.querySelectorAll('[data-search]').forEach((item) => {
+            if (this.matchesElement(item)) {
+              visible++;
+            }
+          });
+          counts[pane.dataset.filterPane] = visible;
+        });
+        this.visibleCounts = counts;
+      });
+    },
+    visibleCount(paneId, fallback = 0) {
+      return Object.prototype.hasOwnProperty.call(this.visibleCounts, paneId)
+        ? this.visibleCounts[paneId]
+        : fallback;
+    },
+    isEmptyPane(paneId) {
+      return this.isFiltered() && this.visibleCount(paneId, 1) === 0;
+    },
+  };
+}
+
+window.orebutFilter = createOrebutFilter;
+Alpine.data('orebutFilter', () => createOrebutFilter());
+
 Alpine.start()
 
 import './js/alpinejs/getUpdateRessource'
@@ -59,6 +119,26 @@ ready(() => {
 
   // Indicateurs de scroll du menu de navigation
   initNavScroll()
+
+  const tabContainer = document.getElementById('lineTitleTabsContainer');
+  if (tabContainer) {
+    const tabLinks = tabContainer.querySelectorAll('[data-bs-toggle="tab"]');
+    const hash = window.location.hash;
+    if (hash) {
+      const targetTab = Array.from(tabLinks).find((link) => (link.getAttribute('href') || link.dataset.bsTarget) === hash);
+      if (targetTab) {
+        bootstrap.Tab.getOrCreateInstance(targetTab).show();
+      }
+    }
+    tabLinks.forEach((link) => {
+      link.addEventListener('shown.bs.tab', (event) => {
+        const targetHref = event.target.getAttribute('href') || event.target.dataset.bsTarget;
+        if (targetHref && targetHref.startsWith('#')) {
+          history.replaceState(null, '', targetHref);
+        }
+      });
+    });
+  }
 
   document.querySelectorAll('.changeSemestreRessources').forEach((elem) => {
     elem.addEventListener('click', updateBoutonRessource)

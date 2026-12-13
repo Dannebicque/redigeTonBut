@@ -1,12 +1,17 @@
 {% extends 'base.html.twig' %}
 
 {% block content %}
-
-    <div class="card" id="settings">
-        <div class="card-body">
+    <section class="fiche-section-card" id="settings">
+        <div class="fiche-section-card__header">
+            <h2 class="fiche-section-card__title">
+                <i class="bi bi-palette"></i>
+                <span>Personnalisation du thème</span>
+            </h2>
+        </div>
+        <div class="fiche-section-card__body">
             <div class="scroll-track-visible">
-                <div class="mb-5" id="color">
-                    <label class="mb-3 d-inline-block form-label">Color</label>
+                <div class="mb-3" id="color">
+                    <label class="mb-3 d-inline-block form-label fw-semibold">Palette de couleurs</label>
                     <div class="row d-flex g-3 justify-content-between flex-wrap mb-3">
                         <a href="#" class="flex-grow-1 w-50 option col" data-value="light-blue" data-parent="color">
                             <div class="card rounded-md p-3 mb-1 no-shadow color">
@@ -104,7 +109,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 {% endblock %}
 
 {% block header %}
